@@ -102,8 +102,13 @@ def resolve_trained_action_thresholds(
         import mlflow
 
         mlflow.set_tracking_uri(model_config["mlflow"]["tracking_uri"])
-        resolved_run_id = run_id or latest_run_id_for_horizon(
-            model_config["mlflow"]["experiment_name"], model_config["primary_horizon_days"]
+        from src.models.pinned import resolve_serving_run_id
+
+        resolved_run_id = resolve_serving_run_id(
+            model_config["mlflow"]["experiment_name"],
+            model_config["primary_horizon_days"],
+            model_config=model_config,
+            run_id=run_id,
         )
     except Exception as exc:
         logger.warning(

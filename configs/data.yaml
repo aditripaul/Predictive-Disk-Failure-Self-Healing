@@ -45,6 +45,10 @@ download:
   backblaze:
     base_url: "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data"
     quarters: ["Q3_2025", "Q4_2025", "Q1_2026", "Q2_2026", "Q3_2026"]
+    # Next quarter, for the fresh test (configs/model.yaml fresh_test). Not downloaded:
+    # move it into `quarters` (and raise ingest end_date) only after the manifest is
+    # committed (runbook Section 8).
+    staged_quarters: ["Q4_2026"]
     start_quarter: null
     end_quarter: null
 

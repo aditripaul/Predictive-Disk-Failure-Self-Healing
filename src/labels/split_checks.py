@@ -18,6 +18,8 @@ import polars as pl
 from src.labels.splits import (
     embargo_days,
     feature_stats_cutoff,
+    fresh_start,
+    fresh_test_settings,
     resolved_test_end,
     split_boundary,
     split_period_predicate,
@@ -104,6 +106,46 @@ def check_split_config(model_config: dict, horizon_days: int) -> list[Separation
             f"{cutoff} is after the day following the last train row ({last_train_row}): "
             "later rows shape the training features",
         )
+    found += check_fresh_test_config(model_config, horizon_days)
+    return found
+
+
+def check_fresh_test_config(model_config: dict, horizon_days: int) -> list[SeparationViolation]:
+    """The fresh test period (`fresh_test`) stays out of every training and selection
+    path: it is not the test split `make train` reads, it starts after every test label
+    has resolved, and no feature statistic reaches it."""
+    block = fresh_test_settings(model_config)
+    if block is None:
+        return []
+    found: list[SeparationViolation] = []
+    name = str(block.get("split_name") or "fresh")
+    start = fresh_start(model_config)
+    if start is None:
+        return [SeparationViolation("fresh_test", "fresh_test has no start date")]
+    if str(model_config.get("splits", {}).get("test_split") or "test") == name:
+        found.append(
+            SeparationViolation(
+                "fresh_test",
+                f"splits.test_split is {name!r}: make train would test on the fresh period, "
+                "so its single pre-registered look would be spent on model selection",
+            )
+        )
+    test_end = resolved_test_end(model_config, horizon_days)
+    if test_end is not None and not start > test_end + dt.timedelta(days=horizon_days):
+        found.append(
+            SeparationViolation(
+                "fresh_test",
+                f"fresh_test.start {start} is not after the last test label "
+                f"({test_end} + {horizon_days} days)",
+            )
+        )
+    cutoff = feature_stats_cutoff(model_config)
+    if cutoff is not None and cutoff > start:
+        found.append(
+            SeparationViolation(
+                "fresh_test", f"feature statistics use rows up to {cutoff}, inside the fresh period"
+            )
+        )
     return found
 
 
@@ -134,6 +176,17 @@ def check_label_table_separation(
         ranges[role] = None if first is None else (first, last)
 
     found: list[SeparationViolation] = []
+    fresh = fresh_start(model_config)
+    if fresh is not None:
+        for role, span in ranges.items():
+            if span is not None and span[1] >= fresh:
+                found.append(
+                    SeparationViolation(
+                        "fresh_test",
+                        f"{role} reads rows up to {span[1]}, inside the fresh period "
+                        f"(from {fresh})",
+                    )
+                )
     for role, span in ranges.items():
         if span is None:
             found.append(SeparationViolation("empty", f"no {role} rows with an observed label"))

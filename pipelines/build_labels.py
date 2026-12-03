@@ -67,6 +67,8 @@ from src.labels.schema_validation import validate_gold_labels
 from src.labels.splits import (
     add_chronological_split,
     apply_drive_level_holdout,
+    fresh_start,
+    fresh_test_settings,
     sample_holdout_drive_ids,
 )
 from src.logging_config import configure_logging, get_logger
@@ -241,6 +243,8 @@ def _stage_batch(tmp_dir: Path, batch_index: int, batch_out_path: Path) -> None:
         train_end=splits_cfg["train_end"],
         validation_end=splits_cfg["validation_end"],
         sealed_start=splits_cfg.get("sealed_start"),
+        fresh_start=fresh_start(model_config),
+        fresh_split=(fresh_test_settings(model_config) or {}).get("split_name", "fresh"),
     )
     labels = apply_drive_level_holdout(labels, holdout_drive_ids=holdout_drive_ids)
     if "source_dataset" in drive_days.columns:

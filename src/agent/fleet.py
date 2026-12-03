@@ -55,11 +55,9 @@ from src.labels.splits import first_test_date
 from src.logging_config import get_logger
 from src.models.access_log import record_test_access
 from src.models.features import _as_dataframe, chunked_inner_join, select_feature_columns
+from src.models.pinned import resolve_serving_run_id
 from src.models.serving import join_feature_maturity
-from src.models.trained_thresholds import (
-    action_thresholds_for_run,
-    latest_run_id_for_horizon,
-)
+from src.models.trained_thresholds import action_thresholds_for_run
 from src.models.training import predict_proba_positive
 from src.models.two_stage import load_two_stage
 
@@ -442,8 +440,11 @@ def build_fleet_dependencies(
         import mlflow
 
         mlflow.set_tracking_uri(model_config["mlflow"]["tracking_uri"])
-        resolved_run_id = run_id or latest_run_id_for_horizon(
-            model_config["mlflow"]["experiment_name"], model_config["primary_horizon_days"]
+        resolved_run_id = resolve_serving_run_id(
+            model_config["mlflow"]["experiment_name"],
+            model_config["primary_horizon_days"],
+            model_config=model_config,
+            run_id=run_id,
         )
         action_thresholds = action_thresholds_for_run(
             resolved_run_id, agent_config["action_thresholds"]

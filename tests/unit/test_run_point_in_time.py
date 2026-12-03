@@ -91,7 +91,7 @@ def run_report(tmp_path):
         patch.object(runner, "DATA_CONFIG_PATH", data_path),
         patch.object(runner, "MODEL_CONFIG_PATH", model_path),
         patch.object(runner, "load_scoring_model", lambda *_a, **_k: _Model()),
-        patch.object(runner, "latest_run_id_for_horizon", lambda *_a, **_k: "run-test"),
+        patch.object(runner, "resolve_serving_run_id", lambda *_a, **_k: "run-test"),
         patch.object(
             runner,
             "action_thresholds_for_run",
@@ -286,7 +286,7 @@ def _run(tmp_path, extra, *, model_calls=None, splits=None):
         patch.object(runner, "DATA_CONFIG_PATH", data_path),
         patch.object(runner, "MODEL_CONFIG_PATH", model_path),
         patch.object(runner, "load_scoring_model", lambda *_a, **_k: _Counting()),
-        patch.object(runner, "latest_run_id_for_horizon", lambda *_a, **_k: "run-test"),
+        patch.object(runner, "resolve_serving_run_id", lambda *_a, **_k: "run-test"),
         patch.object(
             runner,
             "action_thresholds_for_run",
