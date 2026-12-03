@@ -32,6 +32,11 @@ One action is taken per cycle, by design (the plan node acts on the
 highest-scoring drive), so `--cycles` bounds how many drives the agent can
 reach. The snapshot is fixed for the whole run: this replays one point in
 time repeatedly, not a moving clock.
+
+The report's `timing` block (src/agent/timing.py) times the snapshot load
+(features read and every drive scored) and each cycle, and checks the loop
+cycle-time target: snapshot refresh plus the p95 cycle within
+`configs/agent.yaml` loop.target_cycle_time_seconds (300).
 """
 
 from __future__ import annotations
@@ -51,6 +56,7 @@ import yaml
 from src.agent.backtest import ACTIVE_ACTIONS, load_labels, score_decisions
 from src.agent.fleet import DEFAULT_MAX_CANDIDATES, build_fleet_dependencies
 from src.agent.graph import compiled_agent
+from src.agent.timing import cycle_time_report
 from src.config import AgentSettings
 from src.labels.splits import first_date_after_validation
 from src.logging_config import configure_logging, get_logger
@@ -229,6 +235,7 @@ def main(argv: list[str] | None = None) -> None:
     refuse_overwrite([args.out], overwrite=args.overwrite)
 
     knowledge = open_knowledge(args)
+    load_started = time.perf_counter()
     fleet = build_fleet_dependencies(
         start_date=_date(args.start_date),
         end_date=_date(args.end_date),
@@ -238,6 +245,8 @@ def main(argv: list[str] | None = None) -> None:
         thresholds_path=args.thresholds_path,
         knowledge=knowledge,
     )
+    snapshot_load_seconds = time.perf_counter() - load_started
+    cycle_seconds: list[float] = []
 
     decisions: list[dict] = []
     selections: dict[str, int] = {}
@@ -278,7 +287,9 @@ def main(argv: list[str] | None = None) -> None:
         started = time.monotonic()
         decided: set[str] = set()
         for cycle in range(n_cycles):
+            cycle_started = time.perf_counter()
             result = app.invoke({"drive_risk_state": risk_state}, config=config)
+            cycle_seconds.append(time.perf_counter() - cycle_started)
             proposal = result.get("proposed_action")
             if proposal is None:
                 logger.info("agent_cycle_no_candidates", cycle=cycle)
@@ -352,6 +363,12 @@ def main(argv: list[str] | None = None) -> None:
         "removed_from_pool": dict(sorted(removed.items())),
         "blocked_drives": sum(1 for r in removed.values() if r == "blocked"),
         "executed": fleet.executed_actions,
+        "timing": cycle_time_report(
+            snapshot_load_seconds=snapshot_load_seconds,
+            cycle_seconds=cycle_seconds,
+            target_seconds=AgentSettings.load().target_cycle_time_seconds,
+            total_seconds=time.perf_counter() - load_started,
+        ),
         "decisions": decisions,
     }
     if knowledge is not None:
@@ -374,6 +391,9 @@ def main(argv: list[str] | None = None) -> None:
         candidate_count=fleet.candidate_count,
         cycles_run=len(decisions),
         actions_by_tier=report["actions_by_tier"],
+        snapshot_load_seconds=round(snapshot_load_seconds, 1),
+        cycle_p95_seconds=report["timing"]["cycle_seconds"]["p95"],
+        within_target=report["timing"]["within_target"],
     )
 
 

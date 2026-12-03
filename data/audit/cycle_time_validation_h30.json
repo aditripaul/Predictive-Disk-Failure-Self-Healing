@@ -1,0 +1,3952 @@
+{
+  "snapshot_id": "fleet-fb093ebfd027",
+  "run_id": "6ea7a5bcfb954deeb4a4208e4d802744",
+  "window": [
+    "2026-06-16",
+    "2026-06-16"
+  ],
+  "thread_id": "fleet-fleet-fb093ebfd027-25c2c830",
+  "drive_count": 354895,
+  "candidate_count": 1909,
+  "above_threshold_count": 1909,
+  "action_thresholds": {
+    "warn": 0.5298307642889156,
+    "cordon": 0.7336461735225107,
+    "migrate": 0.8572195072992141,
+    "drain": 0.9347290789326262
+  },
+  "cycles_run": 200,
+  "peak_risk_state_entries": 0,
+  "actions_by_tier": {
+    "drain": 13,
+    "cordon": 152,
+    "migrate": 35
+  },
+  "control_arm_decisions": 0,
+  "sent_to_human_review": 12,
+  "removed_from_pool": {
+    "10J0A0BDF97G": "acted",
+    "1270A0E7FVKG": "acted",
+    "16V2A0PRFJKH": "acted",
+    "1PGYTGHY": "acted",
+    "1PGZB9UY": "acted",
+    "1QHPJ9LX": "acted",
+    "20H0A017F97G": "acted",
+    "20H0A0FXF97G": "acted",
+    "2920A001F97G": "acted",
+    "2AGGHWJY": "acted",
+    "2AGHEP8Y": "acted",
+    "2AGP5H1Y": "acted",
+    "2AGPJBHY": "acted",
+    "2AGPR5AY": "acted",
+    "2BJD0LUD": "acted",
+    "31K0A2R6FV8G": "acted",
+    "3510A0AGF4MJ": "acted",
+    "3530A07NF4MJ": "acted",
+    "3540A01CF4MJ": "acted",
+    "3540A0R8F4MJ": "acted",
+    "39D0A005F97G": "acted",
+    "3HH6T7JN": "acted",
+    "3WK5G2XK": "acted",
+    "40X0A0PMF97G": "acted",
+    "44C0B02HV4MJ": "acted",
+    "44H0B01BV4MJ": "acted",
+    "44H0B01DV4MJ": "acted",
+    "44H0B01ZV4MJ": "acted",
+    "45K0A0ZZF4MJ": "acted",
+    "45X0A0DQF4MJ": "acted",
+    "51U0A0LZFVGG": "acted",
+    "5PH8X85F": "acted",
+    "5PHA0Y2F": "acted",
+    "5PHL1D6D": "acted",
+    "5PHL1DRD": "acted",
+    "5PHLAGJD": "acted",
+    "5PHRJ1BD": "acted",
+    "5PJ85B7E": "acted",
+    "5PJA0SVD": "acted",
+    "5PJAAGPD": "acted",
+    "5PJAMAMF": "acted",
+    "5PJAY34F": "acted",
+    "6250A0QUFVKG": "acted",
+    "7190A5QNFVGG": "acted",
+    "74C0A0QWF4MJ": "acted",
+    "78C0A00CF97G": "acted",
+    "8160A09KFV8G": "acted",
+    "81M0A0HPFV8G": "acted",
+    "85V2A040F4MJ": "acted",
+    "88P0A02QF97G": "acted",
+    "88Q0A01LF97G": "acted",
+    "88R0A09UF97G": "acted",
+    "88R0A0E0F97G": "acted",
+    "8DGLET7H": "acted",
+    "8DGMTNDD": "acted",
+    "8DHMH6ND": "acted",
+    "8HGXNNWH": "acted",
+    "8HKWUE2H": "acted",
+    "92K0A0YEFVKG": "acted",
+    "94Q0A064F4MJ": "acted",
+    "9830A02HF97G": "acted",
+    "98N0B00WV97G": "acted",
+    "AAG350BH": "acted",
+    "AAG6UKMH": "acted",
+    "AAG7MTUH": "acted",
+    "AAGX7W6H": "acted",
+    "AAH6DU2H": "acted",
+    "AAH92W7H": "acted",
+    "AAHKX4MH": "acted",
+    "AAHKY7ZH": "acted",
+    "TAG1ZMDD": "acted",
+    "TEG30VVZ": "acted",
+    "VKH9THBX": "acted",
+    "X870A0L5F97G": "acted",
+    "X870A0LJF97G": "acted",
+    "X880A0CBF97G": "acted",
+    "X8G0A05WF97G": "acted",
+    "Y5HYPT8C": "acted",
+    "Y8L0A02FF97G": "acted",
+    "Y8L0A05DF97G": "acted",
+    "Z810A03HF97G": "acted",
+    "Z860A01ZF97G": "acted",
+    "Z8A0A005F97G": "acted",
+    "Z8C0A002F97G": "acted",
+    "ZA12Q5WT": "acted",
+    "ZA1322HS": "acted",
+    "ZA13KLAP": "acted",
+    "ZA13YP3B": "acted",
+    "ZA13ZVV4": "acted",
+    "ZA153SSM": "acted",
+    "ZA154YQW": "acted",
+    "ZA16DQ8Q": "acted",
+    "ZA16DRQD": "acted",
+    "ZA171KXQ": "acted",
+    "ZA174QNY": "acted",
+    "ZA17XKQ5": "acted",
+    "ZA1805PT": "acted",
+    "ZA180ZG2": "acted",
+    "ZA1818L6": "acted",
+    "ZA184HLT": "acted",
+    "ZA1HG53Y": "acted",
+    "ZCH016HE": "acted",
+    "ZHZ2F5Y3": "acted",
+    "ZHZ2RCEK": "acted",
+    "ZHZ2YLP1": "acted",
+    "ZHZ397MF": "acted",
+    "ZHZ3C6C9": "acted",
+    "ZHZ3EXFH": "acted",
+    "ZHZ3MT7H": "acted",
+    "ZHZ3NPB2": "acted",
+    "ZHZ3NT1M": "acted",
+    "ZHZ3PTHW": "acted",
+    "ZHZ3QZT9": "acted",
+    "ZHZ3R4LZ": "acted",
+    "ZHZ3SFC9": "acted",
+    "ZHZ3SR9M": "acted",
+    "ZHZ3T6NM": "acted",
+    "ZHZ41Q3E": "acted",
+    "ZHZ42XAP": "acted",
+    "ZHZ43L8Z": "acted",
+    "ZHZ43WYS": "acted",
+    "ZHZ4BPS3": "acted",
+    "ZHZ4FV4R": "acted",
+    "ZHZ4R0QR": "acted",
+    "ZHZ4RPDW": "acted",
+    "ZHZ4VQBR": "acted",
+    "ZHZ4VRAA": "acted",
+    "ZHZ4W2SR": "acted",
+    "ZHZ4XC02": "acted",
+    "ZHZ50LWL": "acted",
+    "ZHZ50MA3": "acted",
+    "ZHZ50RC2": "acted",
+    "ZHZ615A5": "acted",
+    "ZHZ623ZZ": "acted",
+    "ZHZ62KM2": "acted",
+    "ZHZ63RYE": "acted",
+    "ZHZ64K0A": "acted",
+    "ZHZ65BY0": "acted",
+    "ZHZ6B2ZP": "acted",
+    "ZHZ6BK4W": "acted",
+    "ZHZ6D400": "acted",
+    "ZL0051FS": "acted",
+    "ZL0052LC": "acted",
+    "ZL0052M9": "acted",
+    "ZL005624": "acted",
+    "ZL005BMH": "acted",
+    "ZL005CV0": "acted",
+    "ZL20MAWS": "acted",
+    "ZL22ZSEQ": "acted",
+    "ZL230LZT": "acted",
+    "ZL236TMT": "acted",
+    "ZL23X3Z7": "acted",
+    "ZL23XBB3": "acted",
+    "ZL23XS77": "acted",
+    "ZL23Y3GV": "acted",
+    "ZL2ASNWK": "acted",
+    "ZL2B83N3": "acted",
+    "ZL2CSVW3": "acted",
+    "ZL2CWNXB": "acted",
+    "ZL2DB1Q9": "acted",
+    "ZL2K7RYY": "acted",
+    "ZL2L7Y5B": "acted",
+    "ZL2MLSQ0": "acted",
+    "ZL2MM1RJ": "acted",
+    "ZLW0DHF5": "acted",
+    "ZLW0G6AF": "acted",
+    "ZLW0GK9H": "acted",
+    "ZLW0GLAK": "acted",
+    "ZLW0H3LV": "acted",
+    "ZLW15T9Y": "acted",
+    "ZLW15TAV": "acted",
+    "ZLW15TGE": "acted",
+    "ZLW15TNK": "acted",
+    "ZLW17WGE": "acted",
+    "ZLW183RZ": "acted",
+    "ZLW183TH": "acted",
+    "ZLW18DZ0": "acted",
+    "ZLW18E5X": "acted",
+    "ZLW18PXY": "acted",
+    "ZLW18Q9Q": "acted",
+    "ZLW18TZD": "acted",
+    "ZTM082WS": "acted",
+    "ZTM094RF": "acted",
+    "ZYD05XG9": "acted",
+    "ZYD0VLAK": "acted",
+    "ZYD0X6ZL": "acted",
+    "ZYD0X6ZR": "acted",
+    "ZYD17MM5": "acted",
+    "ZYD1AV8S": "acted",
+    "ZYD1BXYJ": "acted",
+    "ZYD1GL4D": "acted",
+    "ZYD1MSPN": "acted",
+    "ZYD1NBDS": "acted",
+    "ZYD1NFCF": "acted",
+    "ZYD1PSHX": "acted",
+    "ZYD1QAMB": "acted",
+    "ZYD1VEEC": "acted",
+    "ZYD201TP": "acted",
+    "ZYD22GJG": "acted",
+    "ZYDG21TA": "acted"
+  },
+  "blocked_drives": 0,
+  "executed": [
+    {
+      "action_id": "action-7b9ca3a2a4e1ffcb",
+      "drive_id": "ZHZ3EXFH",
+      "proposed_action": "drain",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9559023765736776
+    },
+    {
+      "action_id": "action-08617cf3532f4143",
+      "drive_id": "ZL2ASNWK",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9553946434627866
+    },
+    {
+      "action_id": "action-fb5f49110388402e",
+      "drive_id": "ZLW18DZ0",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9536837205369046
+    },
+    {
+      "action_id": "action-0ae5d1ed7d5f9bf7",
+      "drive_id": "85V2A040F4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9525883548377645
+    },
+    {
+      "action_id": "action-6cd29793fcd398dc",
+      "drive_id": "ZL2DB1Q9",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9525720256079815
+    },
+    {
+      "action_id": "action-38389d499e1e00d6",
+      "drive_id": "ZYD1MSPN",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9523259691341458
+    },
+    {
+      "action_id": "action-b1fe3fc0c3e6ef62",
+      "drive_id": "ZLW0G6AF",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9519738490413506
+    },
+    {
+      "action_id": "action-27f4605b4b81aeed",
+      "drive_id": "ZLW18TZD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9509200608939102
+    },
+    {
+      "action_id": "action-668f900520c3c6db",
+      "drive_id": "ZYD1VEEC",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9507880868547949
+    },
+    {
+      "action_id": "action-3f3b887c6c3a9550",
+      "drive_id": "ZLW18E5X",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9506843247247004
+    },
+    {
+      "action_id": "action-7692fa474e9396e3",
+      "drive_id": "ZYD0X6ZR",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.950343425804694
+    },
+    {
+      "action_id": "action-bbc73692eb84854a",
+      "drive_id": "ZL0051FS",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9498927318149307
+    },
+    {
+      "action_id": "action-14328301867743b4",
+      "drive_id": "3530A07NF4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9496102994754243
+    },
+    {
+      "action_id": "action-8cb8314e584ef370",
+      "drive_id": "ZL23X3Z7",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9493152963016376
+    },
+    {
+      "action_id": "action-a4581b7e8e09e177",
+      "drive_id": "ZHZ4VRAA",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9492221007602856
+    },
+    {
+      "action_id": "action-cdb993d8eb533e86",
+      "drive_id": "1270A0E7FVKG",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9489472465160464
+    },
+    {
+      "action_id": "action-e581df5d0f1be35d",
+      "drive_id": "ZHZ43WYS",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9479101373075894
+    },
+    {
+      "action_id": "action-a75a1e01faae34aa",
+      "drive_id": "3540A0R8F4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9478756843162902
+    },
+    {
+      "action_id": "action-20c5ae34e573c9ee",
+      "drive_id": "ZYD0X6ZL",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.947607795346546
+    },
+    {
+      "action_id": "action-2ec3285a4b85cc20",
+      "drive_id": "ZYD1BXYJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.947607795346546
+    },
+    {
+      "action_id": "action-fade699ff2ef6707",
+      "drive_id": "ZYD1NFCF",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.947607795346546
+    },
+    {
+      "action_id": "action-ef71577538f73b3f",
+      "drive_id": "ZHZ42XAP",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9470464389239893
+    },
+    {
+      "action_id": "action-6156e2e0c71e9d15",
+      "drive_id": "ZHZ64K0A",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9469272068609025
+    },
+    {
+      "action_id": "action-4218a1698416636f",
+      "drive_id": "ZLW15TAV",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9462254891579694
+    },
+    {
+      "action_id": "action-7a3120738471933c",
+      "drive_id": "Z860A01ZF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9460975901316928
+    },
+    {
+      "action_id": "action-be0cc58acb8668ff",
+      "drive_id": "ZA12Q5WT",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9458031923863556
+    },
+    {
+      "action_id": "action-752d7a53ef80850a",
+      "drive_id": "ZYD22GJG",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9452185251931489
+    },
+    {
+      "action_id": "action-991dedf4b6feb401",
+      "drive_id": "ZYD1QAMB",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9452185251931489
+    },
+    {
+      "action_id": "action-2586ea7189089478",
+      "drive_id": "ZYD05XG9",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9452185251931489
+    },
+    {
+      "action_id": "action-69314d0801598915",
+      "drive_id": "ZYD1PSHX",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9452185251931489
+    },
+    {
+      "action_id": "action-b089f896e8b42a24",
+      "drive_id": "ZL2MM1RJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9447936286908203
+    },
+    {
+      "action_id": "action-20029630ca5a60e1",
+      "drive_id": "ZL005BMH",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9447346619681202
+    },
+    {
+      "action_id": "action-2e14e3455568460d",
+      "drive_id": "ZHZ50RC2",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9444025111086867
+    },
+    {
+      "action_id": "action-60e61bf7aabe5268",
+      "drive_id": "ZHZ62KM2",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.944312914840121
+    },
+    {
+      "action_id": "action-59da5f168c4e9216",
+      "drive_id": "ZL23XBB3",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9438535416188443
+    },
+    {
+      "action_id": "action-84cff29501481c52",
+      "drive_id": "88Q0A01LF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9437133699069883
+    },
+    {
+      "action_id": "action-047fc21bff02c008",
+      "drive_id": "ZL236TMT",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9436168683164676
+    },
+    {
+      "action_id": "action-980583155b8b1464",
+      "drive_id": "ZYD1NBDS",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9429942571320614
+    },
+    {
+      "action_id": "action-6568a60bfdc90a2e",
+      "drive_id": "ZYD201TP",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9428126243609849
+    },
+    {
+      "action_id": "action-f2fda3ef40082e57",
+      "drive_id": "ZA13YP3B",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9427769217665549
+    },
+    {
+      "action_id": "action-c55380d27011034c",
+      "drive_id": "ZYDG21TA",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9420539536421565
+    },
+    {
+      "action_id": "action-ee04a8edc1c6885b",
+      "drive_id": "ZLW0GK9H",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9417395965067705
+    },
+    {
+      "action_id": "action-42e7569e4f7071c1",
+      "drive_id": "ZL23XS77",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9416364119816818
+    },
+    {
+      "action_id": "action-e857631ab858dbbd",
+      "drive_id": "ZL2CSVW3",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9415635552180205
+    },
+    {
+      "action_id": "action-fe4b949726ee3a87",
+      "drive_id": "ZYD17MM5",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9412005831559114
+    },
+    {
+      "action_id": "action-6961cfc3e078c6d8",
+      "drive_id": "ZHZ4W2SR",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9410487258411716
+    },
+    {
+      "action_id": "action-9572770094abeda4",
+      "drive_id": "5PHLAGJD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9399449962064002
+    },
+    {
+      "action_id": "action-3eb3a7cb65aac4db",
+      "drive_id": "ZHZ2F5Y3",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9399339686338601
+    },
+    {
+      "action_id": "action-403e016f7eece1b5",
+      "drive_id": "X870A0L5F97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9396720446388689
+    },
+    {
+      "action_id": "action-e5d709b45f703255",
+      "drive_id": "ZHZ3QZT9",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9391346741654796
+    },
+    {
+      "action_id": "action-4ddbf04e1130200f",
+      "drive_id": "ZYD1AV8S",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9388941162534479
+    },
+    {
+      "action_id": "action-5b5de3933b727b1d",
+      "drive_id": "2BJD0LUD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9384097244304073
+    },
+    {
+      "action_id": "action-9003a3283fcd17ff",
+      "drive_id": "ZHZ3PTHW",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9375064876589014
+    },
+    {
+      "action_id": "action-f53a8dd48a939f17",
+      "drive_id": "VKH9THBX",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9371703043118467
+    },
+    {
+      "action_id": "action-03d5af1507a75554",
+      "drive_id": "ZHZ615A5",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9371052777641531
+    },
+    {
+      "action_id": "action-cced95f513d50cb4",
+      "drive_id": "ZHZ6D400",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9369810881080538
+    },
+    {
+      "action_id": "action-f80334859ea37574",
+      "drive_id": "45K0A0ZZF4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9365081049541996
+    },
+    {
+      "action_id": "action-f138abef6cda710c",
+      "drive_id": "ZHZ3SR9M",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9361505031112671
+    },
+    {
+      "action_id": "action-b3ecec510bcb3287",
+      "drive_id": "ZA16DRQD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9361283127465896
+    },
+    {
+      "action_id": "action-2ccdb4dd2f5616da",
+      "drive_id": "98N0B00WV97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9353608697834999
+    },
+    {
+      "action_id": "action-3e874492b6b5de1c",
+      "drive_id": "ZLW15TGE",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9350238827602468
+    },
+    {
+      "action_id": "action-deda1a156401ffd0",
+      "drive_id": "ZHZ41Q3E",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.934721081449435
+    },
+    {
+      "action_id": "action-5b40932bc57415d0",
+      "drive_id": "5PH8X85F",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9346467461286339
+    },
+    {
+      "action_id": "action-9a20edd6c9a69d96",
+      "drive_id": "ZLW183TH",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9344521722206991
+    },
+    {
+      "action_id": "action-4aab661a2002c974",
+      "drive_id": "ZHZ4VQBR",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9342989437073259
+    },
+    {
+      "action_id": "action-da199de5fdc53608",
+      "drive_id": "8DGLET7H",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9338703615378354
+    },
+    {
+      "action_id": "action-eafba63761de8c8c",
+      "drive_id": "ZHZ3NPB2",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9338244234679833
+    },
+    {
+      "action_id": "action-3f9fe6afe820e206",
+      "drive_id": "88R0A09UF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9338142882567969
+    },
+    {
+      "action_id": "action-b59b9bd0a32528bf",
+      "drive_id": "ZLW18Q9Q",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.933383723783702
+    },
+    {
+      "action_id": "action-ccf4d0fae4c838c5",
+      "drive_id": "Z8A0A005F97G",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9328063242636587
+    },
+    {
+      "action_id": "action-4f9596807f8a5bbc",
+      "drive_id": "9830A02HF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9327793853828873
+    },
+    {
+      "action_id": "action-0490ae01a6d6846c",
+      "drive_id": "ZLW0DHF5",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.932742330656125
+    },
+    {
+      "action_id": "action-80241104ee2a2b7f",
+      "drive_id": "TAG1ZMDD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9324467475665912
+    },
+    {
+      "action_id": "action-f31c28b1aca1a900",
+      "drive_id": "3510A0AGF4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9324082768637182
+    },
+    {
+      "action_id": "action-b9a27c007a2c8f18",
+      "drive_id": "5PJ85B7E",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9311283196219147
+    },
+    {
+      "action_id": "action-2693f0aaa796bd71",
+      "drive_id": "ZHZ397MF",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9305830403318769
+    },
+    {
+      "action_id": "action-eeaea3a050ce03ce",
+      "drive_id": "44H0B01ZV4MJ",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9303277182664964
+    },
+    {
+      "action_id": "action-ed4f2ce765fa689b",
+      "drive_id": "ZA1805PT",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9298490495768207
+    },
+    {
+      "action_id": "action-2c5dbfaf9896021f",
+      "drive_id": "ZL005CV0",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9298314767674204
+    },
+    {
+      "action_id": "action-19946e84d7504d1c",
+      "drive_id": "44H0B01BV4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9298273569654264
+    },
+    {
+      "action_id": "action-56c2de36f257ab71",
+      "drive_id": "ZA16DQ8Q",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9297323603951371
+    },
+    {
+      "action_id": "action-a6602a15cc15db50",
+      "drive_id": "ZA17XKQ5",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9295334430355675
+    },
+    {
+      "action_id": "action-6e97dced1f8e7119",
+      "drive_id": "ZHZ63RYE",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9287115436651763
+    },
+    {
+      "action_id": "action-f592aeee3d83a1ed",
+      "drive_id": "ZA184HLT",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9286612483437385
+    },
+    {
+      "action_id": "action-3796416abc22829b",
+      "drive_id": "ZHZ6B2ZP",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9281302533504688
+    },
+    {
+      "action_id": "action-29e747349ae16ce6",
+      "drive_id": "ZHZ3C6C9",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9273638149449717
+    },
+    {
+      "action_id": "action-9c70c04bea4acd48",
+      "drive_id": "3HH6T7JN",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9272923598950986
+    },
+    {
+      "action_id": "action-bb662cfe527f5ec1",
+      "drive_id": "ZHZ50LWL",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9272870281402849
+    },
+    {
+      "action_id": "action-58367e20055721ad",
+      "drive_id": "ZA180ZG2",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9266613997090146
+    },
+    {
+      "action_id": "action-4d481ceb19094241",
+      "drive_id": "ZHZ43L8Z",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9261104512051905
+    },
+    {
+      "action_id": "action-4b7f47f6d24689d0",
+      "drive_id": "ZL2B83N3",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9257643411443317
+    },
+    {
+      "action_id": "action-1ec8e04388f75f0e",
+      "drive_id": "ZA1HG53Y",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9256648224087464
+    },
+    {
+      "action_id": "action-70947496992ab997",
+      "drive_id": "8HKWUE2H",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9254339107458021
+    },
+    {
+      "action_id": "action-fec2ed8539a068c8",
+      "drive_id": "40X0A0PMF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9253601910266116
+    },
+    {
+      "action_id": "action-5307ad17ae7b2f3d",
+      "drive_id": "1PGYTGHY",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9252669428149886
+    },
+    {
+      "action_id": "action-ee859a2150a6309d",
+      "drive_id": "ZTM094RF",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9251409768309241
+    },
+    {
+      "action_id": "action-d6c4c88dbf38e2c1",
+      "drive_id": "5PHRJ1BD",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9249150213962112
+    },
+    {
+      "action_id": "action-a07654efea0fdae9",
+      "drive_id": "ZLW183RZ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9243496453046006
+    },
+    {
+      "action_id": "action-5b5ae1a2879ea14b",
+      "drive_id": "ZA1322HS",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9237283981743568
+    },
+    {
+      "action_id": "action-7d86c702d1da49f4",
+      "drive_id": "1PGZB9UY",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9235658253224579
+    },
+    {
+      "action_id": "action-42900a1d883f01e8",
+      "drive_id": "X880A0CBF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9234637032171734
+    },
+    {
+      "action_id": "action-7fc0d57578efcaa2",
+      "drive_id": "ZHZ50MA3",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9234014593149009
+    },
+    {
+      "action_id": "action-15079a91696f4ba7",
+      "drive_id": "TEG30VVZ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9232799410775405
+    },
+    {
+      "action_id": "action-c866effa34a6dd6f",
+      "drive_id": "ZA153SSM",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9228602758727739
+    },
+    {
+      "action_id": "action-3d9e39deedb9c598",
+      "drive_id": "ZYD1GL4D",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9223789520162978
+    },
+    {
+      "action_id": "action-86a95fdf6ee9bdbe",
+      "drive_id": "ZL23Y3GV",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9221086013092068
+    },
+    {
+      "action_id": "action-b291b69d175d77fc",
+      "drive_id": "20H0A0FXF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.922076214120303
+    },
+    {
+      "action_id": "action-ee8d81506754838f",
+      "drive_id": "ZHZ3T6NM",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9209185598909825
+    },
+    {
+      "action_id": "action-15e07e40e9d83d58",
+      "drive_id": "2AGPJBHY",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9207025315525988
+    },
+    {
+      "action_id": "action-62b9a0b854d37aa2",
+      "drive_id": "88R0A0E0F97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9188473928520071
+    },
+    {
+      "action_id": "action-191a66f28d3d88cc",
+      "drive_id": "AAG6UKMH",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9179225749811957
+    },
+    {
+      "action_id": "action-f92e3ad675acb8e5",
+      "drive_id": "ZCH016HE",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9175931785911351
+    },
+    {
+      "action_id": "action-616705ab7d117e0f",
+      "drive_id": "ZL0052M9",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.917397968997828
+    },
+    {
+      "action_id": "action-7b20298bac906fcd",
+      "drive_id": "8DHMH6ND",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9168277690366112
+    },
+    {
+      "action_id": "action-2d357c4515c190e8",
+      "drive_id": "1QHPJ9LX",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9165712339654681
+    },
+    {
+      "action_id": "action-2639d32c51ad0e74",
+      "drive_id": "ZL2CWNXB",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9163485831063407
+    },
+    {
+      "action_id": "action-389465deb37bac18",
+      "drive_id": "ZYD0VLAK",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9157555028111278
+    },
+    {
+      "action_id": "action-c7ceb7192f5c133d",
+      "drive_id": "78C0A00CF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9157076354483349
+    },
+    {
+      "action_id": "action-e509a7e31c44dc1b",
+      "drive_id": "ZA13KLAP",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9147982353871774
+    },
+    {
+      "action_id": "action-9d5662694f092cc0",
+      "drive_id": "ZL230LZT",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9136262374149021
+    },
+    {
+      "action_id": "action-4835eb6ddec0fa2b",
+      "drive_id": "ZL2L7Y5B",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9136037763616442
+    },
+    {
+      "action_id": "action-53513f34a5d47af0",
+      "drive_id": "ZLW0GLAK",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9133594291931708
+    },
+    {
+      "action_id": "action-e73e4ff7afd73259",
+      "drive_id": "44H0B01DV4MJ",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9129061659663721
+    },
+    {
+      "action_id": "action-f292c61a142773b3",
+      "drive_id": "ZL2K7RYY",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.912501309596155
+    },
+    {
+      "action_id": "action-1bc021dfc829e299",
+      "drive_id": "AAG350BH",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9124595620500976
+    },
+    {
+      "action_id": "action-ddf0829fcbcca783",
+      "drive_id": "AAG7MTUH",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9123607121554931
+    },
+    {
+      "action_id": "action-5e8e63c8ba344439",
+      "drive_id": "5PHL1DRD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9122281551424869
+    },
+    {
+      "action_id": "action-4ce0f533daf893cd",
+      "drive_id": "ZHZ3SFC9",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.912028671262367
+    },
+    {
+      "action_id": "action-f6f689d92f6a6e35",
+      "drive_id": "ZL0052LC",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9113965491831597
+    },
+    {
+      "action_id": "action-788608f76b495414",
+      "drive_id": "8160A09KFV8G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9113689895596638
+    },
+    {
+      "action_id": "action-21705917ae8ed1ba",
+      "drive_id": "ZHZ2YLP1",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9109541195012293
+    },
+    {
+      "action_id": "action-d3a50a4b4e028809",
+      "drive_id": "ZHZ3R4LZ",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9108047750220699
+    },
+    {
+      "action_id": "action-6bdd5c39e74355c2",
+      "drive_id": "45X0A0DQF4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9106472363290212
+    },
+    {
+      "action_id": "action-1d7ec6bf7e52ed50",
+      "drive_id": "88P0A02QF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9103009323616693
+    },
+    {
+      "action_id": "action-31b2469fb6752c50",
+      "drive_id": "74C0A0QWF4MJ",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9101415045647269
+    },
+    {
+      "action_id": "action-0daa687c8711e196",
+      "drive_id": "Y8L0A02FF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9098759662349715
+    },
+    {
+      "action_id": "action-84e9247a9846c63d",
+      "drive_id": "20H0A017F97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9098717937540802
+    },
+    {
+      "action_id": "action-d4431c26fa90208b",
+      "drive_id": "ZA154YQW",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9097423151748935
+    },
+    {
+      "action_id": "action-b3efa246b8004a75",
+      "drive_id": "X870A0LJF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9094458111358403
+    },
+    {
+      "action_id": "action-e6811ca1f7779933",
+      "drive_id": "2AGHEP8Y",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9087832349495194
+    },
+    {
+      "action_id": "action-e93ded87d7357726",
+      "drive_id": "92K0A0YEFVKG",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9087227431866022
+    },
+    {
+      "action_id": "action-d69418dc6f18bb9e",
+      "drive_id": "ZHZ6BK4W",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9086865930421393
+    },
+    {
+      "action_id": "action-1aec52b7fc1dcd6e",
+      "drive_id": "ZHZ3NT1M",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.908678206483043
+    },
+    {
+      "action_id": "action-6bd6b5307a6942e9",
+      "drive_id": "5PJA0SVD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9083097907446076
+    },
+    {
+      "action_id": "action-b0be705b5e27e7e7",
+      "drive_id": "Y5HYPT8C",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9079957647277087
+    },
+    {
+      "action_id": "action-1a5c9129495ca8b9",
+      "drive_id": "5PJAAGPD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9076741454858179
+    },
+    {
+      "action_id": "action-a85c68d84adb3850",
+      "drive_id": "10J0A0BDF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9076372916484285
+    },
+    {
+      "action_id": "action-afe65d45560eee37",
+      "drive_id": "ZA171KXQ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9076097828918442
+    },
+    {
+      "action_id": "action-b58299c2a5ee6339",
+      "drive_id": "5PJAY34F",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9075521391083294
+    },
+    {
+      "action_id": "action-c11db9befc06bf6a",
+      "drive_id": "ZHZ4R0QR",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9074557751285804
+    },
+    {
+      "action_id": "action-734f00c7f58eb3f9",
+      "drive_id": "X8G0A05WF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9074101059882896
+    },
+    {
+      "action_id": "action-c6f0449a65c09100",
+      "drive_id": "ZA1818L6",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9066698623086559
+    },
+    {
+      "action_id": "action-ff376e5aafcaffbb",
+      "drive_id": "Y8L0A05DF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9065347375560225
+    },
+    {
+      "action_id": "action-a9591643b40d30c7",
+      "drive_id": "AAGX7W6H",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9060106600696319
+    },
+    {
+      "action_id": "action-62d0704e4b156b32",
+      "drive_id": "2AGP5H1Y",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9056932781477767
+    },
+    {
+      "action_id": "action-c1be74641a21642d",
+      "drive_id": "3540A01CF4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9055844702567478
+    },
+    {
+      "action_id": "action-05893812cd3f56f7",
+      "drive_id": "Z810A03HF97G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.905493109499516
+    },
+    {
+      "action_id": "action-dbc3f3f7bc63ba41",
+      "drive_id": "6250A0QUFVKG",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9045043472741792
+    },
+    {
+      "action_id": "action-1f1d4b0641e59e7c",
+      "drive_id": "AAHKX4MH",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.90325886664421
+    },
+    {
+      "action_id": "action-60b02aa2cc5324ae",
+      "drive_id": "31K0A2R6FV8G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9029049431934023
+    },
+    {
+      "action_id": "action-38608c569c79a9f1",
+      "drive_id": "ZA13ZVV4",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9025916636619277
+    },
+    {
+      "action_id": "action-fb3fd5762cba3ec8",
+      "drive_id": "5PJAMAMF",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9024469168838328
+    },
+    {
+      "action_id": "action-17c943416a27f8e4",
+      "drive_id": "ZHZ2RCEK",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.902428576615784
+    },
+    {
+      "action_id": "action-2873cf11f3c0435b",
+      "drive_id": "5PHA0Y2F",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9016888194374083
+    },
+    {
+      "action_id": "action-f2be9e1d4e5b6882",
+      "drive_id": "AAHKY7ZH",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9012703319602667
+    },
+    {
+      "action_id": "action-66fcb5a7ed37954a",
+      "drive_id": "2920A001F97G",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.9008134183530392
+    },
+    {
+      "action_id": "action-358c1daa23e7e22e",
+      "drive_id": "44C0B02HV4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8998292963230321
+    },
+    {
+      "action_id": "action-dd3ae65a191a0e29",
+      "drive_id": "ZHZ65BY0",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8996299514012823
+    },
+    {
+      "action_id": "action-ad600b50a6e8d4c8",
+      "drive_id": "ZL005624",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8996146783156992
+    },
+    {
+      "action_id": "action-7bdb247c07b321c4",
+      "drive_id": "8DGMTNDD",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8991297304881435
+    },
+    {
+      "action_id": "action-8b37856366958f06",
+      "drive_id": "ZHZ4RPDW",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8989799908859342
+    },
+    {
+      "action_id": "action-a5aa0159eb9d2a9c",
+      "drive_id": "94Q0A064F4MJ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8988974487269751
+    },
+    {
+      "action_id": "action-be1754a72c741222",
+      "drive_id": "ZHZ623ZZ",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.898509642769006
+    },
+    {
+      "action_id": "action-5d09233f58096280",
+      "drive_id": "5PHL1D6D",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8982942043092265
+    },
+    {
+      "action_id": "action-02888d92838d3523",
+      "drive_id": "ZHZ4BPS3",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8981691948844621
+    },
+    {
+      "action_id": "action-2d32cc12b9a713e7",
+      "drive_id": "ZLW0H3LV",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8979781751034339
+    },
+    {
+      "action_id": "action-692eb2d001621523",
+      "drive_id": "3WK5G2XK",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.897656763137297
+    },
+    {
+      "action_id": "action-c431deae41b5ebd6",
+      "drive_id": "2AGPR5AY",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8964532797241342
+    },
+    {
+      "action_id": "action-8b796581e9f09a91",
+      "drive_id": "8HGXNNWH",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8963382942137251
+    },
+    {
+      "action_id": "action-b139e83ce1c04230",
+      "drive_id": "7190A5QNFVGG",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8962214339775711
+    },
+    {
+      "action_id": "action-ab9dea5b79a211d4",
+      "drive_id": "81M0A0HPFV8G",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8960741942206731
+    },
+    {
+      "action_id": "action-0667086316df9adc",
+      "drive_id": "AAH6DU2H",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8958369265705751
+    },
+    {
+      "action_id": "action-38f0fd7387dc63c3",
+      "drive_id": "ZA174QNY",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8957437267214512
+    },
+    {
+      "action_id": "action-a9bddcab04f77d6b",
+      "drive_id": "2AGGHWJY",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.895680095945698
+    },
+    {
+      "action_id": "action-ec90de196caf9874",
+      "drive_id": "Z8C0A002F97G",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8956686733319227
+    },
+    {
+      "action_id": "action-c50bfb221c2c07eb",
+      "drive_id": "39D0A005F97G",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8953531073762936
+    },
+    {
+      "action_id": "action-4064073cbd369102",
+      "drive_id": "ZTM082WS",
+      "proposed_action": "migrate",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8953416387337881
+    },
+    {
+      "action_id": "action-bfe69c255dbc523a",
+      "drive_id": "AAH92W7H",
+      "proposed_action": "cordon",
+      "success": true,
+      "simulated": true,
+      "p_fail": 0.8951797396022572
+    }
+  ],
+  "timing": {
+    "snapshot_load_seconds": 43.985596321999765,
+    "cycle_seconds": {
+      "n": 200,
+      "mean": 0.005220002149908396,
+      "p50": 0.0048957155013340525,
+      "p95": 0.007270933001564116,
+      "max": 0.01068729100006749
+    },
+    "refresh_plus_cycle_p95_seconds": 43.99286725500133,
+    "target_cycle_time_seconds": 300,
+    "within_target": true,
+    "total_run_seconds": 45.0808012109992
+  },
+  "decisions": [
+    {
+      "cycle": 0,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3EXFH",
+      "proposed_action": "drain",
+      "p_fail": 0.9559023765736776,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 1,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2ASNWK",
+      "proposed_action": "cordon",
+      "p_fail": 0.9553946434627866,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 2,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW17WGE",
+      "proposed_action": "drain",
+      "p_fail": 0.9537155079319933,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 3,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW18DZ0",
+      "proposed_action": "cordon",
+      "p_fail": 0.9536837205369046,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 4,
+      "as_of": "2026-06-16",
+      "drive_id": "85V2A040F4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9525883548377645,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 5,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2DB1Q9",
+      "proposed_action": "cordon",
+      "p_fail": 0.9525720256079815,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 6,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1MSPN",
+      "proposed_action": "cordon",
+      "p_fail": 0.9523259691341458,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 7,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW0G6AF",
+      "proposed_action": "cordon",
+      "p_fail": 0.9519738490413506,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 8,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW18TZD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9509200608939102,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 9,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1VEEC",
+      "proposed_action": "cordon",
+      "p_fail": 0.9507880868547949,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 10,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW18E5X",
+      "proposed_action": "cordon",
+      "p_fail": 0.9506843247247004,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 11,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD0X6ZR",
+      "proposed_action": "cordon",
+      "p_fail": 0.950343425804694,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 12,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL0051FS",
+      "proposed_action": "cordon",
+      "p_fail": 0.9498927318149307,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 13,
+      "as_of": "2026-06-16",
+      "drive_id": "3530A07NF4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9496102994754243,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 14,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL23X3Z7",
+      "proposed_action": "cordon",
+      "p_fail": 0.9493152963016376,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 15,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4VRAA",
+      "proposed_action": "cordon",
+      "p_fail": 0.9492221007602856,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 16,
+      "as_of": "2026-06-16",
+      "drive_id": "1270A0E7FVKG",
+      "proposed_action": "cordon",
+      "p_fail": 0.9489472465160464,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 17,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ43WYS",
+      "proposed_action": "cordon",
+      "p_fail": 0.9479101373075894,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 18,
+      "as_of": "2026-06-16",
+      "drive_id": "3540A0R8F4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9478756843162902,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 19,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD0X6ZL",
+      "proposed_action": "cordon",
+      "p_fail": 0.947607795346546,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 20,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1BXYJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.947607795346546,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 21,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1NFCF",
+      "proposed_action": "cordon",
+      "p_fail": 0.947607795346546,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 22,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ42XAP",
+      "proposed_action": "cordon",
+      "p_fail": 0.9470464389239893,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 23,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ64K0A",
+      "proposed_action": "cordon",
+      "p_fail": 0.9469272068609025,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 24,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW15TAV",
+      "proposed_action": "cordon",
+      "p_fail": 0.9462254891579694,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 25,
+      "as_of": "2026-06-16",
+      "drive_id": "Z860A01ZF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9460975901316928,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 26,
+      "as_of": "2026-06-16",
+      "drive_id": "16V2A0PRFJKH",
+      "proposed_action": "drain",
+      "p_fail": 0.9459286624237399,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 27,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA12Q5WT",
+      "proposed_action": "cordon",
+      "p_fail": 0.9458031923863556,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 28,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD22GJG",
+      "proposed_action": "cordon",
+      "p_fail": 0.9452185251931489,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 29,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1QAMB",
+      "proposed_action": "cordon",
+      "p_fail": 0.9452185251931489,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 30,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD05XG9",
+      "proposed_action": "cordon",
+      "p_fail": 0.9452185251931489,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 31,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1PSHX",
+      "proposed_action": "cordon",
+      "p_fail": 0.9452185251931489,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 32,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2MM1RJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9447936286908203,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 33,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL005BMH",
+      "proposed_action": "cordon",
+      "p_fail": 0.9447346619681202,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 34,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4XC02",
+      "proposed_action": "drain",
+      "p_fail": 0.9446522254821024,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 35,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ50RC2",
+      "proposed_action": "cordon",
+      "p_fail": 0.9444025111086867,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 36,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ62KM2",
+      "proposed_action": "cordon",
+      "p_fail": 0.944312914840121,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 37,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL23XBB3",
+      "proposed_action": "cordon",
+      "p_fail": 0.9438535416188443,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 38,
+      "as_of": "2026-06-16",
+      "drive_id": "88Q0A01LF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9437133699069883,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 39,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL22ZSEQ",
+      "proposed_action": "drain",
+      "p_fail": 0.9436666043260786,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 40,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL236TMT",
+      "proposed_action": "cordon",
+      "p_fail": 0.9436168683164676,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 41,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1NBDS",
+      "proposed_action": "cordon",
+      "p_fail": 0.9429942571320614,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 42,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD201TP",
+      "proposed_action": "cordon",
+      "p_fail": 0.9428126243609849,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 43,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA13YP3B",
+      "proposed_action": "cordon",
+      "p_fail": 0.9427769217665549,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 44,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYDG21TA",
+      "proposed_action": "cordon",
+      "p_fail": 0.9420539536421565,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 45,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW0GK9H",
+      "proposed_action": "cordon",
+      "p_fail": 0.9417395965067705,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 46,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL23XS77",
+      "proposed_action": "cordon",
+      "p_fail": 0.9416364119816818,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 47,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2CSVW3",
+      "proposed_action": "cordon",
+      "p_fail": 0.9415635552180205,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 48,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL20MAWS",
+      "proposed_action": "drain",
+      "p_fail": 0.941366636063773,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 49,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD17MM5",
+      "proposed_action": "cordon",
+      "p_fail": 0.9412005831559114,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 50,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4W2SR",
+      "proposed_action": "cordon",
+      "p_fail": 0.9410487258411716,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 51,
+      "as_of": "2026-06-16",
+      "drive_id": "51U0A0LZFVGG",
+      "proposed_action": "drain",
+      "p_fail": 0.9404637256330671,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 52,
+      "as_of": "2026-06-16",
+      "drive_id": "5PHLAGJD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9399449962064002,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 53,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ2F5Y3",
+      "proposed_action": "cordon",
+      "p_fail": 0.9399339686338601,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 54,
+      "as_of": "2026-06-16",
+      "drive_id": "X870A0L5F97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9396720446388689,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 55,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3QZT9",
+      "proposed_action": "cordon",
+      "p_fail": 0.9391346741654796,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 56,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1AV8S",
+      "proposed_action": "cordon",
+      "p_fail": 0.9388941162534479,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 57,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4FV4R",
+      "proposed_action": "drain",
+      "p_fail": 0.9387029202397539,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 58,
+      "as_of": "2026-06-16",
+      "drive_id": "2BJD0LUD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9384097244304073,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 59,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2MLSQ0",
+      "proposed_action": "drain",
+      "p_fail": 0.9383478062621986,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 60,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW15T9Y",
+      "proposed_action": "drain",
+      "p_fail": 0.9380569252096362,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 61,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3PTHW",
+      "proposed_action": "cordon",
+      "p_fail": 0.9375064876589014,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 62,
+      "as_of": "2026-06-16",
+      "drive_id": "VKH9THBX",
+      "proposed_action": "cordon",
+      "p_fail": 0.9371703043118467,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 63,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ615A5",
+      "proposed_action": "cordon",
+      "p_fail": 0.9371052777641531,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 64,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ6D400",
+      "proposed_action": "cordon",
+      "p_fail": 0.9369810881080538,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 65,
+      "as_of": "2026-06-16",
+      "drive_id": "45K0A0ZZF4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9365081049541996,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 66,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3SR9M",
+      "proposed_action": "cordon",
+      "p_fail": 0.9361505031112671,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 67,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA16DRQD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9361283127465896,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 68,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW15TNK",
+      "proposed_action": "drain",
+      "p_fail": 0.9357341095060426,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 69,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3MT7H",
+      "proposed_action": "drain",
+      "p_fail": 0.9355896870471206,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 70,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW18PXY",
+      "proposed_action": "drain",
+      "p_fail": 0.9355068358537719,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": false,
+      "human_review_required": true
+    },
+    {
+      "cycle": 71,
+      "as_of": "2026-06-16",
+      "drive_id": "98N0B00WV97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9353608697834999,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 72,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW15TGE",
+      "proposed_action": "cordon",
+      "p_fail": 0.9350238827602468,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 73,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ41Q3E",
+      "proposed_action": "migrate",
+      "p_fail": 0.934721081449435,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 74,
+      "as_of": "2026-06-16",
+      "drive_id": "5PH8X85F",
+      "proposed_action": "cordon",
+      "p_fail": 0.9346467461286339,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 75,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW183TH",
+      "proposed_action": "cordon",
+      "p_fail": 0.9344521722206991,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 76,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4VQBR",
+      "proposed_action": "cordon",
+      "p_fail": 0.9342989437073259,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 77,
+      "as_of": "2026-06-16",
+      "drive_id": "8DGLET7H",
+      "proposed_action": "cordon",
+      "p_fail": 0.9338703615378354,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 78,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3NPB2",
+      "proposed_action": "cordon",
+      "p_fail": 0.9338244234679833,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 79,
+      "as_of": "2026-06-16",
+      "drive_id": "88R0A09UF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9338142882567969,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 80,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW18Q9Q",
+      "proposed_action": "migrate",
+      "p_fail": 0.933383723783702,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 81,
+      "as_of": "2026-06-16",
+      "drive_id": "Z8A0A005F97G",
+      "proposed_action": "migrate",
+      "p_fail": 0.9328063242636587,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 82,
+      "as_of": "2026-06-16",
+      "drive_id": "9830A02HF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9327793853828873,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 83,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW0DHF5",
+      "proposed_action": "migrate",
+      "p_fail": 0.932742330656125,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 84,
+      "as_of": "2026-06-16",
+      "drive_id": "TAG1ZMDD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9324467475665912,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 85,
+      "as_of": "2026-06-16",
+      "drive_id": "3510A0AGF4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9324082768637182,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 86,
+      "as_of": "2026-06-16",
+      "drive_id": "5PJ85B7E",
+      "proposed_action": "cordon",
+      "p_fail": 0.9311283196219147,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 87,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ397MF",
+      "proposed_action": "cordon",
+      "p_fail": 0.9305830403318769,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 88,
+      "as_of": "2026-06-16",
+      "drive_id": "44H0B01ZV4MJ",
+      "proposed_action": "migrate",
+      "p_fail": 0.9303277182664964,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 89,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA1805PT",
+      "proposed_action": "cordon",
+      "p_fail": 0.9298490495768207,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 90,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL005CV0",
+      "proposed_action": "cordon",
+      "p_fail": 0.9298314767674204,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 91,
+      "as_of": "2026-06-16",
+      "drive_id": "44H0B01BV4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9298273569654264,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 92,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA16DQ8Q",
+      "proposed_action": "cordon",
+      "p_fail": 0.9297323603951371,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 93,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA17XKQ5",
+      "proposed_action": "cordon",
+      "p_fail": 0.9295334430355675,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 94,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ63RYE",
+      "proposed_action": "cordon",
+      "p_fail": 0.9287115436651763,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 95,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA184HLT",
+      "proposed_action": "cordon",
+      "p_fail": 0.9286612483437385,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 96,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ6B2ZP",
+      "proposed_action": "cordon",
+      "p_fail": 0.9281302533504688,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 97,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3C6C9",
+      "proposed_action": "cordon",
+      "p_fail": 0.9273638149449717,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 98,
+      "as_of": "2026-06-16",
+      "drive_id": "3HH6T7JN",
+      "proposed_action": "cordon",
+      "p_fail": 0.9272923598950986,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 99,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ50LWL",
+      "proposed_action": "migrate",
+      "p_fail": 0.9272870281402849,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 100,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA180ZG2",
+      "proposed_action": "cordon",
+      "p_fail": 0.9266613997090146,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 101,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ43L8Z",
+      "proposed_action": "cordon",
+      "p_fail": 0.9261104512051905,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 102,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2B83N3",
+      "proposed_action": "cordon",
+      "p_fail": 0.9257643411443317,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 103,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA1HG53Y",
+      "proposed_action": "cordon",
+      "p_fail": 0.9256648224087464,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 104,
+      "as_of": "2026-06-16",
+      "drive_id": "8HKWUE2H",
+      "proposed_action": "cordon",
+      "p_fail": 0.9254339107458021,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 105,
+      "as_of": "2026-06-16",
+      "drive_id": "40X0A0PMF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9253601910266116,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 106,
+      "as_of": "2026-06-16",
+      "drive_id": "1PGYTGHY",
+      "proposed_action": "cordon",
+      "p_fail": 0.9252669428149886,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 107,
+      "as_of": "2026-06-16",
+      "drive_id": "ZTM094RF",
+      "proposed_action": "cordon",
+      "p_fail": 0.9251409768309241,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 108,
+      "as_of": "2026-06-16",
+      "drive_id": "5PHRJ1BD",
+      "proposed_action": "migrate",
+      "p_fail": 0.9249150213962112,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 109,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW183RZ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9243496453046006,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 110,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA1322HS",
+      "proposed_action": "cordon",
+      "p_fail": 0.9237283981743568,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 111,
+      "as_of": "2026-06-16",
+      "drive_id": "1PGZB9UY",
+      "proposed_action": "cordon",
+      "p_fail": 0.9235658253224579,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 112,
+      "as_of": "2026-06-16",
+      "drive_id": "X880A0CBF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9234637032171734,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 113,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ50MA3",
+      "proposed_action": "cordon",
+      "p_fail": 0.9234014593149009,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 114,
+      "as_of": "2026-06-16",
+      "drive_id": "TEG30VVZ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9232799410775405,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 115,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA153SSM",
+      "proposed_action": "cordon",
+      "p_fail": 0.9228602758727739,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 116,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD1GL4D",
+      "proposed_action": "cordon",
+      "p_fail": 0.9223789520162978,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 117,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL23Y3GV",
+      "proposed_action": "migrate",
+      "p_fail": 0.9221086013092068,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 118,
+      "as_of": "2026-06-16",
+      "drive_id": "20H0A0FXF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.922076214120303,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 119,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3T6NM",
+      "proposed_action": "cordon",
+      "p_fail": 0.9209185598909825,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 120,
+      "as_of": "2026-06-16",
+      "drive_id": "2AGPJBHY",
+      "proposed_action": "cordon",
+      "p_fail": 0.9207025315525988,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 121,
+      "as_of": "2026-06-16",
+      "drive_id": "88R0A0E0F97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9188473928520071,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 122,
+      "as_of": "2026-06-16",
+      "drive_id": "AAG6UKMH",
+      "proposed_action": "migrate",
+      "p_fail": 0.9179225749811957,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 123,
+      "as_of": "2026-06-16",
+      "drive_id": "ZCH016HE",
+      "proposed_action": "migrate",
+      "p_fail": 0.9175931785911351,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 124,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL0052M9",
+      "proposed_action": "migrate",
+      "p_fail": 0.917397968997828,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 125,
+      "as_of": "2026-06-16",
+      "drive_id": "8DHMH6ND",
+      "proposed_action": "migrate",
+      "p_fail": 0.9168277690366112,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 126,
+      "as_of": "2026-06-16",
+      "drive_id": "1QHPJ9LX",
+      "proposed_action": "cordon",
+      "p_fail": 0.9165712339654681,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 127,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2CWNXB",
+      "proposed_action": "cordon",
+      "p_fail": 0.9163485831063407,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 128,
+      "as_of": "2026-06-16",
+      "drive_id": "ZYD0VLAK",
+      "proposed_action": "cordon",
+      "p_fail": 0.9157555028111278,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 129,
+      "as_of": "2026-06-16",
+      "drive_id": "78C0A00CF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9157076354483349,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 130,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA13KLAP",
+      "proposed_action": "cordon",
+      "p_fail": 0.9147982353871774,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 131,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL230LZT",
+      "proposed_action": "migrate",
+      "p_fail": 0.9136262374149021,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 132,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2L7Y5B",
+      "proposed_action": "migrate",
+      "p_fail": 0.9136037763616442,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 133,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW0GLAK",
+      "proposed_action": "migrate",
+      "p_fail": 0.9133594291931708,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 134,
+      "as_of": "2026-06-16",
+      "drive_id": "44H0B01DV4MJ",
+      "proposed_action": "migrate",
+      "p_fail": 0.9129061659663721,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 135,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL2K7RYY",
+      "proposed_action": "cordon",
+      "p_fail": 0.912501309596155,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 136,
+      "as_of": "2026-06-16",
+      "drive_id": "AAG350BH",
+      "proposed_action": "cordon",
+      "p_fail": 0.9124595620500976,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 137,
+      "as_of": "2026-06-16",
+      "drive_id": "AAG7MTUH",
+      "proposed_action": "cordon",
+      "p_fail": 0.9123607121554931,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 138,
+      "as_of": "2026-06-16",
+      "drive_id": "5PHL1DRD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9122281551424869,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 139,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3SFC9",
+      "proposed_action": "cordon",
+      "p_fail": 0.912028671262367,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 140,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL0052LC",
+      "proposed_action": "cordon",
+      "p_fail": 0.9113965491831597,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 141,
+      "as_of": "2026-06-16",
+      "drive_id": "8160A09KFV8G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9113689895596638,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 142,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ2YLP1",
+      "proposed_action": "cordon",
+      "p_fail": 0.9109541195012293,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 143,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3R4LZ",
+      "proposed_action": "migrate",
+      "p_fail": 0.9108047750220699,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 144,
+      "as_of": "2026-06-16",
+      "drive_id": "45X0A0DQF4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9106472363290212,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 145,
+      "as_of": "2026-06-16",
+      "drive_id": "88P0A02QF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9103009323616693,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 146,
+      "as_of": "2026-06-16",
+      "drive_id": "74C0A0QWF4MJ",
+      "proposed_action": "migrate",
+      "p_fail": 0.9101415045647269,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 147,
+      "as_of": "2026-06-16",
+      "drive_id": "Y8L0A02FF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9098759662349715,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 148,
+      "as_of": "2026-06-16",
+      "drive_id": "20H0A017F97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9098717937540802,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 149,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA154YQW",
+      "proposed_action": "cordon",
+      "p_fail": 0.9097423151748935,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 150,
+      "as_of": "2026-06-16",
+      "drive_id": "X870A0LJF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9094458111358403,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 151,
+      "as_of": "2026-06-16",
+      "drive_id": "2AGHEP8Y",
+      "proposed_action": "migrate",
+      "p_fail": 0.9087832349495194,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 152,
+      "as_of": "2026-06-16",
+      "drive_id": "92K0A0YEFVKG",
+      "proposed_action": "migrate",
+      "p_fail": 0.9087227431866022,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 153,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ6BK4W",
+      "proposed_action": "cordon",
+      "p_fail": 0.9086865930421393,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 154,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ3NT1M",
+      "proposed_action": "migrate",
+      "p_fail": 0.908678206483043,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 155,
+      "as_of": "2026-06-16",
+      "drive_id": "5PJA0SVD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9083097907446076,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 156,
+      "as_of": "2026-06-16",
+      "drive_id": "Y5HYPT8C",
+      "proposed_action": "cordon",
+      "p_fail": 0.9079957647277087,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 157,
+      "as_of": "2026-06-16",
+      "drive_id": "5PJAAGPD",
+      "proposed_action": "cordon",
+      "p_fail": 0.9076741454858179,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 158,
+      "as_of": "2026-06-16",
+      "drive_id": "10J0A0BDF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9076372916484285,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 159,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA171KXQ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9076097828918442,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 160,
+      "as_of": "2026-06-16",
+      "drive_id": "5PJAY34F",
+      "proposed_action": "cordon",
+      "p_fail": 0.9075521391083294,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 161,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4R0QR",
+      "proposed_action": "cordon",
+      "p_fail": 0.9074557751285804,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 162,
+      "as_of": "2026-06-16",
+      "drive_id": "X8G0A05WF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9074101059882896,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 163,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA1818L6",
+      "proposed_action": "cordon",
+      "p_fail": 0.9066698623086559,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 164,
+      "as_of": "2026-06-16",
+      "drive_id": "Y8L0A05DF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9065347375560225,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 165,
+      "as_of": "2026-06-16",
+      "drive_id": "AAGX7W6H",
+      "proposed_action": "cordon",
+      "p_fail": 0.9060106600696319,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 166,
+      "as_of": "2026-06-16",
+      "drive_id": "2AGP5H1Y",
+      "proposed_action": "cordon",
+      "p_fail": 0.9056932781477767,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 167,
+      "as_of": "2026-06-16",
+      "drive_id": "3540A01CF4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.9055844702567478,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 168,
+      "as_of": "2026-06-16",
+      "drive_id": "Z810A03HF97G",
+      "proposed_action": "cordon",
+      "p_fail": 0.905493109499516,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 169,
+      "as_of": "2026-06-16",
+      "drive_id": "6250A0QUFVKG",
+      "proposed_action": "migrate",
+      "p_fail": 0.9045043472741792,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 170,
+      "as_of": "2026-06-16",
+      "drive_id": "AAHKX4MH",
+      "proposed_action": "cordon",
+      "p_fail": 0.90325886664421,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 171,
+      "as_of": "2026-06-16",
+      "drive_id": "31K0A2R6FV8G",
+      "proposed_action": "cordon",
+      "p_fail": 0.9029049431934023,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 172,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA13ZVV4",
+      "proposed_action": "migrate",
+      "p_fail": 0.9025916636619277,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 173,
+      "as_of": "2026-06-16",
+      "drive_id": "5PJAMAMF",
+      "proposed_action": "cordon",
+      "p_fail": 0.9024469168838328,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 174,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ2RCEK",
+      "proposed_action": "cordon",
+      "p_fail": 0.902428576615784,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 175,
+      "as_of": "2026-06-16",
+      "drive_id": "5PHA0Y2F",
+      "proposed_action": "migrate",
+      "p_fail": 0.9016888194374083,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 176,
+      "as_of": "2026-06-16",
+      "drive_id": "AAHKY7ZH",
+      "proposed_action": "cordon",
+      "p_fail": 0.9012703319602667,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 177,
+      "as_of": "2026-06-16",
+      "drive_id": "2920A001F97G",
+      "proposed_action": "migrate",
+      "p_fail": 0.9008134183530392,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 178,
+      "as_of": "2026-06-16",
+      "drive_id": "44C0B02HV4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.8998292963230321,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 179,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ65BY0",
+      "proposed_action": "migrate",
+      "p_fail": 0.8996299514012823,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 180,
+      "as_of": "2026-06-16",
+      "drive_id": "ZL005624",
+      "proposed_action": "cordon",
+      "p_fail": 0.8996146783156992,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 181,
+      "as_of": "2026-06-16",
+      "drive_id": "8DGMTNDD",
+      "proposed_action": "cordon",
+      "p_fail": 0.8991297304881435,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 182,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4RPDW",
+      "proposed_action": "cordon",
+      "p_fail": 0.8989799908859342,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 183,
+      "as_of": "2026-06-16",
+      "drive_id": "94Q0A064F4MJ",
+      "proposed_action": "cordon",
+      "p_fail": 0.8988974487269751,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 184,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ623ZZ",
+      "proposed_action": "cordon",
+      "p_fail": 0.898509642769006,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 185,
+      "as_of": "2026-06-16",
+      "drive_id": "5PHL1D6D",
+      "proposed_action": "migrate",
+      "p_fail": 0.8982942043092265,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 186,
+      "as_of": "2026-06-16",
+      "drive_id": "ZHZ4BPS3",
+      "proposed_action": "cordon",
+      "p_fail": 0.8981691948844621,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 187,
+      "as_of": "2026-06-16",
+      "drive_id": "ZLW0H3LV",
+      "proposed_action": "cordon",
+      "p_fail": 0.8979781751034339,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 188,
+      "as_of": "2026-06-16",
+      "drive_id": "3WK5G2XK",
+      "proposed_action": "migrate",
+      "p_fail": 0.897656763137297,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 189,
+      "as_of": "2026-06-16",
+      "drive_id": "2AGPR5AY",
+      "proposed_action": "cordon",
+      "p_fail": 0.8964532797241342,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 190,
+      "as_of": "2026-06-16",
+      "drive_id": "8HGXNNWH",
+      "proposed_action": "migrate",
+      "p_fail": 0.8963382942137251,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 191,
+      "as_of": "2026-06-16",
+      "drive_id": "7190A5QNFVGG",
+      "proposed_action": "migrate",
+      "p_fail": 0.8962214339775711,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 192,
+      "as_of": "2026-06-16",
+      "drive_id": "81M0A0HPFV8G",
+      "proposed_action": "cordon",
+      "p_fail": 0.8960741942206731,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 193,
+      "as_of": "2026-06-16",
+      "drive_id": "AAH6DU2H",
+      "proposed_action": "migrate",
+      "p_fail": 0.8958369265705751,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 194,
+      "as_of": "2026-06-16",
+      "drive_id": "ZA174QNY",
+      "proposed_action": "migrate",
+      "p_fail": 0.8957437267214512,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 195,
+      "as_of": "2026-06-16",
+      "drive_id": "2AGGHWJY",
+      "proposed_action": "cordon",
+      "p_fail": 0.895680095945698,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 196,
+      "as_of": "2026-06-16",
+      "drive_id": "Z8C0A002F97G",
+      "proposed_action": "migrate",
+      "p_fail": 0.8956686733319227,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 197,
+      "as_of": "2026-06-16",
+      "drive_id": "39D0A005F97G",
+      "proposed_action": "migrate",
+      "p_fail": 0.8953531073762936,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 198,
+      "as_of": "2026-06-16",
+      "drive_id": "ZTM082WS",
+      "proposed_action": "migrate",
+      "p_fail": 0.8953416387337881,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    },
+    {
+      "cycle": 199,
+      "as_of": "2026-06-16",
+      "drive_id": "AAH92W7H",
+      "proposed_action": "cordon",
+      "p_fail": 0.8951797396022572,
+      "control_arm": false,
+      "withheld_action": null,
+      "guardrail_passed": true,
+      "human_review_required": false
+    }
+  ]
+}

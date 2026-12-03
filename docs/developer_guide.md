@@ -122,7 +122,9 @@ would fail with "ruff: command not found."
 | `make plots` | Renders performance plots (calibration, ROC curves, feature importance, failures by drive family, class imbalance, metric comparison; SHAP when enabled) to `data/audit/plots/` (§5.9) |
 | `make final-report` | `pipelines/generate_final_report.py` - aggregates chaos/latency/model reports, the goal status against `configs/model.yaml` and the plot list; runs `make plots` first |
 | `make agent-demo` | One MAPE-K cycle against the hardcoded demo fleet (§6) |
-| `make agent-fleet` | The MAPE-K loop on the real gold features and trained model, executor simulated (§6.5) |
+| `make agent-fleet` | The MAPE-K loop on the real gold features and trained model, executor simulated (§6.5); the report's `timing` block is the loop cycle time |
+| `make cycle-time-validation` | Loop cycle time on the 2026-06-16 validation fleet (runbook 2.3) |
+| `make benchmark-cycle-time` | `RUN_BENCHMARKS=1` cycle-time benchmark on a synthetic 355,000-drive fleet (`tests/benchmarks/`) |
 | `make agent-pit` | The flagging policy measured at fixed dates, with drive-cluster intervals (§6.5) |
 | `make agent-pit-validation` | The point-in-time baseline on validation drives at the 60-day horizon, four arms, from the frozen stacked scorer (`frozen_runs/stack_h60_seed0`; runbook 1.1.7). Drive-holdout split only: under the current chronological split it refuses to run (`scripts/require_split_design.py`); use `make chrono-pit-validation` |
 | `make agent-knowledge` | Builds the 60-day Knowledge store (`scripts/build_agent_knowledge.py build --overwrite`) then runs its self-checks (§6.6). Drive-holdout split only: under the current chronological split it refuses to run; use `make chrono-knowledge` |
@@ -1504,9 +1506,12 @@ production code - it's the glue between the compiled graph and the API's
   actually resumes the LangGraph thread via `Command(resume=...)`.
 
 Both methods time their `.invoke()` call (`time.perf_counter()`) and surface
-`cycle_duration_seconds` in the outcome dict and the decision record -
-docs/design_goal.md section 26's "< 5 minutes" target was previously
-unmeasured anywhere. A cycle exceeding `AgentSettings.target_cycle_time_seconds`
+`cycle_duration_seconds` in the outcome dict and the decision record. The
+section 26 "< 5 minutes" target is measured where the fleet is real:
+`make agent-fleet` reports a `timing` block (`src/agent/timing.py`: snapshot
+refresh plus the p95 cycle against the target), and `make
+cycle-time-validation` records it for the validation fleet (runbook 2.3:
+44.0 s). A cycle exceeding `AgentSettings.target_cycle_time_seconds`
 (from `configs/agent.yaml`'s `loop.target_cycle_time_seconds`) prints a
 warning; it's a soft signal, not a hard failure.
 

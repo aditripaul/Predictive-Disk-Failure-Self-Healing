@@ -1,4 +1,4 @@
-.PHONY: install lint format install-hooks check-paths check-splits test-looks sweep chrono-run chrono-data chrono-train chrono-stack chrono-freeze plot-chrono-split chrono-pit-validation chrono-cost-tiers chrono-knowledge chrono-pack-knowledge chrono-unpack-knowledge agent-pit-validation agent-knowledge pack-knowledge unpack-knowledge test test-unit test-integration test-chaos test-golden test-property \
+.PHONY: install lint format install-hooks check-paths check-splits test-looks sweep benchmark-cycle-time cycle-time-validation chrono-run chrono-data chrono-train chrono-stack chrono-freeze plot-chrono-split chrono-pit-validation chrono-cost-tiers chrono-knowledge chrono-pack-knowledge chrono-unpack-knowledge agent-pit-validation agent-knowledge pack-knowledge unpack-knowledge test test-unit test-integration test-chaos test-golden test-property \
 	data-check smoke coverage ci clean clean-data \
 	download-backblaze \
 	ingest-backblaze ingest-synthetic-stub build-silver build-features build-labels train experiment-model clean-kept full-experiment full-pipeline \
@@ -487,3 +487,16 @@ api:
 # for a new day. Run it on a timer (deploy/systemd/, deploy/cron/); safe beside `make api`.
 sweep:
 	uv run python pipelines/run_sweep.py
+
+# Loop cycle time (Phase 11; target: snapshot refresh + one MAPE-K cycle p95 <= 300 s,
+# configs/agent.yaml loop.target_cycle_time_seconds). The benchmark times the graph on a
+# synthetic 355,000-drive fleet; the validation run times the real thing on the 2026-06-16
+# validation fleet (latest 30-day model; reads the gold features and scores every drive),
+# 200 cycles, and writes the `timing` block to data/audit/cycle_time_validation_h30.json.
+benchmark-cycle-time:
+	RUN_BENCHMARKS=1 uv run pytest tests/benchmarks/test_cycle_time.py -s -q
+
+cycle-time-validation:
+	uv run python pipelines/run_agent_fleet.py --start-date 2026-06-16 --end-date 2026-06-16 \
+		--cycles 200 --knowledge none --progress-every 50 \
+		--out data/audit/cycle_time_validation_h30.json --overwrite

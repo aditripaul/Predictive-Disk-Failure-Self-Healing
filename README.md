@@ -520,14 +520,16 @@ The project uses a `Makefile` for reproducible pipeline execution.
 | `make plots` | Render performance plots (calibration, ROC curves, feature importance, failures by drive family, class imbalance; SHAP when enabled) to `data/audit/plots/` |
 | `make final-report` | Aggregate chaos/latency/model reports, the goal status and the plots into a final evaluation report |
 | `make agent-demo` | Run a minimal LangGraph agent demo |
-| `make agent-fleet` | Run the MAPE-K loop on the real gold features and the trained model with a simulated executor: `ARGS="--start-date ... --end-date ... --cycles N"`. Exercises the loop; its `--score` figures look ahead and are not quotable (ADR 0003) |
+| `make agent-fleet` | Run the MAPE-K loop on the real gold features and the trained model with a simulated executor: `ARGS="--start-date ... --end-date ... --cycles N"`. Exercises the loop; its `--score` figures look ahead and are not quotable (ADR 0003). Its report's `timing` block measures loop cycle time |
+| `make cycle-time-validation` | Loop cycle time on the 2026-06-16 validation fleet: snapshot refresh plus one cycle against the 300 s target (`data/audit/cycle_time_validation_h30.json`; runbook 2.3) |
+| `make benchmark-cycle-time` | The cycle alone on a synthetic 355,000-drive fleet (opt-in benchmark) |
 | `make agent-pit` | Measure the flagging policy at fixed dates: precision and recall per tier with drive-cluster bootstrap intervals, and one look against two. The source of any policy figure you intend to quote. Test-window data, recorded in the access log |
 | `make family-calibration` | Fit per-family recalibration on validation-window snapshots and judge it on the test snapshots (runbook 4.10). Built for the quarter-aligned split (`train_end` 2026-02-14); under the current chronological split it refuses to run, because its validation dates are training rows (`scripts/require_split_design.py`) |
 | `make dashboard` | Launch Streamlit dashboard |
 | `make api` | Launch FastAPI approval service |
-
 | `make sweep` | One pass of the sweep job: expire overdue reviews, retry failed resumes, resolve final trust scores, prune guardrail leases, drift report for a new day. Run it on a timer (`deploy/systemd/`, `deploy/cron/`) |
 Full details on every target: `docs/developer_guide.md` §3.1. For a
+
 step-by-step walkthrough of running all of this end-to-end - with
 synthetic data (fast, offline) or real Backblaze data - see
 **§14** below, or `docs/developer_guide.md` §12.1.
@@ -835,9 +837,9 @@ GET  /api/v1/actions/pending
 POST /api/v1/actions/{action_id}/approve
 POST /api/v1/actions/{action_id}/reject
 POST /api/v1/actions/{action_id}/retry-resume
-GET  /api/v1/audit/decisions/export?format=csv|parquet
 GET  /api/v1/audit/decisions
 GET  /api/v1/analytics/failure-rate-by-model-family?horizon_days=N
+GET  /api/v1/audit/decisions/export?format=csv|parquet
 GET  /api/v1/reliability/trust-trend
 GET  /api/v1/guardrails/violations
 ```
@@ -914,7 +916,7 @@ make test
 |---|---:|
 | Prediction precision | ≥ 95% originally, later ≥ 90%, now ≥ 68% on the stacked cascade (not met: 48.6% on the real fleet at the primary threshold, 95% CI [38.9%, 58.2%]; see §15) |
 | Prediction recall | 35–50% originally, later ≥ 10% (8.7% at the primary threshold) |
-| Loop cycle time | < 5 minutes |
+| Loop cycle time | < 5 minutes (met: 44.0 s snapshot refresh + 7.3 ms p95 cycle on the 354,895-drive validation fleet; runbook 2.3) |
 | Guardrail evaluation latency | < 500 ms |
 | Hard-guardrail compliance | 100% |
 | Soft-guardrail compliance | ≥ 95% |
