@@ -111,9 +111,7 @@ def add_zero_to_nonzero_flags(df: pl.DataFrame, attributes: list[str]) -> pl.Dat
     """Adds `{attr}_zero_to_nonzero`: 1 if yesterday's value was zero and
     today's is positive."""
     exprs = [
-        (
-            (pl.col(attr).shift(1).over("drive_id") == 0) & (pl.col(attr) > 0)
-        )
+        ((pl.col(attr).shift(1).over("drive_id") == 0) & (pl.col(attr) > 0))
         .fill_null(False)
         .alias(f"{attr}_zero_to_nonzero")
         for attr in attributes

@@ -23,9 +23,7 @@ def clear_stale_telemetry(simulator: FleetSimulator, drive_ids: list[str]) -> No
     simulator.stale_drive_ids.difference_update(drive_ids)
 
 
-def inject_correlated_failure(
-    simulator: FleetSimulator, group_id: str, *, count: int
-) -> list[str]:
+def inject_correlated_failure(simulator: FleetSimulator, group_id: str, *, count: int) -> list[str]:
     """Simultaneously fails `count` drives in the same replication group, to
     exercise quorum guardrails."""
     group = simulator.replication_groups[group_id]

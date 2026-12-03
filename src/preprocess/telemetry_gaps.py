@@ -49,9 +49,10 @@ def compute_telemetry_gaps(
     df = df.sort("date")
 
     df = df.with_columns(
-        (
-            pl.col("date") - pl.col("date").shift(1).over("drive_id", order_by="date")
-        ).dt.total_days().fill_null(0).alias("days_since_last_telemetry")
+        (pl.col("date") - pl.col("date").shift(1).over("drive_id", order_by="date"))
+        .dt.total_days()
+        .fill_null(0)
+        .alias("days_since_last_telemetry")
     )
 
     df = df.with_columns(
@@ -76,9 +77,11 @@ def compute_telemetry_gaps(
         df.select(["drive_id", "date"])
         .rolling(index_column="date", period="30d", group_by="drive_id")
         .agg(pl.len().alias("_coverage_count_30d"))
-        .with_columns((pl.col("_coverage_count_30d") / 30.0).clip(upper_bound=1.0).alias(
-            "telemetry_coverage_30d"
-        ))
+        .with_columns(
+            (pl.col("_coverage_count_30d") / 30.0)
+            .clip(upper_bound=1.0)
+            .alias("telemetry_coverage_30d")
+        )
         .drop("_coverage_count_30d")
     )
 
