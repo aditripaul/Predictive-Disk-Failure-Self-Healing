@@ -1930,12 +1930,10 @@ picture (ECE 0.0375 on validation, drive-days scored 0.9 failing about 30% of th
   the fleet-wide feature statistics is now `splits.feature_stats_end` (04-21), not that date. **The first Q4 2026
   download is the only clean test.** The rules a future untouched period must apply are in
   `docs/q3_horizon_and_cascade_run.md` section 6.
-- **Cross-vendor result: pending.** The SMART-Z split
-  (`split=external_smartz`) is built by `build_labels`, and
-  `make evaluate-frozen ARGS="--run-id <id> --split external_smartz"` scores
-  the frozen run on it once, writing `data/audit/frozen_evaluations/`. No
-  result exists until that runs on data that includes SMART-Z, so
-  generalization beyond Backblaze is unmeasured.
+- **Cross-vendor result: out of scope.** SMART-Z was removed from the pipeline on 2026-12-03, with its
+  split (`external_smartz`) and `make evaluate-frozen --split external_smartz`
+  (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`). Generalization beyond Backblaze is
+  not measured.
 - **Every look at test is recorded.** Each test-split computation appends a
   line to `data/audit/test_access_log.jsonl` (`src/models/access_log.py`), so
   the number of comparisons behind a reported gain is a fact rather than a

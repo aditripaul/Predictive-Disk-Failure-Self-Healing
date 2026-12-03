@@ -67,7 +67,6 @@ from src.labels.schema_validation import validate_gold_labels
 from src.labels.splits import (
     add_chronological_split,
     apply_drive_level_holdout,
-    apply_vendor_holdout,
     sample_holdout_drive_ids,
 )
 from src.logging_config import configure_logging, get_logger
@@ -250,7 +249,6 @@ def _stage_batch(tmp_dir: Path, batch_index: int, batch_out_path: Path) -> None:
             on=["drive_id", "date"],
             how="left",
         )
-    labels = apply_vendor_holdout(labels)
     _log_stage(
         "splits_applied",
         t0,

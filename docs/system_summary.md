@@ -172,7 +172,7 @@ so a drive's many near-identical rows move together.
 `0ee06c01ff2a427ca76011fb1afb8ce3`, was trained before two bugs in
 `feature_confidence` were fixed (see Section 7 and ADR 0002); its own
 feature columns are now far outside the distribution the rebuilt data
-produces, so it may not be scored on any held-out period or SMART-Z even
+produces, so it may not be scored on any held-out period even
 though every one of its expected columns still exists in the new frame.
 
 **The fuller breakdown below** - drive counts, the action tiers and the
@@ -386,9 +386,9 @@ were still in service when the data ended.
 - **No timeout sweep.** The safe-fallback logic for a review that misses its
   SLA exists and is tested, but nothing scans the queue for overdue reviews,
   so an un-answered approval waits indefinitely.
-- **One data source.** All results are Backblaze drives. SMART-Z is supported
-  in code and has a split reserved for it, but no cross-vendor result exists
-  yet, so generalization beyond Backblaze is unmeasured.
+- **One data source.** All results are Backblaze drives. SMART-Z was removed
+  from the pipeline on 2026-12-03 and cross-dataset evaluation is out of scope
+  (ADR 0006), so generalization beyond Backblaze is unmeasured.
 - **Action-tier targets are placeholders.** They are expressed as lift, so
   they at least compare across splits, but the numbers themselves should come
   from the real cost of a false alarm for each action.

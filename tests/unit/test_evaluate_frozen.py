@@ -92,10 +92,11 @@ def test_second_evaluation_of_the_same_split_is_refused(tmp_path, monkeypatch):
         frozen.evaluate("run123", "sealed", tmp_path / "frame.parquet", n_boot=10)
 
 
-def test_only_sealed_or_external_splits_can_be_evaluated(tmp_path, monkeypatch):
+def test_only_the_sealed_split_can_be_evaluated(tmp_path, monkeypatch):
     monkeypatch.setattr(frozen, "RESULTS_DIR", tmp_path)
-    with pytest.raises(SystemExit, match="split must be one of"):
-        frozen.evaluate("run123", "test", tmp_path / "frame.parquet", n_boot=10)
+    for split in ("test", "external_smartz"):  # SMART-Z was descoped (ADR 0006)
+        with pytest.raises(SystemExit, match="split must be one of"):
+            frozen.evaluate("run123", split, tmp_path / "frame.parquet", n_boot=10)
 
 
 def test_evaluate_refuses_two_stage_spec_without_second_stage(tmp_path, monkeypatch):

@@ -46,7 +46,7 @@ spike_thresholds:
 
 feature_confidence:
   recency_tau_hours: 48
-  # Telemetry arrives once a day in both Backblaze and SMART-Z, so a reading
+  # Telemetry arrives once a day in Backblaze, so a reading
   # one day after the previous one is perfectly fresh and must score 1.0.
   # Recency charges only the time BEYOND this cadence. Before that, every
   # drive-day was charged a full 24h of staleness, capping the whole fleet at

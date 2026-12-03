@@ -3,7 +3,7 @@ model-family / manufacturer inference.
 
 The model-family table is intentionally small and pattern-based (prefix
 match on the raw model string). It is meant to be extended as new drive
-models are observed in real Backblaze/SMART-Z data; unmatched models fall
+models are observed in real Backblaze data; unmatched models fall
 back to a normalized version of the raw model string with an unknown
 manufacturer.
 """

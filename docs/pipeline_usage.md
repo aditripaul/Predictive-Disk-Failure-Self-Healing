@@ -168,14 +168,14 @@ make experiment-model EXPERIMENT_ARGS="--variants reg_spw xgboost --skip-baselin
 Delete the kept work directories afterwards with `make clean-kept`
 (it removes `data/tmp/train_model_frame_*` and nothing else).
 
-### 2.5 Scoring a sealed or external split, once
+### 2.5 Scoring the sealed split, once
 
 `configs/model.yaml`'s `splits.sealed_start` (2026-07-01 by default) labels
 every row from that date on `split=sealed`. No training, validation or test
-step reads it. SMART-Z rows are sealed the same way, as
-`split=external_smartz`.
+step reads it. (The SMART-Z vendor split, `external_smartz`, was removed with
+SMART-Z: ADR 0006.)
 
-To score one of them, you need a training run that was frozen *before* that
+To score it, you need a training run that was frozen *before* that
 data arrived. `make train` logs everything such an evaluation needs as a
 `frozen_spec.json` artifact on the run - the feature list, the drive
 threshold, the per-tier thresholds and the fitted calibrator - so nothing is
@@ -183,7 +183,6 @@ re-chosen at evaluation time:
 
 ```bash
 make evaluate-frozen ARGS="--run-id <mlflow run id> --split sealed"
-make evaluate-frozen ARGS="--run-id <mlflow run id> --split external_smartz"
 ```
 
 It writes `data/audit/frozen_evaluations/<split>__<run id>.json` and **refuses
@@ -191,7 +190,7 @@ to run again** for the same split and run, because a second look is a second
 comparison. It needs an assembled frame to read the split's rows from, so run
 `make train TRAIN_ARGS=--keep-work-dir` first (or pass `--frame`).
 
-Options: `--run-id` (required), `--split` (`sealed` or `external_smartz`),
+Options: `--run-id` (required), `--split` (`sealed`),
 `--n-boot` (bootstrap draws, default 1000), `--frame` (otherwise the newest
 `data/tmp/train_model_frame_*/frame.parquet`).
 

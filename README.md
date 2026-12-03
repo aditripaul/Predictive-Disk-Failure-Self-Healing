@@ -59,7 +59,7 @@ Because autonomous remediation can be operationally expensive or unsafe, the sys
 
 ## 3. Key Capabilities
 
-- SMART telemetry ingestion from Backblaze and SMART-Z datasets.
+- SMART telemetry ingestion from the Backblaze dataset (SMART-Z was descoped, ADR 0006).
 - RAM-efficient data processing using Polars, DuckDB, PyArrow, and Parquet.
 - Trajectory-based feature engineering:
   - 7/14/30-day rolling aggregates;
@@ -226,8 +226,8 @@ project-root/
 │   └── dashboards/
 │
 ├── pipelines/                     # one script per stage; each is a make target
-│   ├── download_backblaze.py / download_smartz.py
-│   ├── ingest_backblaze.py / ingest_smartz.py / ingest_synthetic_stub.py
+│   ├── download_backblaze.py
+│   ├── ingest_backblaze.py / ingest_synthetic_stub.py
 │   ├── build_silver.py
 │   ├── build_gold_features.py
 │   ├── build_labels.py
@@ -304,19 +304,11 @@ Used for:
 - threshold tuning;
 - failure-trajectory learning.
 
-### SMART-Z
+### SMART-Z (descoped)
 
-Cross-vendor validation dataset.
-
-- 147,496 disks.
-- 65 standardized SMART attributes.
-- Multiple vendors.
-
-Used for:
-
-- generalization testing;
-- cross-vendor validation;
-- schema harmonization evaluation.
+The plan used SMART-Z as an external cross-vendor validation set. It was never
+obtained and was removed from the pipeline on 2026-12-03, so cross-dataset
+evaluation is out of scope (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`).
 
 ### Synthetic / Chaos Dataset
 
@@ -442,7 +434,6 @@ synthetic-data walkthrough (§14) - only real-data / production settings.
 | File | Setting | When you must set it |
 |---|---|---|
 | `configs/data.yaml` | `download.backblaze.quarters` (or `start_quarter`/`end_quarter`) | Before `make download-backblaze` - empty by default, nothing downloads until you configure a time period |
-| `configs/data.yaml` | `download.smartz.url` | Before `make download-smartz` - SMART-Z has no public bulk-download API; request access first |
 | `configs/data.yaml` | `sources.backblaze.start_date` / `end_date` | Optional - restricts which already-downloaded raw CSVs `make ingest-backblaze` processes (and therefore how much data `make build-silver` has to handle in one run), independent of which quarters you've downloaded. Unset (default) ingests everything downloaded |
 | `configs/model.yaml` | `splits.train_end` / `validation_end` / `test_end` | Before `make train` against real data whose date range doesn't overlap the defaults - an empty split raises a clear error naming which one. The synthetic stub (§14) derives its own date range from these same values, so it stays correct automatically if you change them |
 | `configs/model.yaml` | `primary_horizon_days` | The label horizon `make train`, `make score-fleet` and the agent use. 30 days by default; `test_end` must be at least this many days before the last date in the data |
@@ -512,9 +503,8 @@ The project uses a `Makefile` for reproducible pipeline execution.
 | `make ci` | `lint` + `test` - what CI runs |
 | `make clean` | Remove caches (never data or runtime state) |
 | `make clean-data` | Remove regenerated pipeline outputs, preserving `.gitkeep` placeholders (never raw source data) |
-| `make download-backblaze` / `download-smartz` | Configurable raw-data download - see §14 |
+| `make download-backblaze` | Configurable raw-data download - see §14 |
 | `make ingest-backblaze` | Ingest Backblaze raw data into Bronze |
-| `make ingest-smartz` | Ingest SMART-Z raw data into Bronze |
 | `make ingest-synthetic-stub` | Land the synthetic placeholder dataset into Bronze |
 | `make build-silver` | Build canonical Silver telemetry |
 | `make build-features` | Build Gold trajectory features |
@@ -537,7 +527,7 @@ The project uses a `Makefile` for reproducible pipeline execution.
 
 Full details on every target: `docs/developer_guide.md` §3.1. For a
 step-by-step walkthrough of running all of this end-to-end - with
-synthetic data (fast, offline) or real Backblaze/SMART-Z data - see
+synthetic data (fast, offline) or real Backblaze data - see
 **§14** below, or `docs/developer_guide.md` §12.1.
 
 Example:
@@ -588,7 +578,7 @@ trajectories are noise-free by design, so this confirms the pipeline
 plumbing works, not that the model is good. Clean up with `make
 clean-data` between runs.
 
-### B. Real data (Backblaze, optionally SMART-Z)
+### B. Real data (Backblaze)
 
 ```bash
 # configs/data.yaml -> download.backblaze.quarters: ["Q1_2025"]  (start with ONE)
@@ -886,9 +876,8 @@ The project uses a layered testing strategy.
 | Golden-dataset | 3 | A fixed synthetic dataset, for feature-pipeline regression |
 | Smoke | 3 | The real default wiring, end to end, plus every documented API endpoint |
 
-Cross-dataset (SMART-Z) evaluation is **not** among these: the split and the
-harmonization code exist, but no SMART-Z data has been ingested, so there is
-nothing to assert yet. See `docs/model_status_and_runbook.md` section 1.4.
+Cross-dataset evaluation is **not** among these: SMART-Z was removed from the
+pipeline and a second dataset is out of scope (ADR 0006).
 
 Run tests:
 
@@ -968,7 +957,7 @@ Known gaps worth knowing before you rely on any of it:
 - The FastAPI service has no authentication, no rate limiting and no health
   endpoint, and nothing sweeps the approval queue for reviews that have
   missed their SLA.
-- SMART-Z has a split reserved for it but has not been evaluated, and the
+- Only Backblaze data is used (SMART-Z was descoped, ADR 0006), and the
   sealed quarter (Q3 2026) was used as a test set, not scored once against a
   frozen run, so cross-vendor stability is unmeasured and across-time stability
   rests on one further period (the LightGBM two-stage model held up on Q3).

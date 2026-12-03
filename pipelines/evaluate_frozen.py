@@ -1,6 +1,6 @@
 """Single-shot evaluation of a frozen training run on a split no model choice may
-look at: the sealed final quarter (`split=sealed`) or the SMART-Z vendor holdout
-(`split=external_smartz`).
+look at: the sealed final quarter (`split=sealed`). Cross-dataset evaluation on
+SMART-Z is out of scope (docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md).
 
 Nothing is re-chosen here. Thresholds, the calibrator, the feature list and the
 two-stage model all come from the run's `frozen_spec.json` artifact, exactly as
@@ -40,7 +40,7 @@ from src.models.training import predict_proba_positive
 from src.models.two_stage import TWO_STAGE_ARTIFACT, TwoStageModel, load_two_stage
 from src.models.uncertainty import drive_level_bootstrap_ci
 
-ALLOWED_SPLITS = ("sealed", "external_smartz")
+ALLOWED_SPLITS = ("sealed",)
 RESULTS_DIR = Path("data/audit/frozen_evaluations")
 MODEL_CONFIG_PATH = Path("configs/model.yaml")
 

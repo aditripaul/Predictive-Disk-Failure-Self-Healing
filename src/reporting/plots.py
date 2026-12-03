@@ -104,7 +104,7 @@ def plot_class_imbalance(class_distribution: list[dict[str, Any]]) -> plt.Figure
 
 
 def _split_sort_key(split: str) -> tuple[int, str]:
-    order = {"train": 0, "validation": 1, "test": 2, "external_smartz": 3}
+    order = {"train": 0, "validation": 1, "test": 2, "sealed": 3}
     return (order.get(split, 99), split)
 
 

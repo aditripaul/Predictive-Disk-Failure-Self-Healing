@@ -31,7 +31,7 @@ Each phase includes:
 
 | # | Objective | Status | What exists |
 |---:|---|---|---|
-| O1 | Ingest and harmonize Backblaze and SMART-Z | **Backblaze done; SMART-Z not run** | Backblaze Q4 2025 to Q3 2026 through bronze, silver and gold within a 20 GB memory cap. SMART-Z has harmonization code and a reserved split (`external_smartz`) but no data has been ingested |
+| O1 | Ingest and harmonize Backblaze and SMART-Z | **Backblaze done; SMART-Z descoped** | Backblaze Q4 2025 to Q3 2026 through bronze, silver and gold within a 20 GB memory cap. SMART-Z was never obtained; on 2026-12-03 it was removed from the pipeline and cross-dataset evaluation put out of scope (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`) |
 | O2 | Predict failure within N days at precision >= 95%, recall 35-50% | **Not met, nor its revisions** | The goal was revised twice: to 90% precision at >= 10% recall, then on 2026-11-10 to 68% at >= 10% recall on the stacked cascade (Stage 2 a stack of LightGBM and Cox), 30-day horizon (`configs/model.yaml` `threshold.target_precision`). The stack gives 55.4% at 16.2% recall on test (3-seed mean), and validation is about 52%. 30-day two-stage cascade on the chronological split (frozen run `6ea7a5bc`), tested 2026-07-17 to 08-31: 59.9% precision at 13.3% recall at the primary threshold (95% CI 52.5% to 66.3%); 18.1% precision at 56.1% recall at cordon. The previous model (`c459046e`, Q3): 59.0% at 12.5% and 34.8% at 42.4%. The limit is how rare failures are and what daily SMART shows: about a fifth of failing drives show no SMART change before failing (report Sections 8 and 9) |
 | O3 | Guardrailed agentic loop, zero hard-guardrail violations | **Met in simulation** | Integration and chaos tests; but the last-healthy-node and quorum rules default to permissive in the demonstration wiring, which supplies no topology (developer guide Section 13) |
 | O4 | Remediation in the fleet simulator without data loss | **Met in simulation** | Chaos tests: no data loss, no quorum violation, compensating action on timeout |
@@ -43,7 +43,7 @@ Each phase includes:
 | Phase | Status | Delivered | Changed from the plan |
 |---:|---|---|---|
 | 0 Bootstrap | Done | Repository scaffold, typed data contracts, golden-dataset tests, `make ci` (ruff, mypy, pytest) run by GitHub Actions | The golden dataset is synthetic (100 healthy and 100 failing generated trajectories, `tests/golden/generate_golden_dataset.py`), not the sampled real Backblaze trajectories the plan asked for |
-| 1 Ingestion | Backblaze only | Bronze Parquet for Backblaze, every SMART column read as a number | SMART-Z not ingested (no data); synthetic data lives in the simulator and test fixtures |
+| 1 Ingestion | Backblaze only | Bronze Parquet for Backblaze, every SMART column read as a number | SMART-Z descoped (ADR 0006); synthetic data lives in the simulator and test fixtures |
 | 2 Harmonization | Done for Backblaze | Silver tables, vendor-to-canonical attribute map, telemetry gaps, maturity states | Polars throughout; the DuckDB path was a spike, never measured on real data and not in the pipeline. The maturity state reads the dataset's last date, so a backtest that consults it looks ahead (ADR 0003) |
 | 3 Features | Done | 246 features per drive-day (`configs/features.yaml`); feature confidence; memory-mapped `.npy` sequences for the LSTM | The feature-confidence formula was wrong until 2026-10-09: 0% of drive-days could clear the 0.80 floor. Fixed (attributes scored per drive model, recency charged only beyond the daily cadence); 86.1% cleared it on the build of the time and 92.8% clear it on the 2026-11-10 data build (ADR 0002; runbook 1.6) |
 | 4 Labels and splits | Done | Labels configured for 30 days (the 2026-11-10 label table still holds 44 and 60 until the next `make build-labels`; 7 and 14 were built and compared earlier and dropped on 2026-11-06; 44 and 60 were built for the horizon comparison and dropped from the config, since `make train` refuses them under the chronological split); time-ordered splits with a label purge; a sealed-split mechanism | **30 days is the primary horizon** (44 and 60 rank no better). The current model's validation is a later period (2026-05-21 to 06-16) with a 30-day gap at each boundary and its test is 2026-07-17 to 08-31; the previous model's validation was a 20% drive holdout over the training dates, with Q3 2026 as test. Class weighting is the square root of the class ratio: `is_unbalance` collapsed the model. SMOTE is compared, not used |
@@ -53,7 +53,7 @@ Each phase includes:
 | 8 Simulator and chaos | Done | Fleet simulator; chaos tests for stale telemetry, correlated multi-drive failure, action timeout, human-review timeout and guardrail latency | Trajectory-morphed synthetic telemetry was not built |
 | 9 Reliability checker | Partly | Trust score, veto, audit records | Batch resolution and drift checks are not scheduled |
 | 10 Dashboards and HITL | Done, not hardened | FastAPI approval queue and audit API, Streamlit dashboards | No authentication, no request locking |
-| 11 Evaluation and report | Partly | Final report (`docs/report.md`); a point-in-time evaluation of the agent's policy; a test on the chronological split's test period (2026-07-17 to 08-31, in Q3 2026) | Cross-dataset evaluation not run; loop cycle time not measured; the sealed quarter became the Q3 test set on 2026-11-06 and has 146 logged model-selection test looks (`data/audit/test_access_log.jsonl`; plus 9 demo looks as of 2026-12-03, counted apart; `make test-looks`), so no untouched period remains |
+| 11 Evaluation and report | Partly | Final report (`docs/report.md`); a point-in-time evaluation of the agent's policy; a test on the chronological split's test period (2026-07-17 to 08-31, in Q3 2026) | Cross-dataset evaluation out of scope (ADR 0006); loop cycle time not measured; the sealed quarter became the Q3 test set on 2026-11-06 and has 146 logged model-selection test looks (`data/audit/test_access_log.jsonl`; plus 9 demo looks as of 2026-12-03, counted apart; `make test-looks`), so no untouched period remains |
 
 ## 0.3 Evaluation matrix (Phase 11): outcome
 
@@ -67,7 +67,7 @@ Each phase includes:
 | False-positive action rate | < 5% | Depends on the definition the plan did not fix: 2,192 of the 2,677 test drives flagged at cordon or above (82%) did not fail within 30 days, while 0.60% of healthy drives were cordoned (arithmetic on the reported counts). The previous model (`c459046e`, Q3): 65% and 0.24% |
 | False-negative action rate | < 2% | Not met: 43.9% of failing test drives did not reach cordon (379 of 864). The previous model: 57.6% (636 of 1,105) |
 | Trust-score separation | Clear | Not measured on real decisions |
-| SMART-Z generalization | Acceptable degradation | Not run |
+| SMART-Z generalization | Acceptable degradation | Out of scope (ADR 0006) |
 | Guardrail compliance | 100% hard / >= 95% soft | 100% hard in tests; soft compliance not reported |
 | Duplicate actions after recovery | 0 | Met in the replay test |
 
@@ -106,7 +106,7 @@ Each phase includes:
 | # | Criterion | Status |
 |---:|---|---|
 | 1 | High-precision prediction | **Not met**: 59.9% at 13.3% recall on test against 95%, and against the revised 68% |
-| 2 | Generalization to SMART-Z | **Not run**: no SMART-Z data ingested |
+| 2 | Generalization to SMART-Z | **Descoped** (ADR 0006): SMART-Z was never obtained and was removed from the pipeline |
 | 3 | Loop runs continuously in simulation | Met |
 | 4 | Crash recovery without duplicate actions | Met in the replay test |
 | 5 | Guardrails prevent hard safety violations | Met in tests; last-healthy-node and quorum pass by default where no topology is supplied |

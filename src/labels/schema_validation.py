@@ -18,8 +18,8 @@ import polars as pl
 from pandera import Check
 from pandera.polars import Column, DataFrameSchema
 
-KNOWN_SPLITS = ("train", "validation", "test", "external_smartz", "sealed")
-KNOWN_SPLIT_STRATEGIES = ("chronological", "drive_holdout", "vendor_holdout")
+KNOWN_SPLITS = ("train", "validation", "test", "sealed")
+KNOWN_SPLIT_STRATEGIES = ("chronological", "drive_holdout")
 
 
 def build_gold_labels_schema(horizons_days: list[int]) -> DataFrameSchema:

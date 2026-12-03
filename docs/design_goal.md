@@ -23,7 +23,7 @@ loop on the real feature table with a simulated executor.
 
 | # | Objective | Status |
 |---:|---|---|
-| O1 | Ingest and harmonize Backblaze and SMART-Z | Backblaze done; SMART-Z supported in code, not ingested or evaluated |
+| O1 | Ingest and harmonize Backblaze and SMART-Z | Backblaze done; SMART-Z descoped and removed from the pipeline (ADR 0006) |
 | O2 | Precision >= 95%, recall 35-50% | **Not met, nor its revisions** (90% at >= 10% recall; since 2026-11-10, 68% at >= 10% recall on the stacked cascade, 30-day horizon). Current model (frozen run `6ea7a5bc`, chronological split, test 2026-07-17 to 08-31): 59.9% precision (95% CI 52.5% to 66.3%) at 13.3% recall at the primary threshold, 51.5% on validation; 18.1% at 56.1% at cordon. The stacked cascade: 55.4% at 16.2% on test. Previous model (`c459046e`, Q3): 59.0% at 12.5% |
 | O3 | Zero hard-guardrail violations in simulation | Met in integration and chaos tests |
 | O4 | Remediation without data loss; compensation on failure | Met in chaos tests |
@@ -77,7 +77,9 @@ loop on the real feature table with a simulated executor.
   fails on validation itself; strict separation moved neither the ranking (test
   AUROC 0.923 against 0.926) nor the ceiling.
 
-**Not built or not run.** Cross-dataset (SMART-Z) evaluation; trajectory-morphed
+**Out of scope.** Cross-dataset (SMART-Z) evaluation (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`).
+
+**Not built or not run.** Trajectory-morphed
 synthetic telemetry; scheduled trust-score resolution and drift checks; a sweep
 for overdue reviews in the running service; authentication on the API; real
 topology data for the last-healthy-node and quorum guardrails outside the
@@ -1368,8 +1370,8 @@ The project is successful if the final system demonstrates all of the following:
 12. Chaos and replay tests demonstrate robustness under abnormal conditions.
 
 > **Current state.** Items 3 to 7, 9, 10 and 12 are demonstrated in simulation
-> and tests. Item 1 is not met at the stated precision; item 2 was not run
-> (no SMART-Z data); item 8 is partly met (scores and veto work, resolution
+> and tests. Item 1 is not met at the stated precision; item 2 is descoped
+> (SMART-Z removed, ADR 0006); item 8 is partly met (scores and veto work, resolution
 > runs on demand); item 11 is met for the demonstration fleet.
 
 ---

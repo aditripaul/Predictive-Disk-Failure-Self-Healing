@@ -7,7 +7,10 @@
 > prediction target stated here (precision >= 95%, recall 35-50%) was not met;
 > the primary horizon is now 30 days, and per-action thresholds are set from
 > lift rather than precision. Measured outcomes: `docs/system_summary.md`,
-> `docs/report.md` and `docs/model_status_and_runbook.md`.
+> `docs/report.md` and `docs/model_status_and_runbook.md`. SMART-Z (§3.2, §9.3)
+> was never obtained and was removed from the pipeline on 2026-12-03, with the
+> `external_smartz` split and `vendor_holdout` strategy; cross-dataset evaluation
+> is out of scope (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`).
 
 **Document role:**
 This document is the single source of truth for dataset selection, data preprocessing, labeling, feature engineering, data quality, leakage prevention, and ML-readiness for the project.

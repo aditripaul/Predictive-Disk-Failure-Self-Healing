@@ -50,8 +50,8 @@ def sink_partitioned_by_month(
     for lazy frames), but does so with `streaming=True` so it still spills to
     disk rather than materializing everything in RAM at once.
 
-    This is called once *per source file* (`pipelines/ingest_backblaze.py`/
-    `ingest_smartz.py` loop over one file per call), and a real Backblaze
+    This is called once *per source file* (`pipelines/ingest_backblaze.py`
+    loops over one file per call), and a real Backblaze
     quarterly archive ships one CSV per day - so a given month's partition
     is written to by ~30 separate calls, one per day. If an existing
     partition file already exists, its rows are read back and concatenated

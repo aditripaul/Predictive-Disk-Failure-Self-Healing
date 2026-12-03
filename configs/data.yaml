@@ -27,15 +27,12 @@ sources:
     # data/tmp/backup_pre_q3_20261106/.
     start_date: "2025-10-01"
     end_date: "2026-09-30"
-  smartz:
-    raw_glob: "data/raw/smartz/*.csv"
-    bronze_path: "data/bronze/smartz"
   synthetic:
     raw_glob: "data/raw/synthetic/*.parquet"
     bronze_path: "data/bronze/synthetic"
 
 # Configurable raw-data download (docs/dataset_strategy.md section 3;
-# `make download-backblaze` / `make download-smartz`,
+# `make download-backblaze`,
 # src/ingest/download.py). Backblaze publishes quarterly archives named
 # "Q<n>_<year>" - configure the time period one of two ways (nothing here
 # is a real default; pick whichever fits and fill it in yourself):
@@ -50,10 +47,6 @@ download:
     quarters: ["Q3_2025", "Q4_2025", "Q1_2026", "Q2_2026", "Q3_2026"]
     start_quarter: null
     end_quarter: null
-  smartz:
-    # SMART-Z has no public bulk-download API - set this only once you've
-    # requested access and have a direct archive URL.
-    url: null
 
 storage:
   format: parquet
