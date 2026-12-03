@@ -48,12 +48,8 @@ def classify_event_types(drive_metadata: pl.DataFrame, *, as_of_date: dt.date) -
         .otherwise(pl.lit(STILL_ACTIVE))
     )
 
-    failure_date_expr = (
-        pl.col("failure_date") if has_failure_col else pl.lit(None, dtype=pl.Date)
-    )
-    removal_date_expr = (
-        pl.col("removal_date") if has_removal_col else pl.lit(None, dtype=pl.Date)
-    )
+    failure_date_expr = pl.col("failure_date") if has_failure_col else pl.lit(None, dtype=pl.Date)
+    removal_date_expr = pl.col("removal_date") if has_removal_col else pl.lit(None, dtype=pl.Date)
     event_date = pl.when(has_failure).then(failure_date_expr).otherwise(removal_date_expr)
 
     return drive_metadata.with_columns(

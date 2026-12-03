@@ -36,9 +36,7 @@ def compute_trust_score(
     base_score: float, *, safety_violation: bool, guardrail_severity: GuardrailSeverity
 ) -> float:
     return (
-        base_score
-        * safety_multiplier(safety_violation)
-        * guardrail_multiplier(guardrail_severity)
+        base_score * safety_multiplier(safety_violation) * guardrail_multiplier(guardrail_severity)
     )
 
 

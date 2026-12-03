@@ -81,9 +81,7 @@ def validate_action(simulator: FleetSimulator, execution_result: dict) -> dict:
     quorum_ok = True
     if tier == ActionTier.DRAIN and execution_result["success"]:
         # Post-hoc check: quorum must still hold now that the drive is drained.
-        group = simulator.replication_groups.get(
-            simulator.drives[drive_id].replication_group_id
-        )
+        group = simulator.replication_groups.get(simulator.drives[drive_id].replication_group_id)
         if group is not None:
             healthy_count = sum(
                 1
