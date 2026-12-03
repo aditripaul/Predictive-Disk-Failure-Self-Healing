@@ -2082,7 +2082,9 @@ Where each section's numbers come from:
 | 1.1.1 - 1.1.3 (April-May runs) | `frozen_runs/839d92bc.../`, `frozen_runs/fb58d957.../`; `data/audit/recall_policy_h30_seed0_v2/` and `data/audit/cascade_wide_net_h30/` |
 | 4.7 - 4.10 (point-in-time policy, family calibration) | `data/audit/agent_point_in_time*`, `agent_pit_validation*`, `family_calibration.json` |
 | 1.1.9 (chronological split run) | Training report `data/audit/data_quality_reports/model_evaluation_report_chrono_h30.json` and `action_tiers_chrono_h30.json`; model card `data/audit/model_cards/v1_h30d_chrono_h30.md`; Stage 2 variants `data/audit/stack_chrono_h30/`; frozen runs `frozen_runs/6ea7a5bcfb954deeb4a4208e4d802744/` (`make train`) and `frozen_runs/stack_chrono_h30_seed{0,1,2}/` (Stage 2 variants and stack); the agent's point-in-time baseline `data/audit/agent_pit_validation_chrono_h30/` and knowledge store `data/audit/agent_knowledge_chrono_h30/` (reports, packed store); launcher and logs `data/audit/chrono_logs/`; figures `docs/figures/chrono_split/`; reproduce with `make chrono-run` (which includes the two agent steps) |
-| Every look at test | `data/audit/test_access_log.jsonl` (tracked, append-only) |
+| 2.3 (loop cycle time, trust-score separation) | `data/audit/cycle_time_validation_h30.json`, `data/audit/trust_separation_validation_h30/` |
+| 8.1 (fresh Q4 2026 test, prepared) | `configs/model.yaml` `serving` and `fresh_test`; the manifest `preregistration/q4_2026/manifest.json` once written; results in `data/audit/frozen_evaluations/` |
+| Every look at test | `data/audit/test_access_log.jsonl` (tracked, append-only; `make test-looks` counts by kind) |
 
 What git tracks under `data/audit/` and what stays local is listed in its
 README; the Q1+Q2 -> Q3 results are all tracked.

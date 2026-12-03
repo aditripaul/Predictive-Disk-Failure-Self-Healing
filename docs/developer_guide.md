@@ -2075,7 +2075,12 @@ Data / model:
 - The sealed evaluation has not been run: the Q3 2026 quarter was used as a
   test set instead (2026-11-06, §5.14). Stability across vendors is not
   measured (SMART-Z was descoped, ADR 0006), and stability over time rests on
-  that one further period.
+  that one further period. The fresh Q4 2026 test is prepared but cannot run
+  before its data exists, and pre-registration refuses until `serving.pinned`
+  names the model (ADR 0008; runbook 8.1).
+- The provisional trust score equals p_fail on any action no check touches, so
+  its separation of correct from unnecessary actions (AUROC 0.682 on
+  validation decisions, `make trust-validation`) is the model's.
 - `predictor` is never backed by the trained Phase 5 model in `demo.py`/the
   API's default wiring - it's a hardcoded two-drive fixture. Wiring a real
   MLflow-registered model in is the natural next step (see §11).

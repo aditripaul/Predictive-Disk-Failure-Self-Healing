@@ -392,6 +392,10 @@ were still in service when the data ended.
   the timer installed, a review waits until the next manual run. Decisions on
   the API's demo fleet have no real drive dates, so their final trust scores
   never resolve.
+- **The provisional trust score does not add to the model.** On 26,924
+  validation decisions it separates correct from unnecessary actions at AUROC
+  0.682, the same as p_fail, because it is p_fail unless a guardrail or safety
+  check fires (`make trust-validation`, runbook 2.3).
 - **One data source.** All results are Backblaze drives. SMART-Z was removed
   from the pipeline on 2026-12-03 and cross-dataset evaluation is out of scope
   (ADR 0006), so generalization beyond Backblaze is unmeasured.
@@ -406,7 +410,7 @@ were still in service when the data ended.
   (59.0% precision at 12.5% recall, against 57.1% at 12.0%); the survival
   models, TCN, LSTM and blends were not rerun on it, it has since been read
   many times (horizons, cascade, stack, deep dive, cluster policy), and no
-  further untouched period exists (146 model-selection test looks are logged, plus 14 demo looks as of 2026-12-03, counted apart; `make test-looks`; the chronological run is the third use of Q3). Failures
+  further untouched period exists (146 model-selection test looks are logged, plus 14 demo looks as of 2026-12-03, counted apart; `make test-looks`; the chronological run is the third use of Q3). The Q4 2026 test is prepared, not run: pin the model, pre-register, then score once (ADR 0008; runbook 8.1). Failures
   per month fell about 40% across the test
   window, for a reason not yet identified.
 
