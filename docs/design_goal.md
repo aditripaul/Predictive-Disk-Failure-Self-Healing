@@ -27,7 +27,7 @@ loop on the real feature table with a simulated executor.
 | O2 | Precision >= 95%, recall 35-50% | **Not met, nor its revisions** (90% at >= 10% recall; since 2026-11-10, 68% at >= 10% recall on the stacked cascade, 30-day horizon). Current model (frozen run `6ea7a5bc`, chronological split, test 2026-07-17 to 08-31): 59.9% precision (95% CI 52.5% to 66.3%) at 13.3% recall at the primary threshold, 51.5% on validation; 18.1% at 56.1% at cordon. The stacked cascade: 55.4% at 16.2% on test. Previous model (`c459046e`, Q3): 59.0% at 12.5% |
 | O3 | Zero hard-guardrail violations in simulation | Met in integration and chaos tests |
 | O4 | Remediation without data loss; compensation on failure | Met in chaos tests |
-| O5 | Trust score that discriminates decisions | Implemented with veto; final trust scores and drift checks run in the scheduled sweep job (`make sweep`); separation not measured on real decisions |
+| O5 | Trust score that discriminates decisions | Implemented with veto; final trust scores and drift checks run in the scheduled sweep job (`make sweep`); separation measured on validation decisions: provisional AUROC 0.682, identical to p_fail's (`make trust-validation`) |
 | O6 | Audit trail and explainability | Met; explanations describe the first-stage model only |
 
 **Where the design changed.**
