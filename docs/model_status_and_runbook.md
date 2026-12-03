@@ -2388,6 +2388,28 @@ advances as drives are acted on or found permanently blocked - without
 that, the plan node's `max(drives, key=p_fail)` re-picks the same drive
 every cycle forever.
 
+**Loop cycle time (measured 2026-12-03; Phase 11).** The design target is under 5 minutes
+(`configs/agent.yaml` `loop.target_cycle_time_seconds`: 300). A live loop that acts pays a snapshot refresh
+(read the latest features, score every drive) and one Monitor-to-Validate cycle, so that sum is the target;
+a fixed-snapshot run of many cycles is many decisions on one refresh, and its total is reported only for
+information. Every `make agent-fleet` report now carries a `timing` block (`src/agent/timing.py`).
+`make cycle-time-validation` measures it on the 2026-06-16 validation fleet with the frozen 30-day model
+(`6ea7a5bc`), 200 cycles, and writes `data/audit/cycle_time_validation_h30.json`:
+
+| Measure | Value |
+|---|---|
+| Drives scored | 354,895 (1,909 above the warn threshold) |
+| Snapshot refresh (features read, every drive scored) | 44.0 s |
+| One MAPE-K cycle, p50 / p95 / max | 4.9 ms / 7.3 ms / 10.7 ms |
+| Refresh + p95 cycle, against 300 s | **44.0 s: within target** |
+| Peak RSS | 1.86 GB |
+
+The refresh is all of it; the graph itself (rules, guardrails, a SQLite checkpoint per node) costs
+milliseconds. Not measured: a moving clock (each refresh here reads one day already on disk, not a new
+day's ingest), and the API path, where a human's review time is outside the loop by design.
+`make benchmark-cycle-time` (opt-in, `RUN_BENCHMARKS=1`) runs the graph on a synthetic 355,000-drive fleet
+as a regression check of the cycle alone. The run reads validation dates only and logged no test look.
+
 ### 2.4 The 60-day horizon experiment (parked 2026-10-18; run 2026-11-06, Section 1.1.4)
 
 **Run on 2026-11-06** on the Q1+Q2 -> Q3 window, as 30 / 44 / 60 days on

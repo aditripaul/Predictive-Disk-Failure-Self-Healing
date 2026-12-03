@@ -83,7 +83,7 @@ authentication on the API, which listens on localhost only (`docs/adr/0007-no-au
 **Not built or not run.** Trajectory-morphed
 synthetic telemetry; real
 topology data for the last-healthy-node and quorum guardrails outside the
-simulator; a measurement of loop cycle time; a pinned model for scoring (the
+simulator; a pinned model for scoring (the
 agent loads the latest 30-day training run, and which frozen stack seed it
 should use is undecided); a frozen record of thresholds and model hashes before
 each test look. No untouched test period remains: Q3 2026 has 146 logged
