@@ -2,7 +2,7 @@ from data_contracts.schemas import ActionTier, FeatureMaturity, GuardrailSeverit
 from src.guardrails.adapter import build_guardrail_evaluator
 from src.guardrails.context import RuleContext
 from src.guardrails.engine import GuardrailEngine
-from src.guardrails.operational_state import InMemoryOperationalState
+from src.guardrails.operational_state import InMemoryOperationalState, Reservation
 
 
 def _drain_ctx(**overrides) -> RuleContext:
@@ -134,17 +134,17 @@ def test_adapter_uses_redis_backend_when_configured(monkeypatch):
     constructed: dict[str, str] = {}
 
     class _StubRedisOperationalState:
-        def __init__(self, redis_url: str) -> None:
+        def __init__(self, redis_url: str, *, drain_lease_hours: float) -> None:
             constructed["redis_url"] = redis_url
 
-        def concurrent_drains(self) -> int:
+        def concurrent_drains(self, *, now=None) -> int:
             return 0
 
         def actions_in_last_hour(self, *, now=None) -> int:
             return 0
 
-        def record_action(self, action_id, proposed_action, *, now=None) -> None:
-            pass
+        def reserve(self, action_id, proposed_action, *, max_concurrent_drains, now=None):
+            return Reservation(ok=True, concurrent_drains=0, actions_in_last_hour=0)
 
     class _FakeSettings:
         prediction_threshold = 0.8
@@ -153,6 +153,8 @@ def test_adapter_uses_redis_backend_when_configured(monkeypatch):
         max_actions_per_hour = 5
         operational_state_backend = "redis"
         redis_url = "redis://example.internal:6379/0"
+        sqlite_path = "unused.sqlite"
+        drain_lease_hours = 4.0
 
     monkeypatch.setattr(adapter_module, "RedisOperationalState", _StubRedisOperationalState)
     monkeypatch.setattr(adapter_module.GuardrailSettings, "load", lambda: _FakeSettings())
@@ -182,6 +184,8 @@ def test_adapter_defaults_to_in_memory_backend_when_configured(monkeypatch):
         max_actions_per_hour = 5
         operational_state_backend = "in_memory"
         redis_url = "redis://unused:6379/0"
+        sqlite_path = "unused.sqlite"
+        drain_lease_hours = 4.0
 
     monkeypatch.setattr(adapter_module.GuardrailSettings, "load", lambda: _FakeSettings())
 

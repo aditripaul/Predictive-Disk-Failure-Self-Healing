@@ -50,6 +50,7 @@ import yaml
 
 from src.agent.deps import ActionLedger, AgentDependencies, InMemoryActionLedger
 from src.guardrails.adapter import build_guardrail_evaluator
+from src.guardrails.operational_state import InMemoryOperationalState
 from src.labels.splits import first_test_date
 from src.logging_config import get_logger
 from src.models.access_log import record_test_access
@@ -531,7 +532,9 @@ def build_fleet_dependencies(
             if knowledge is not None
             else (lambda snap: {"drives": snap["drives"]})
         ),
-        guardrail_evaluator=build_guardrail_evaluator(),
+        # Counters of this run only: a batch run is deterministic and must not
+        # read or move the running service's shared guardrail state.
+        guardrail_evaluator=build_guardrail_evaluator(operational_state=InMemoryOperationalState()),
         executor=execute,
         validator=validate,
         action_ledger=action_ledger or InMemoryActionLedger(),

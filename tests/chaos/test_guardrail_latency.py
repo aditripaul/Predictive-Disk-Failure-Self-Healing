@@ -27,3 +27,35 @@ def test_guardrail_engine_latency_stays_within_budget():
 
     assert max(latencies) < LATENCY_BUDGET_MS
     assert (sum(latencies) / len(latencies)) < LATENCY_BUDGET_MS / 10
+
+
+def test_guardrail_evaluation_on_sqlite_state_stays_within_budget(tmp_path):
+    """The full evaluator on the durable default backend: rules plus the atomic
+    reservation in SQLite, timed end to end."""
+    import time
+
+    from src.guardrails.adapter import build_guardrail_evaluator
+    from src.guardrails.sqlite_operational_state import SqliteOperationalState
+
+    evaluate = build_guardrail_evaluator(
+        operational_state=SqliteOperationalState(tmp_path / "state.sqlite"),
+        max_concurrent_drains=1_000_000,
+    )
+    latencies = []
+    for i in range(200):
+        start = time.perf_counter()
+        evaluate(
+            {
+                "action_id": f"a{i}",
+                "drive_id": f"D-{i}",
+                "proposed_action": ActionTier.DRAIN.value,
+                "p_fail": 0.95,
+                "feature_confidence": 0.95,
+                "feature_maturity": FeatureMaturity.MATURE.value,
+                "stale_telemetry": False,
+            }
+        )
+        latencies.append((time.perf_counter() - start) * 1000)
+
+    assert max(latencies) < LATENCY_BUDGET_MS
+    assert (sum(latencies) / len(latencies)) < LATENCY_BUDGET_MS / 10

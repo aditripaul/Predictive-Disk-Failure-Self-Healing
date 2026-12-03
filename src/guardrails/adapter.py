@@ -5,14 +5,16 @@ whether guardrails or the fleet simulator are in play yet.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from data_contracts.schemas import ActionTier, FeatureMaturity
 from src.config import GuardrailSettings
 from src.guardrails.context import PostActionContext, RuleContext
 from src.guardrails.engine import GuardrailEngine
-from src.guardrails.operational_state import InMemoryOperationalState
+from src.guardrails.operational_state import InMemoryOperationalState, OperationalState
 from src.guardrails.redis_operational_state import RedisOperationalState
+from src.guardrails.sqlite_operational_state import SqliteOperationalState
 
 REQUIRED_PROPOSAL_KEYS = (
     "action_id",
@@ -25,10 +27,28 @@ REQUIRED_PROPOSAL_KEYS = (
 )
 
 
+def build_operational_state(settings: GuardrailSettings | None = None) -> OperationalState:
+    """The backend `configs/guardrails.yaml` `operational_state.backend` names.
+    Build it once per process and pass it to every evaluator, so they share it."""
+    settings = settings or GuardrailSettings.load()
+    backend = settings.operational_state_backend
+    if backend == "redis":
+        return RedisOperationalState(
+            settings.redis_url, drain_lease_hours=settings.drain_lease_hours
+        )
+    if backend == "sqlite":
+        return SqliteOperationalState(
+            settings.sqlite_path, drain_lease_hours=settings.drain_lease_hours
+        )
+    if backend == "in_memory":
+        return InMemoryOperationalState()
+    raise ValueError(f"unknown operational_state backend {backend!r}")
+
+
 def build_guardrail_evaluator(
     *,
     engine: GuardrailEngine | None = None,
-    operational_state: InMemoryOperationalState | RedisOperationalState | None = None,
+    operational_state: OperationalState | None = None,
     prediction_threshold: float | None = None,
     min_feature_confidence: float | None = None,
     max_concurrent_drains: int | None = None,
@@ -37,7 +57,13 @@ def build_guardrail_evaluator(
     """Thresholds default to configs/guardrails.yaml + configs/agent.yaml
     (via GuardrailSettings.load()) rather than hardcoded literals, resolved
     lazily at call time so callers/tests can override individual values
-    without needing the config files present."""
+    without needing the config files present.
+
+    With no `operational_state`, the configured backend is built. A passing
+    action is recorded with `reserve`, atomically; if another caller took the
+    last drain slot or moved the hourly count between the rule check and the
+    reservation, the rules run again on the counts the reservation saw, so the
+    result reflects them (and a lost drain slot blocks)."""
     engine = engine or GuardrailEngine()
     # A config-file read is cheap; always loading it (rather than only when
     # some argument is None) keeps the fallback resolution below simple and
@@ -45,12 +71,9 @@ def build_guardrail_evaluator(
     # (mypy cannot carry an `if x is None: x = ...` narrowing of an outer-
     # scope variable across a nested function boundary).
     defaults = GuardrailSettings.load()
-    if operational_state is not None:
-        resolved_operational_state = operational_state
-    elif defaults.operational_state_backend == "redis":
-        resolved_operational_state = RedisOperationalState(defaults.redis_url)
-    else:
-        resolved_operational_state = InMemoryOperationalState()
+    resolved_operational_state: OperationalState = (
+        operational_state if operational_state is not None else build_operational_state(defaults)
+    )
     resolved_prediction_threshold: float = (
         prediction_threshold if prediction_threshold is not None else defaults.prediction_threshold
     )
@@ -95,7 +118,24 @@ def build_guardrail_evaluator(
 
         result = engine.evaluate(ctx)
         if result.passed:
-            resolved_operational_state.record_action(ctx.action_id, ctx.proposed_action)
+            reservation = resolved_operational_state.reserve(
+                ctx.action_id,
+                ctx.proposed_action,
+                max_concurrent_drains=resolved_max_concurrent_drains,
+            )
+            if (reservation.concurrent_drains, reservation.actions_in_last_hour) != (
+                ctx.concurrent_drains,
+                ctx.actions_in_last_hour,
+            ):
+                result = engine.evaluate(
+                    replace(
+                        ctx,
+                        concurrent_drains=reservation.concurrent_drains,
+                        actions_in_last_hour=reservation.actions_in_last_hour,
+                    )
+                )
+                if reservation.ok and not result.passed:
+                    resolved_operational_state.release(ctx.action_id)
 
         return _guardrail_result_to_dict(result)
 

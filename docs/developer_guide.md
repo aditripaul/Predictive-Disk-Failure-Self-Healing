@@ -1611,18 +1611,29 @@ violation always blocks regardless of how many soft ones also fired).
 
 `src/guardrails/adapter.py` bridges this typed engine to the agent's
 dict-based `GuardrailEvaluator`/`PostActionGuardrailEvaluator` seams.
-`InMemoryOperationalState` (concurrent-drain count, rolling actions-per-hour)
-is correct for a single process; `src/guardrails/redis_operational_state.py::
-RedisOperationalState` implements the same interface (a `sadd`/`srem` set for
-active drains, a `zadd`/`zremrangebyscore`/`zcard` sorted set for the rolling
-hour of action timestamps) against a real Redis client (`redis` was
-previously a declared but entirely unused dependency), so the counters are
-genuinely shared across multiple API/agent process instances rather than
-resetting per process. `build_guardrail_evaluator` picks between them via
-`configs/guardrails.yaml`'s `operational_state.backend` (`in_memory` by
-default; `redis` reads `operational_state.redis_url`) unless a caller passes
-`operational_state=` explicitly, which always wins - `GuardrailEngine`
-itself never changes either way.
+The counters it reads (concurrent drains, actions in the last hour) live behind
+the `OperationalState` protocol (`src/guardrails/operational_state.py`), with
+three backends:
+
+| Backend | Module | Use |
+|---|---|---|
+| `sqlite` (default) | `sqlite_operational_state.py` | The running service: one file (`data/audit/guardrail_state.sqlite`) shared by the API, the sweep and agent processes on one host, kept across restarts |
+| `redis` | `redis_operational_state.py` | The same, across hosts |
+| `in_memory` | `operational_state.py` | One process. `make agent-fleet` and the replay demo pass their own, so a batch run is deterministic and never moves the service's counters |
+
+When the rules pass, the adapter records the action with `reserve()`, which
+checks the drain limit and records in one atomic step: `BEGIN IMMEDIATE` in
+SQLite, one Lua script in Redis, a lock in memory. If another caller took the
+last drain slot (or moved the hourly count) between the rule check and the
+reservation, the rules run again on the counts the reservation saw, so the
+result is blocked by `HARD_MAX_DRAINS` rather than let through. `release()`
+undoes a reservation for an action that will not run. Drains are leases
+(`drain_lease_hours`, 4 by default) that end at `complete_drain()` or expiry,
+so an unreported completion cannot hold the only drain slot for ever; the
+in-memory backend keeps drains without a lease unless one is given.
+`build_operational_state(settings)` builds the configured backend; a caller
+that passes `operational_state=` to `build_guardrail_evaluator` always wins.
+Tests get a fresh SQLite file each (`tests/conftest.py`).
 
 **Defense in depth, on purpose**: a low-confidence or stale-telemetry
 destructive action is caught *twice* - once at the Plan/action-tier layer

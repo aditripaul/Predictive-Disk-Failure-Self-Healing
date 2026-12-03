@@ -91,6 +91,8 @@ class GuardrailSettings:
     max_actions_per_hour: int
     operational_state_backend: str
     redis_url: str
+    sqlite_path: str = "data/audit/guardrail_state.sqlite"
+    drain_lease_hours: float = 4.0
 
     @classmethod
     def load(cls) -> GuardrailSettings:
@@ -109,4 +111,8 @@ class GuardrailSettings:
             max_actions_per_hour=rules_by_id["OPS_RATE_LIMIT"]["params"]["max_actions_per_hour"],
             operational_state_backend=operational_state_cfg.get("backend", "in_memory"),
             redis_url=operational_state_cfg.get("redis_url", "redis://localhost:6379/0"),
+            sqlite_path=operational_state_cfg.get(
+                "sqlite_path", "data/audit/guardrail_state.sqlite"
+            ),
+            drain_lease_hours=float(operational_state_cfg.get("drain_lease_hours", 4.0)),
         )
