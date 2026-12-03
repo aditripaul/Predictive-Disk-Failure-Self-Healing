@@ -182,3 +182,18 @@ commits, and for `556458f`, it differs from the old commit's subject.
 | `2a809abc5a1eb7da252f22febe9511b7218d2307` | `0da04e9784ee4d43c886395b0ceb9bea3e46793c` | Cost model inputs and what the lift tiers assume (runbook 1.9) |
 | `b5995686eafede2c6d0dbcb172c9d37db71b538f` | `d177150b6025da61e77100ceec7f643600d4b110` | Docs: cost model everywhere it belongs; runbook figures under docs/; 1.9 and report on the frozen chronological run |
 | `556458fe877e52dfdeefde94960d054947cbb5d4` | `6a1fff93ee56e90ed67fa3f8cc701af97a945a16` | Narrow failure_cost for mypy in resolve_cost_ratios |
+| `21f607c93384212561f3d75298ddf16502d2e269` | `faef619c1115ee7090301dabb6bc18e7789f2983` | Bring docs and configs in line with the chronological run; guard old-split targets |
+| `4f757a017e02525907f620ea58f42c102a2230a3` | `af88f5b0cd5724d0bd60406129ea100b8001f5cf` | Count demo test looks apart from model-selection looks |
+| `7b340375a41ef7d17089d50f86a1658161126457` | `26c27df4c814d2b4f0019da71514bfecd3a7504a` | Remove SMART-Z from the pipeline; cross-dataset evaluation out of scope |
+| `7279331b18cc9ef8e95c6fe715d7d54ea8f2c124` | `e0137e157114c597c0775429b99fcfb2f695e230` | Atomic, durable guardrail counters: SQLite default, reserve(), drain leases |
+| `78153e70669f9ac166b259105edf4364af56151d` | `a9be3b7d4f8aaeadf1556c2c229580c9b8085e8a` | Approval API: decide each action once, recoverable resumes, review timeout |
+| `4fe0038e8b545c181e28405d9b5ca5f8f8cc3dc0` | `e013de2a4bc4c947218efd3001fc27be6077abe5` | Sweep job: review timeouts, resume retries, final trust scores, drift |
+| `b35401fc1b36caf9a3bc5478c6132af59a7fb136` | `3d12476515933d32624899568b73203ce5501c05` | Measure loop cycle time: 44.0 s against the 300 s target |
+| `a379ba3f0a504301195a4c40e9c1c7bdceba15cb` | `494d276048a8da96109746b54d3facea4bd33ffc` | Measure trust-score separation on validation decisions: AUROC 0.682 |
+| `300ce3c12f26d8a261076a37303851c7f084405c` | `7646aedcbe69bbb60582162cc48b7d940ced8cea` | Q3 2026 replay demo: the agent day by day on real failures, in Streamlit |
+| `4c9bebc4338c8bb1c78ea68a99c475a6374f9c0a` | `2e0986a664e0377b6beda8a78b3656193358c35a` | Count demo callers as demo looks even when their entries say selection |
+| `127252ea501d10973ae462153a6f9cd95e56c905` | `0ba9d1225a2738df3e0b0f3844413b498ee1122d` | Prepare the fresh Q4 2026 test: pinned model, fresh split, pre-registration |
+| `950d7feca60db22afd0aa6589abfd9c34a41642a` | `3ff7948f78fe73cc8a232eaa1808e37781975f26` | Report: the Q4 2026 fresh test is prepared, not run (ADR 0008) |
+| `1b8220c76e68c019dd2a256574c113589fe90d99` | `5090689e8a1ebf3fb7beddc66187957ac79a9311` | Docs: current results, trust-score separation, pinning and the fresh test |
+| `5f85c000db173bb20481146ab653bfe4c3bde45a` | `9f50c2d215e5f44d07e243b72fb2cb93634fb6f7` | Format seven modules with ruff (layout only; syntax trees unchanged) |
+| `351f79ad941d4cd267841997962503a6fb999629` | `e5b391ceea30e3807576a98ced40e81c9c2507ce` | README: end the make-targets table before its footnote; group the audit endpoints |
