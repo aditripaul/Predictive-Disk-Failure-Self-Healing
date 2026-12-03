@@ -129,6 +129,7 @@ would fail with "ruff: command not found."
 | `make pack-knowledge` / `unpack-knowledge` | Pack the store into the tracked gzip under `data/audit/agent_knowledge_h60/`, or restore and verify it (§6.6) |
 | `make plot-late-hits` | Late-hit figures for flagged drives; `ARGS="--tier migrate --max-lanes 20"` |
 | `make check-splits` | Checks that train, validation and test stay separate under `configs/model.yaml` `splits` (config and label table; `ARGS="--horizon-days N"` for another horizon in `horizons_days`, which is only 30 under the current split). Exits 1 only when `splits.strict_separation` is on (`src/labels/split_checks.py`; `docs/dataset_strategy.md` section 9.5) |
+| `make test-looks` | Counts the logged test-split looks by kind (`scripts/report_test_looks.py`; `ARGS=--json`): `selection` looks could influence a model choice and are the count a result is discounted by, `demo` looks only show test data (the Q3 replay; `run_point_in_time.py --demo`, `record_demo_access`), `confirmatory` is a pre-registered fresh-period look (`src/models/access_log.py`) |
 | `make chrono-run` | The chronological split run end to end (`scripts/run_chrono_split.sh`): `build-features`, `build-labels`, `check-splits`, the 30-day train, the Stage 2 variants, the three seed freezes, the agent's point-in-time baseline and knowledge store, the figures; one log per step in `data/audit/chrono_logs/` (`CHRONO_LOGS=<dir>`). About 105 minutes. **Replaces `data/gold/`** (runbook 1.1.9) |
 | `make chrono-data` / `chrono-train` / `chrono-stack` / `plot-chrono-split` | The steps of `chrono-run` one at a time. `chrono-train` is `make train TRAIN_TAG=chrono_h30` for the 30-day horizon and prints `work_dir_kept`; `chrono-stack CHRONO_WORK_DIR=<that path>` runs the LightGBM, Cox and stack Stage 2 into `CHRONO_OUT` (default `data/audit/stack_chrono_h30`); `plot-chrono-split` draws `docs/figures/chrono_split/` from the saved results and scores nothing |
 | `make chrono-cost-tiers` | Lift tiers against cost tiers on the four chronological arms, validation only (`scripts/cost_tier_report.py`; §5.13): the ratios in force, what each lift tier implies, both tier sets on the drive table and the point-in-time snapshots. `COST_ARGS` passes what-if costs. Needs the `chrono-freeze` score tables and the `chrono-pit-validation` observations |
@@ -136,6 +137,7 @@ would fail with "ruff: command not found."
 | `make check-paths` | Runs that absolute-path check by hand on the staged changes, or `RANGE=main..HEAD` |
 | `make family-calibration` | Per-family recalibration fitted on validation snapshots, judged on test (§6.5). Built for the quarter-aligned split (`train_end` 2026-02-14); under the current chronological split it refuses to run, because its validation dates are training rows (`scripts/require_split_design.py`) |
 | `make dashboard` | Streamlit UI (§10) |
+| `make demo-q3` / `make demo-q3-app` | The Q3 2026 replay demo and its Streamlit app (docs/demo_q3_replay.md) |
 | `make api` | FastAPI service (§10) |
 
 `clean`/`clean-data` are intentionally split: `clean` is always safe to run

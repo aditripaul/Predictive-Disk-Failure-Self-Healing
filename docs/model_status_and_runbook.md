@@ -1808,7 +1808,7 @@ those rows. They are not evidence of performance; the validation and test figure
 - **What would change it.** The silent failures Stage 1 never passes (Section 1.1.5; about 15% of failing test
   drives here) cap recall, and the failing drives it passes look like the 9% of healthy drives beside them. A
   threshold or a split cannot move that; it needs signal the 246 features do not carry.
-- **Limits.** Three seeds, one test period, and Q3 is not a fresh test (147 logged looks). A recall of 10 to
+- **Limits.** Three seeds, one test period, and Q3 is not a fresh test (146 logged looks). A recall of 10 to
   18% rests on 115 caught drives, and the test interval on the primary threshold is 52.5 to 66.3%.
 
 ##### How to reproduce it
@@ -1923,7 +1923,7 @@ picture (ECE 0.0375 on validation, drive-days scored 0.9 failing about 30% of th
 - **Nothing is sealed at present, and no test period is fresh.** Q3 2026 was the sealed quarter for run
   `839d92bc`; its single-shot evaluation was skipped by decision on 2026-11-06 and Q3 became the test set of
   Section 1.1.4. The current test is 2026-07-17 to 08-31 of the chronological split (Section 1.1.9), inside that
-  same quarter, so the quarter has been looked at repeatedly (147 logged looks, below).
+  same quarter, so the quarter has been looked at repeatedly (146 logged model-selection looks, below).
   `splits.test_split: sealed` still reads the rows from the first test day, `make evaluate-frozen` refuses a
   sealed evaluation while that is so, and rows dated on or after `splits.sealed_start` (07-01) are still labeled
   `split=sealed`, including 07-01 to 07-16, which no model uses (the 30-day gap after validation). The cutoff of
@@ -1940,9 +1940,12 @@ picture (ECE 0.0375 on validation, drive-days scored 0.9 failing about 30% of th
   line to `data/audit/test_access_log.jsonl` (`src/models/access_log.py`), so
   the number of comparisons behind a reported gain is a fact rather than a
   recollection. It held 146 entries on 2026-11-10; the validation-only runs of
-  Section 1.1.9 (point-in-time baseline, knowledge store, stack freeze) added none. It holds 147 since
-  2026-12-03: the demo replay (`make demo-q3-scores`, run `stack_chrono_h30_seed0_demo`) scores the seed-0
-  stack on every day of the test period, and counts as a test look.
+  Section 1.1.9 (point-in-time baseline, knowledge store, stack freeze) added none. Since 2026-12-03 the
+  log also holds demo looks: the Q3 replay (`make demo-q3-scores`, `make demo-q3-replay` and its live page)
+  reads the test period to show the agent acting, and chooses nothing. Each entry has a kind (`selection`,
+  `demo` or `confirmatory`; entries older than the field are classified on reading, so the log is never
+  rewritten), and `make test-looks` counts them: 146 selection and 9 demo looks on 2026-12-03. The
+  selection count is the one a reported gain is discounted by.
 
 ### 1.5 What moved the number, and what did not
 
@@ -4142,7 +4145,7 @@ What could still change the picture:
 - **Adapted and run, with limits (2026-11-10, Section 1.1.9):** the knowledge store and the validation
   point-in-time baseline (`make chrono-knowledge`, `chrono-pit-validation`, seed-0 stack). The store holds
   27 days of history, so the knowledge-rule screen was not run on it and no rule is enabled.
-- **Q3 is not a fresh test set** (147 logged looks); the first Q4 2026 download is the clean one.
+- **Q3 is not a fresh test set** (146 logged model-selection looks); the first Q4 2026 download is the clean one.
 
 **Implemented and run on 2026-10-06 (results in Section 4.2):**
 

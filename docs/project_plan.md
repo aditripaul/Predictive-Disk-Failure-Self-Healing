@@ -53,7 +53,7 @@ Each phase includes:
 | 8 Simulator and chaos | Done | Fleet simulator; chaos tests for stale telemetry, correlated multi-drive failure, action timeout, human-review timeout and guardrail latency | Trajectory-morphed synthetic telemetry was not built |
 | 9 Reliability checker | Partly | Trust score, veto, audit records | Batch resolution and drift checks are not scheduled |
 | 10 Dashboards and HITL | Done, not hardened | FastAPI approval queue and audit API, Streamlit dashboards | No authentication, no request locking |
-| 11 Evaluation and report | Partly | Final report (`docs/report.md`); a point-in-time evaluation of the agent's policy; a test on the chronological split's test period (2026-07-17 to 08-31, in Q3 2026) | Cross-dataset evaluation not run; loop cycle time not measured; the sealed quarter became the Q3 test set on 2026-11-06 and has 147 logged test looks (`data/audit/test_access_log.jsonl`; the 147th is a day-by-day demo replay of the test period on 2026-12-03), so no untouched period remains |
+| 11 Evaluation and report | Partly | Final report (`docs/report.md`); a point-in-time evaluation of the agent's policy; a test on the chronological split's test period (2026-07-17 to 08-31, in Q3 2026) | Cross-dataset evaluation not run; loop cycle time not measured; the sealed quarter became the Q3 test set on 2026-11-06 and has 146 logged model-selection test looks (`data/audit/test_access_log.jsonl`; plus 9 demo looks as of 2026-12-03, counted apart; `make test-looks`), so no untouched period remains |
 
 ## 0.3 Evaluation matrix (Phase 11): outcome
 

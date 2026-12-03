@@ -124,6 +124,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--tier-key", default="action_tiers")
     parser.add_argument("--cross-check-dates", default="", metavar="D1,D2")
     parser.add_argument("--label", default=None, help="name of the scorer in the report")
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="a demonstration run: a test-window look is logged as kind=demo, not as a "
+        "model-selection look (src/models/access_log.py)",
+    )
     return parser.parse_args(argv)
 
 
@@ -271,6 +277,7 @@ def main(argv: list[str] | None = None) -> None:
         record_test_access(
             variant="agent_point_in_time",
             purpose="fixed-date snapshots scored for the flagging policy, test window",
+            kind="demo" if args.demo else "selection",
             extra={"run_id": run_id, "dates": [str(d) for d in dates], "horizon_days": horizon},
         )
 
