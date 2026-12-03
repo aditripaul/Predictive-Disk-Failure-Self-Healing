@@ -43,10 +43,17 @@ def population_stability_index(
     return float(np.sum((actual_pct - expected_pct) * np.log(actual_pct / expected_pct)))
 
 
-def classify_psi(psi: float) -> str:
-    if psi < PSI_NO_SIGNIFICANT_SHIFT:
+def classify_psi(
+    psi: float,
+    *,
+    moderate: float = PSI_NO_SIGNIFICANT_SHIFT,
+    significant: float = PSI_MODERATE_SHIFT,
+) -> str:
+    """`moderate` and `significant` are the PSI values at which a shift is
+    called moderate and significant (configs/agent.yaml sweep.drift)."""
+    if psi < moderate:
         return "no_significant_shift"
-    if psi < PSI_MODERATE_SHIFT:
+    if psi < significant:
         return "moderate_shift"
     return "significant_shift"
 
@@ -54,17 +61,42 @@ def classify_psi(psi: float) -> str:
 def build_drift_report(
     reference_by_feature: dict[str, np.ndarray],
     current_by_feature: dict[str, np.ndarray],
+    *,
+    moderate: float = PSI_NO_SIGNIFICANT_SHIFT,
+    significant: float = PSI_MODERATE_SHIFT,
+    min_values: int = 0,
 ) -> dict[str, Any]:
     """One PSI + classification per feature present in both snapshots, plus
     a `retrain_recommended` flag if any feature shows a significant shift -
-    the "drift / retrain signal" the Reliability Checker feeds to MLOps."""
+    the "drift / retrain signal" the Reliability Checker feeds to MLOps.
+
+    A feature with fewer than `min_values` values in either snapshot is
+    classified `too_few_values` and never sets the flag: with ten quantile bins,
+    a dozen daily values leave bins empty, and the 1e-6 floor then gives a PSI
+    in the units (runbook 1.1.9: PSI near 8 on unchanged daily shares)."""
     report: dict[str, dict] = {}
     for feature_name, reference_values in reference_by_feature.items():
         current_values = current_by_feature.get(feature_name)
         if current_values is None or len(current_values) == 0:
             continue
         psi = population_stability_index(reference_values, current_values)
-        report[feature_name] = {"psi": psi, "classification": classify_psi(psi)}
+        too_few = min(len(reference_values), len(current_values)) < min_values
+        report[feature_name] = {
+            "psi": psi,
+            "n_reference": len(reference_values),
+            "n_current": len(current_values),
+            "classification": "too_few_values"
+            if too_few
+            else classify_psi(psi, moderate=moderate, significant=significant),
+        }
 
     retrain_recommended = any(r["classification"] == "significant_shift" for r in report.values())
-    return {"features": report, "retrain_recommended": retrain_recommended}
+    return {
+        "features": report,
+        "retrain_recommended": retrain_recommended,
+        "thresholds": {
+            "moderate": moderate,
+            "significant": significant,
+            "min_values": min_values,
+        },
+    }

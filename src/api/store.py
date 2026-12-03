@@ -13,6 +13,11 @@ other gets `ActionConflict`. The claim also records what the paused agent thread
 will be resumed with (`resume_payload`) and tracks the resume
 (`resume_state`: none -> pending_resume -> resumed | failed), so a resume that
 fails can be retried with the same payload.
+
+Decisions are append-only. A final trust score, resolved once the label horizon
+completes (the sweep job, src/agent/sweep.py), goes to a separate
+`trust_resolutions` table, written once per decision; `list_decisions` and
+`trust_trend` show it in place of the decision's empty `trust_score_final`.
 """
 
 from __future__ import annotations
@@ -97,6 +102,7 @@ class InMemoryAuditStore:
         self._pending_actions: dict[str, PendingAction] = {}
         self._decisions: list[dict] = []
         self._guardrail_violations: list[dict] = []
+        self._trust_resolutions: dict[str, dict] = {}
         self._lock = threading.RLock()
 
     # --- fleet / predictions -------------------------------------------------
@@ -202,13 +208,44 @@ class InMemoryAuditStore:
             for v in _violations_of(decision):
                 self._guardrail_violations.append(v)
 
-    def list_decisions(self) -> list[dict]:
+    def _raw_decisions(self) -> list[dict]:
         with self._lock:
             return list(self._decisions)
+
+    def list_decisions(self) -> list[dict]:
+        """Every decision, with its final trust score once it is resolved."""
+        resolutions = self.trust_resolutions()
+        return [_with_resolution(d, resolutions) for d in self._raw_decisions()]
 
     def list_guardrail_violations(self) -> list[dict]:
         with self._lock:
             return list(self._guardrail_violations)
+
+    # --- final trust scores --------------------------------------------------
+
+    def add_trust_resolutions(
+        self, rows: list[dict], *, labels_sha: str | None = None, now: dt.datetime | None = None
+    ) -> int:
+        """Record final trust scores (rows from
+        `src/reliability/batch.py::resolve_final_trust_scores`). A decision
+        already resolved is left as it is. Returns how many were new."""
+        resolved_at = (now or dt.datetime.now(dt.UTC)).isoformat()
+        added = 0
+        with self._lock:
+            for row in rows:
+                if row["decision_id"] in self._trust_resolutions:
+                    continue
+                self._trust_resolutions[row["decision_id"]] = {
+                    **row,
+                    "labels_sha": labels_sha,
+                    "resolved_at": resolved_at,
+                }
+                added += 1
+        return added
+
+    def trust_resolutions(self) -> dict[str, dict]:
+        with self._lock:
+            return dict(self._trust_resolutions)
 
     def trust_trend(self) -> list[dict]:
         return [
@@ -221,6 +258,17 @@ class InMemoryAuditStore:
             for d in self.list_decisions()
             if "trust_score_provisional" in d
         ]
+
+
+def _with_resolution(decision: dict, resolutions: dict[str, dict]) -> dict:
+    resolution = resolutions.get(str(decision.get("decision_id")))
+    if resolution is None:
+        return decision
+    return {
+        **decision,
+        "trust_score_final": resolution["trust_score_final"],
+        "trust_resolved_at": resolution["resolved_at"],
+    }
 
 
 def _violations_of(decision: dict) -> list[dict]:
@@ -274,6 +322,12 @@ class SQLiteAuditStore(InMemoryAuditStore):
                 seq INTEGER PRIMARY KEY AUTOINCREMENT,
                 action_id TEXT,
                 body TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS trust_resolutions (
+                decision_id TEXT PRIMARY KEY,
+                body TEXT NOT NULL,
+                labels_sha TEXT,
+                resolved_at TEXT NOT NULL
             );
             """
         )
@@ -377,10 +431,40 @@ class SQLiteAuditStore(InMemoryAuditStore):
                     ),
                 )
 
-    def list_decisions(self) -> list[dict]:
+    def _raw_decisions(self) -> list[dict]:
         with self._lock:
             rows = self._conn.execute("SELECT body FROM decisions ORDER BY seq").fetchall()
         return [json.loads(body) for (body,) in rows]
+
+    def add_trust_resolutions(
+        self, rows: list[dict], *, labels_sha: str | None = None, now: dt.datetime | None = None
+    ) -> int:
+        resolved_at = (now or dt.datetime.now(dt.UTC)).isoformat()
+        added = 0
+        with self._transaction("IMMEDIATE") as conn:
+            for row in rows:
+                cursor = conn.execute(
+                    "INSERT OR IGNORE INTO trust_resolutions "
+                    "(decision_id, body, labels_sha, resolved_at) VALUES (?, ?, ?, ?)",
+                    (
+                        row["decision_id"],
+                        json.dumps(row, sort_keys=True, default=str),
+                        labels_sha,
+                        resolved_at,
+                    ),
+                )
+                added += cursor.rowcount
+        return added
+
+    def trust_resolutions(self) -> dict[str, dict]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT decision_id, body, labels_sha, resolved_at FROM trust_resolutions"
+            ).fetchall()
+        return {
+            decision_id: {**json.loads(body), "labels_sha": sha, "resolved_at": resolved_at}
+            for decision_id, body, sha, resolved_at in rows
+        }
 
     def list_guardrail_violations(self) -> list[dict]:
         with self._lock:

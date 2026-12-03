@@ -14,20 +14,17 @@ plugged in for a given deployment; override `app.state.orchestrator` (or the
 
 from __future__ import annotations
 
-from contextlib import ExitStack, asynccontextmanager
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import Response
-from langgraph.checkpoint.sqlite import SqliteSaver
 from pydantic import BaseModel, Field
 
-from src.agent.demo import build_demo_dependencies, live_plan_kwargs
-from src.agent.graph import build_agent_graph
 from src.agent.orchestrator import AgentOrchestrator, ResumeFailed
+from src.agent.service import service_orchestrator
 from src.api.store import InMemoryAuditStore, get_store
-from src.config import AgentSettings, ModelSettings, load_yaml
-from src.guardrails.adapter import build_operational_state
+from src.config import ModelSettings, load_yaml
 from src.reliability.analytics import failure_rate_by_model_family
 from src.reliability.audit_export import export_decisions_to_csv, export_decisions_to_parquet
 
@@ -41,24 +38,11 @@ async def lifespan(app: FastAPI):
     # own process*, not a real deployment's. `make api` applies the limit
     # in pipelines/run_api.py instead, which the test suite never imports.
     #
-    # A real (not :memory:) checkpoint path, so a paused (pending-review)
-    # thread survives an API process restart, not just a fresh request.
-    checkpoint_path = AgentSettings.load().checkpoint_path
-    with ExitStack() as stack:
-        checkpointer = stack.enter_context(SqliteSaver.from_conn_string(checkpoint_path))
-        # One set of guardrail counters for the graph's evaluator and the
-        # orchestrator, which settles them when a review is decided.
-        operational_state = build_operational_state()
-        deps = build_demo_dependencies(operational_state=operational_state)
-        # The trained model's per-tier thresholds, not the hand-picked cutoffs
-        # in configs/agent.yaml - the same ones `make score-fleet` applies, so
-        # this endpoint and batch scoring cannot disagree about a drive.
-        compiled = build_agent_graph(deps, plan_kwargs=live_plan_kwargs()).compile(
-            checkpointer=checkpointer
-        )
-        app.state.orchestrator = AgentOrchestrator(
-            app=compiled, store=get_store(), operational_state=operational_state
-        )
+    # The same graph, checkpoint file (a real one, so a paused review
+    # survives a restart), audit store and guardrail counters as the sweep
+    # job (src/agent/service.py).
+    with service_orchestrator() as orchestrator:
+        app.state.orchestrator = orchestrator
         yield
 
 

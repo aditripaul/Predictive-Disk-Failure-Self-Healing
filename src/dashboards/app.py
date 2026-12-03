@@ -87,7 +87,9 @@ with tab_trust:
         st.line_chart(
             {
                 "provisional": [t["trust_score_provisional"] for t in trend],
-                "final": [t.get("trust_score_final") or 0 for t in trend],
+                # Unresolved is missing, not 0: a final score exists only once
+                # the label horizon has passed (the sweep job resolves it).
+                "final": [t.get("trust_score_final") for t in trend],
             }
         )
         st.dataframe(trend)

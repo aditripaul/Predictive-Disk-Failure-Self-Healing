@@ -385,9 +385,13 @@ were still in service when the data ended.
   guardrail violations are now written through to SQLite and survive a
   restart; the last fleet snapshot and prediction list are not, since each
   cycle rebuilds them.
-- **No timeout sweep.** The safe-fallback logic for a review that misses its
-  SLA exists and is tested, but nothing scans the queue for overdue reviews,
-  so an un-answered approval waits indefinitely.
+- **Housekeeping runs on a timer, not in the loop.** The sweep job (`make
+  sweep`, every 15 minutes from `deploy/systemd/` or `deploy/cron/`) expires
+  reviews past their SLA to the safe fallback, retries failed resumes, resolves
+  final trust scores and writes a drift report for each new scored day. Without
+  the timer installed, a review waits until the next manual run. Decisions on
+  the API's demo fleet have no real drive dates, so their final trust scores
+  never resolve.
 - **One data source.** All results are Backblaze drives. SMART-Z was removed
   from the pipeline on 2026-12-03 and cross-dataset evaluation is out of scope
   (ADR 0006), so generalization beyond Backblaze is unmeasured.

@@ -151,6 +151,16 @@ Rejecting works the same way with `/reject` instead of `/approve` - the
 proposed action is never carried out, but the decision (including your
 reason) is still recorded.
 
+**Review deadlines.** A pending action does not wait for ever. If nobody
+decides it within 1 hour (migrate or drain) or 24 hours (anything else; set in
+`configs/agent.yaml` `human_review`), the sweep job marks it `expired`, records
+`system:timeout` as the operator, and the agent takes the safer of what it
+proposed and a cordon: a blocked drain becomes a cordon, a warning stays a
+warning. The sweep job is `make sweep`; to run it every 15 minutes, install the
+timer in `deploy/systemd/` (instructions at the top of the `.service` file) or
+the line in `deploy/cron/sweep.crontab.example`. Each run writes a report to
+`data/audit/sweep/`.
+
 **See the full history:**
 
 ```bash

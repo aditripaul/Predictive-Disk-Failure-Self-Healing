@@ -116,3 +116,52 @@ class GuardrailSettings:
             ),
             drain_lease_hours=float(operational_state_cfg.get("drain_lease_hours", 4.0)),
         )
+
+
+@dataclass
+class SweepSettings:
+    """`configs/agent.yaml` `sweep:` (src/agent/sweep.py)."""
+
+    lock_path: str = "data/audit/sweep/sweep.lock"
+    report_dir: str = "data/audit/sweep"
+    labels_path: str = "data/gold/labels/part.parquet"
+    stuck_resume_minutes: float = 15.0
+    resolve_audit_trust: bool = True
+    knowledge_path: str | None = None
+    allow_test_outcomes: bool = False
+    drift_enabled: bool = True
+    drift_reference_start: str | None = None
+    drift_reference_end: str | None = None
+    drift_current_days: int = 14
+    psi_moderate: float = 0.1
+    psi_significant: float = 0.25
+    drift_min_values: int = 100
+
+    @classmethod
+    def load(cls) -> SweepSettings:
+        raw = load_yaml("agent.yaml").get("sweep", {})
+        drift = raw.get("drift", {})
+        defaults = cls()
+        return cls(
+            lock_path=raw.get("lock_path", defaults.lock_path),
+            report_dir=raw.get("report_dir", defaults.report_dir),
+            labels_path=raw.get("labels_path", defaults.labels_path),
+            stuck_resume_minutes=float(
+                raw.get("stuck_resume_minutes", defaults.stuck_resume_minutes)
+            ),
+            resolve_audit_trust=bool(raw.get("resolve_audit_trust", True)),
+            knowledge_path=raw.get("knowledge_path"),
+            allow_test_outcomes=bool(raw.get("allow_test_outcomes", False)),
+            drift_enabled=bool(drift.get("enabled", True)),
+            drift_reference_start=_iso_or_none(drift.get("reference_start")),
+            drift_reference_end=_iso_or_none(drift.get("reference_end")),
+            drift_current_days=int(drift.get("current_days", defaults.drift_current_days)),
+            psi_moderate=float(drift.get("psi_moderate", defaults.psi_moderate)),
+            psi_significant=float(drift.get("psi_significant", defaults.psi_significant)),
+            drift_min_values=int(drift.get("min_values", defaults.drift_min_values)),
+        )
+
+
+def _iso_or_none(value: object) -> str | None:
+    # YAML reads an unquoted 2026-05-21 as a date.
+    return None if value is None else str(value)
