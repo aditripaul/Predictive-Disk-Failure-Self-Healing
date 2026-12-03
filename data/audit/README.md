@@ -12,10 +12,12 @@ fixed one. The horizon is in the name too (`h30` = 30-day label).
 
 ## What git tracks here
 
-Everything in `data/audit/` is tracked: `.gitignore` has no rule for its folders.
-The only ignored files are model binaries (`*.npz`, `*.pkl`, `*.pt`, `*.pth`,
-`*.joblib`, a guard against committing a large artifact by accident; none exist
-today) and `*.sqlite*`. The test-access log is tracked too; `.gitattributes`
+Everything in `data/audit/` is tracked except `sweep/` (one report per sweep
+pass, every 15 minutes). The other ignored files are model binaries (`*.npz`,
+`*.pkl`, `*.pt`, `*.pth`, `*.joblib`, a guard against committing a large
+artifact by accident; none exist today) and `*.sqlite*`: the API's audit store
+(`audit.sqlite`), the agent's checkpoints and the guardrail counters
+(`guardrail_state.sqlite`) stay local. The test-access log is tracked too; `.gitattributes`
 merges it with `merge=union` because it is append-only.
 
 **Logs.** Every run log is tracked, with paths inside the repository written
@@ -40,10 +42,12 @@ Each run folder's per-run training plots are tracked here as well as in
 
 | File | What | Written by |
 |---|---|---|
-| `test_access_log.jsonl` | One line per computation on the test split: time, git commit, variant, purpose, extra settings (horizon, seed, nets). Append-only; it is how the number of looks behind a reported result is a fact, not a recollection. **Tracked.** | `src/models/access_log.py::record_test_access`, called by `make train`, the experiments, `evaluate-frozen`, `compare_horizons` |
+| `test_access_log.jsonl` | One line per computation on the test split: time, git commit, variant, purpose, extra settings (horizon, seed, nets). Append-only; it is how the number of looks behind a reported result is a fact, not a recollection. Each entry has a kind (`selection`, `demo`, `confirmatory`), classified on reading for older entries; `make test-looks` counts them. **Tracked.** | `src/models/access_log.py::record_test_access`, called by `make train`, the experiments, `evaluate-frozen`, `compare_horizons` |
 | `agent_fleet_run.json` | A MAPE-K agent run over the fleet (decisions, tiers, outcomes). Uses a look-ahead backtest, so its precision is not quotable (runbook 4.7). **Tracked.** | `make agent-fleet` (`pipelines/run_agent_fleet.py`) |
 | `agent_point_in_time.json`, `agent_point_in_time_observations.parquet` | The flagging policy measured the way it would run: fixed-date snapshots judged on what happens next. The JSON is the summary, the parquet the per-drive observations (53 MB). **Tracked.** | `make agent-pit` (`pipelines/run_point_in_time.py`) |
 | `agent_pit_validation.json`, `agent_pit_validation_observations.parquet` | The same on validation-window snapshots, used to fit the per-family recalibration (40 MB). **Tracked.** | `make family-calibration` |
+| `cycle_time_validation_h30.json` | Loop cycle time on the 2026-06-16 validation fleet: snapshot refresh 44.0 s plus a 7.3 ms p95 cycle against 300 s (runbook 2.3). **Tracked.** | `make cycle-time-validation` |
+| `guardrail_state.sqlite` | The guardrail drain leases and hourly action counts, shared by the API, the sweep and any agent process on the host (`configs/guardrails.yaml` `backend: sqlite`). Local, ignored. | `src/guardrails/sqlite_operational_state.py` |
 | `family_calibration.json` | Per-drive-family recalibration fitted on the validation snapshots and judged on the test ones (runbook 4.10). **Tracked.** | `scripts/evaluate_family_calibration.py` |
 
 ## Folders
@@ -84,6 +88,9 @@ Q1+Q2 -> Q3 runs and are tracked; `h30_seed0` is the April-May window run.
 | `agent_pit_validation_h60/`, `agent_pit_validation_h60_logs/` | Point-in-time baseline on validation drives at the 60-day horizon for the knowledge-base screen (`docs/agent_knowledge_base.md`, Phase 0): four arms (stacked Stage 2, its LightGBM and Cox members, the 60-day cascade), JSON reports and merged observations, README and checksums; per-date partitions stay local; the log is tracked. **Tracked.** | `make agent-pit-validation` |
 | `../../frozen_runs/stack_h60_seed0/`, `stack_scorer_h60_logs/` | The frozen stacked Stage 2 scorer and its launcher and log (Phase S). **Tracked.** | `scripts/freeze_stack_scorer.py` |
 | `agent_knowledge_h60/`, `agent_knowledge_h60_logs/` | The agent's knowledge store (`docs/agent_knowledge_base.md`, Phases 1-2): build summary, self-checks, coverage, drift, the pre-registered rule screen (`validation.json`, `tables.md`) and a descriptive look at the tier rules; README and checksums, and the store itself packed as `agent_knowledge.sqlite.gz` (24 MB; SHA-256 and content fingerprint in `agent_knowledge_pack.json`; `make unpack-knowledge` restores it to `data/audit/agent_knowledge.sqlite`, which stays local). The logs are tracked. **Tracked.** | `scripts/build_agent_knowledge.py`, `scripts/screen_agent_knowledge.py` (launchers in the logs folder); `make agent-knowledge`, `make pack-knowledge`, `make unpack-knowledge` |
+| `trust_separation_validation_h30/` | Trust-score separation on nine validation dates: `report.json` (decisions per class, AUROC of the provisional score, p_fail and the final score for correct against unnecessary actions, drive-resampled intervals) and `report.md`. Per-date agent runs stay in `data/tmp/`. **Tracked.** | `make trust-validation` (`scripts/analyze_trust_separation.py`) |
+| `frozen_evaluations/` | Single-shot results of `make evaluate-frozen`: `sealed__<model>.json`, or `fresh_<period>__<model>.json` for the pre-registered fresh test (ADR 0008). Empty today: neither has been run. | `pipelines/evaluate_frozen.py` |
+| `sweep/` | One `sweep_<UTC>.json` per sweep pass (steps, counts, errors), plus the lock file. Ignored. | `make sweep` (`pipelines/run_sweep.py`) |
 | `cascade_wide_net_h30/` | The earlier wide Stage 1 net experiment on the April-May window (`docs/cascade_wide_net.md`). **Tracked.** | same command, default output folder |
 | `horizon_q3/` | The paired 30 / 44 / 60-day comparison on the same Q3 drives: `horizon_comparison.json`, `tables.md`, `figures/`. **Tracked.** | `scripts/compare_horizons.py` |
 | `cluster_policy_h30/` | Cluster-based action policy (runbook 1.1.6, `docs/cluster_action_policy.md`): ablation, clusters, tier x cluster matrix, action map from validation, Q3 comparison with the tier-only policy and the pre-registered rule. `validation.json`, `cluster_model.json`, `action_map.json`, `q3_evaluation.json`, `ablation_partial.json`, `tables.md`, `figures/`. **Tracked.** | `scripts/cluster_action_policy.py` (`--validation-only`, `--figures-only`; resumes an interrupted ablation) |
@@ -119,6 +126,7 @@ The runbook's Section 1.8 has the same map from its side.
 | Runbook 1.1.6 (cluster action policy) | `cluster_policy_h30/` |
 | Runbook 1.1.3 and 4.12 | `merged_evaluation_report_h30_seed0.json`, `recall_policy_h30_seed0_v2/`, `cascade_wide_net_h30/` |
 | Runbook 4.7 - 4.10 | `agent_point_in_time*`, `agent_pit_validation*`, `family_calibration.json` |
+| Runbook 2.3 (loop cycle time, trust-score separation) | `cycle_time_validation_h30.json`, `trust_separation_validation_h30/` |
 
 To regenerate the runbook tables from a result folder:
 

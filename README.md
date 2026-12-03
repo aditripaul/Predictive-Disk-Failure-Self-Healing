@@ -797,6 +797,18 @@ Hard guardrail violation    → TrustScore = 0
 Soft guardrail violation    → TrustScore × 0.5
 ```
 
+The provisional score (at decision time) stands in the model's p_fail for
+correctness, necessity and timeliness; the final score is computed once the
+30-day outcome is known (`make sweep` resolves it on a schedule).
+
+**Measured separation (2026-12-03, `make trust-validation`, runbook 2.3).** On
+26,924 decisions over nine validation dates, the provisional score ranks
+correct actions above unnecessary ones at AUROC 0.682 (95% CI 0.646 to 0.715,
+drives resampled), exactly as p_fail does: with no guardrail or safety check
+intervening, its multipliers are 1 and it is p_fail. It adds information only
+when a check fires; the 119 decisions a hard guardrail blocked were all on
+drives that stayed healthy. The final score separates by construction.
+
 ---
 
 ## 19. Dashboards
@@ -918,10 +930,11 @@ make test
 
 | Metric | Target |
 |---|---:|
-| Prediction precision | ≥ 95% originally, later ≥ 90%, now ≥ 68% on the stacked cascade (not met: 48.6% on the real fleet at the primary threshold, 95% CI [38.9%, 58.2%]; see §15) |
-| Prediction recall | 35–50% originally, later ≥ 10% (8.7% at the primary threshold) |
+| Prediction precision | ≥ 95% originally, later ≥ 90%, now ≥ 68% on the stacked cascade (not met: 59.9% at the primary threshold, 95% CI [52.5%, 66.3%], current model `6ea7a5bc` on 2026-07-17 to 08-31; the stack 55.4%, 3-seed mean; see §15) |
+| Prediction recall | 35–50% originally, later ≥ 10% (13.3% at the primary threshold; the stack 16.2%) |
 | Loop cycle time | < 5 minutes (met: 44.0 s snapshot refresh + 7.3 ms p95 cycle on the 354,895-drive validation fleet; runbook 2.3) |
 | Guardrail evaluation latency | < 500 ms |
+| Trust-score separation | Clear (measured, weak: the provisional score's AUROC for correct against unnecessary actions is 0.682, 95% CI [0.646, 0.715], on 26,924 validation decisions, the same as p_fail's; runbook 2.3) |
 | Hard-guardrail compliance | 100% |
 | Soft-guardrail compliance | ≥ 95% |
 | False-positive action rate | < 5% |
@@ -973,6 +986,12 @@ Known gaps worth knowing before you rely on any of it:
   sealed quarter (Q3 2026) was used as a test set, not scored once against a
   frozen run, so cross-vendor stability is unmeasured and across-time stability
   rests on one further period (the LightGBM two-stage model held up on Q3).
+  The Q4 2026 test is prepared, not run: the served model must first be pinned
+  (`serving.pinned`, unset until chosen) and pre-registered (ADR 0008;
+  runbook 8.1).
+- The provisional trust score is p_fail unless a check fires, so it does not
+  tell a good action from a bad one any better than the model does (AUROC
+  0.682 on validation decisions, §18).
 
 The full list, with the reasoning behind each, is in
 `docs/developer_guide.md` §13.

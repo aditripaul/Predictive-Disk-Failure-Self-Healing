@@ -259,6 +259,12 @@ model's own confidence as a stand-in for correctness/necessity/timeliness
 (which genuinely can't be known yet) - treat a provisional score as "how
 confident was the system," and a final score as "was it actually right."
 
+Measured on about 27,000 decisions from the validation period, a higher
+provisional score does mean an action is more likely to have been needed, but
+only as much as the model's own failure probability says: unless a guardrail
+or safety check fired, the provisional score *is* that probability. Read it as
+the model's confidence, not as an independent second opinion.
+
 ### Which SMART readings drove the prediction?
 
 Every time a model is trained (`make train`), the evaluation report records
@@ -336,7 +342,9 @@ person. The measured figures and how they were obtained are in
 One thing these numbers are **not**: a statement about generalization. They
 come from one fleet. Q3 2026 was a quarter the model never saw, but it has now
 been used as a test set, so no further untouched period exists, and the second
-(cross-vendor) data set has not been evaluated at all.
+(cross-vendor) data set was dropped from the project (ADR 0006). The next
+quarter, Q4 2026, is set up to be tested once, on a model fixed in advance,
+when its data is published (ADR 0008).
 
 ---
 
