@@ -1942,7 +1942,9 @@ picture (ECE 0.0375 on validation, drive-days scored 0.9 failing about 30% of th
   log also holds demo looks: the Q3 replay (`make demo-q3-scores`, `make demo-q3-replay` and its live page)
   reads the test period to show the agent acting, and chooses nothing. Each entry has a kind (`selection`,
   `demo` or `confirmatory`; entries older than the field are classified on reading, so the log is never
-  rewritten), and `make test-looks` counts them: 146 selection and 9 demo looks on 2026-12-03. The
+  rewritten). A demo caller (a `demo_replay*` variant or a `*_demo` run) is a demo look even when its
+  entry says `selection`, the default kind a caller gets without choosing one. `make test-looks` counts
+  them: 146 selection and 14 demo looks on 2026-12-03. The
   selection count is the one a reported gain is discounted by.
 
 ### 1.5 What moved the number, and what did not

@@ -63,7 +63,12 @@ def test_record_demo_access_default_path_follows_the_isolated_log() -> None:
         ({"variant": "demo_replay_live"}, "demo"),
         ({"variant": "agent_point_in_time", "run_id": "stack_chrono_h30_seed0_demo"}, "demo"),
         ({"variant": "agent_point_in_time", "run_id": "6ea7a5bc"}, "selection"),
-        ({"variant": "demo_replay", "kind": "selection"}, "selection"),  # explicit kind wins
+        ({"variant": "demo_replay_scores"}, "demo"),
+        # `selection` is the default kind: a demo caller that did not choose one is a demo
+        ({"variant": "demo_replay", "kind": "selection"}, "demo"),
+        ({"variant": "agent_point_in_time", "run_id": "s_demo", "kind": "selection"}, "demo"),
+        ({"variant": "demo_replay", "kind": "confirmatory"}, "confirmatory"),
+        ({"variant": "train_model", "kind": "demo"}, "demo"),
         ({"variant": "x", "kind": "confirmatory"}, "confirmatory"),
         ({"variant": "x", "kind": "nonsense"}, "selection"),
     ],

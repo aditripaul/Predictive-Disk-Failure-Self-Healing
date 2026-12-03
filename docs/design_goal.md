@@ -87,7 +87,7 @@ simulator; a pinned model for scoring (the
 agent loads the latest 30-day training run, and which frozen stack seed it
 should use is undecided); a frozen record of thresholds and model hashes before
 each test look. No untouched test period remains: Q3 2026 has 146 logged
-model-selection test looks (plus 9 demo looks as of 2026-12-03, counted apart; `make test-looks`), and the first clean test is Q4 2026 data.
+model-selection test looks (plus 14 demo looks as of 2026-12-03, counted apart; `make test-looks`), and the first clean test is Q4 2026 data.
 
 ---
 
