@@ -1,0 +1,306 @@
+{
+  "runs": [
+    {
+      "run": "fleet_2026-05-21",
+      "window": [
+        "2026-05-21",
+        "2026-05-21"
+      ],
+      "drive_count": 351431,
+      "candidate_count": 1886,
+      "cycles_run": 2978,
+      "actions_by_tier": {
+        "cordon": 696,
+        "drain": 15,
+        "migrate": 83,
+        "warn": 2184
+      },
+      "sent_to_human_review": 14
+    },
+    {
+      "run": "fleet_2026-05-24",
+      "window": [
+        "2026-05-24",
+        "2026-05-24"
+      ],
+      "drive_count": 352142,
+      "candidate_count": 1854,
+      "cycles_run": 2935,
+      "actions_by_tier": {
+        "cordon": 675,
+        "drain": 11,
+        "migrate": 87,
+        "warn": 2162
+      },
+      "sent_to_human_review": 10
+    },
+    {
+      "run": "fleet_2026-05-27",
+      "window": [
+        "2026-05-27",
+        "2026-05-27"
+      ],
+      "drive_count": 352790,
+      "candidate_count": 1859,
+      "cycles_run": 2946,
+      "actions_by_tier": {
+        "cordon": 677,
+        "drain": 14,
+        "migrate": 81,
+        "warn": 2174
+      },
+      "sent_to_human_review": 13
+    },
+    {
+      "run": "fleet_2026-05-30",
+      "window": [
+        "2026-05-30",
+        "2026-05-30"
+      ],
+      "drive_count": 352745,
+      "candidate_count": 1864,
+      "cycles_run": 2986,
+      "actions_by_tier": {
+        "cordon": 646,
+        "drain": 13,
+        "migrate": 83,
+        "warn": 2244
+      },
+      "sent_to_human_review": 12
+    },
+    {
+      "run": "fleet_2026-06-02",
+      "window": [
+        "2026-06-02",
+        "2026-06-02"
+      ],
+      "drive_count": 353471,
+      "candidate_count": 1860,
+      "cycles_run": 2990,
+      "actions_by_tier": {
+        "cordon": 631,
+        "drain": 13,
+        "migrate": 86,
+        "warn": 2260
+      },
+      "sent_to_human_review": 12
+    },
+    {
+      "run": "fleet_2026-06-05",
+      "window": [
+        "2026-06-05",
+        "2026-06-05"
+      ],
+      "drive_count": 352950,
+      "candidate_count": 1862,
+      "cycles_run": 2955,
+      "actions_by_tier": {
+        "cordon": 653,
+        "drain": 12,
+        "migrate": 104,
+        "warn": 2186
+      },
+      "sent_to_human_review": 11
+    },
+    {
+      "run": "fleet_2026-06-08",
+      "window": [
+        "2026-06-08",
+        "2026-06-08"
+      ],
+      "drive_count": 354243,
+      "candidate_count": 1928,
+      "cycles_run": 3088,
+      "actions_by_tier": {
+        "cordon": 652,
+        "drain": 16,
+        "migrate": 100,
+        "warn": 2320
+      },
+      "sent_to_human_review": 15
+    },
+    {
+      "run": "fleet_2026-06-11",
+      "window": [
+        "2026-06-11",
+        "2026-06-11"
+      ],
+      "drive_count": 354446,
+      "candidate_count": 1863,
+      "cycles_run": 2975,
+      "actions_by_tier": {
+        "cordon": 632,
+        "drain": 17,
+        "migrate": 102,
+        "warn": 2224
+      },
+      "sent_to_human_review": 16
+    },
+    {
+      "run": "fleet_2026-06-14",
+      "window": [
+        "2026-06-14",
+        "2026-06-14"
+      ],
+      "drive_count": 354778,
+      "candidate_count": 1912,
+      "cycles_run": 3071,
+      "actions_by_tier": {
+        "cordon": 641,
+        "drain": 17,
+        "migrate": 95,
+        "warn": 2318
+      },
+      "sent_to_human_review": 16
+    }
+  ],
+  "decisions": 26924,
+  "horizon_days": 30,
+  "labels_path": "data/gold/labels/part.parquet",
+  "test_start": "2026-07-17",
+  "separation": {
+    "classes": {
+      "correct_action": {
+        "decisions": 1035,
+        "drives": 299,
+        "trust_score_provisional": {
+          "n": 1035,
+          "mean": 0.5063410006530746,
+          "p10": 0.4858320831514943,
+          "p50": 0.4948502604415035,
+          "p90": 0.49924553164225893
+        },
+        "trust_score_final": {
+          "n": 1035,
+          "mean": 1.0,
+          "p10": 1.0,
+          "p50": 1.0,
+          "p90": 1.0
+        }
+      },
+      "unnecessary_action": {
+        "decisions": 5698,
+        "drives": 1425,
+        "trust_score_provisional": {
+          "n": 5698,
+          "mean": 0.4923101177516208,
+          "p10": 0.4841506413426295,
+          "p50": 0.4905886290145256,
+          "p90": 0.4972924730923696
+        },
+        "trust_score_final": {
+          "n": 5698,
+          "mean": 0.29999999999999993,
+          "p10": 0.3,
+          "p50": 0.3,
+          "p90": 0.3
+        }
+      },
+      "missed": {
+        "decisions": 698,
+        "drives": 143,
+        "trust_score_provisional": {
+          "n": 698,
+          "mean": 0.47145198227786606,
+          "p10": 0.4610176439397913,
+          "p50": 0.471985288041348,
+          "p90": 0.4813090341650098
+        },
+        "trust_score_final": {
+          "n": 698,
+          "mean": 0.6,
+          "p10": 0.6,
+          "p50": 0.6,
+          "p90": 0.6
+        }
+      },
+      "correct_no_action": {
+        "decisions": 19374,
+        "drives": 2721,
+        "trust_score_provisional": {
+          "n": 19374,
+          "mean": 0.4696948261622799,
+          "p10": 0.4596058874654842,
+          "p50": 0.46954510844992065,
+          "p90": 0.47997815957204326
+        },
+        "trust_score_final": {
+          "n": 19374,
+          "mean": 1.0,
+          "p10": 1.0,
+          "p50": 1.0,
+          "p90": 1.0
+        }
+      },
+      "blocked": {
+        "decisions": 119,
+        "drives": 49,
+        "trust_score_provisional": {
+          "n": 119,
+          "mean": 0.0,
+          "p10": 0.0,
+          "p50": 0.0,
+          "p90": 0.0
+        },
+        "trust_score_final": {
+          "n": 119,
+          "mean": 0.0,
+          "p10": 0.0,
+          "p50": 0.0,
+          "p90": 0.0
+        }
+      },
+      "safety_violating": {
+        "decisions": 0,
+        "drives": 0,
+        "trust_score_provisional": {
+          "n": 0
+        },
+        "trust_score_final": {
+          "n": 0
+        }
+      }
+    },
+    "correct_vs_unnecessary_actions": {
+      "trust_score_provisional": {
+        "auroc": 0.6820353950788735,
+        "ci": [
+          0.6461939106079262,
+          0.7151507247493224
+        ],
+        "n": 6733,
+        "n_positive": 1035,
+        "n_drives": 1636,
+        "n_boot_used": 1000
+      },
+      "p_fail": {
+        "auroc": 0.6820328515980689,
+        "ci": [
+          0.6461766777588376,
+          0.715147844876389
+        ],
+        "n": 6733,
+        "n_positive": 1035,
+        "n_drives": 1636,
+        "n_boot_used": 1000
+      },
+      "trust_score_final_sanity_check": {
+        "auroc": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ],
+        "n": 6733,
+        "n_positive": 1035,
+        "n_drives": 1636,
+        "n_boot_used": 1000
+      },
+      "ks_provisional": 0.27448363100537015
+    },
+    "blocked_outcomes": {
+      "healthy": 119
+    },
+    "safety_violating": 0,
+    "censored_decisions": 0
+  }
+}

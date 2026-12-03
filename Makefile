@@ -1,4 +1,4 @@
-.PHONY: install lint format install-hooks check-paths check-splits test-looks sweep benchmark-cycle-time cycle-time-validation chrono-run chrono-data chrono-train chrono-stack chrono-freeze plot-chrono-split chrono-pit-validation chrono-cost-tiers chrono-knowledge chrono-pack-knowledge chrono-unpack-knowledge agent-pit-validation agent-knowledge pack-knowledge unpack-knowledge test test-unit test-integration test-chaos test-golden test-property \
+.PHONY: install lint format install-hooks check-paths check-splits test-looks sweep benchmark-cycle-time cycle-time-validation trust-validation chrono-run chrono-data chrono-train chrono-stack chrono-freeze plot-chrono-split chrono-pit-validation chrono-cost-tiers chrono-knowledge chrono-pack-knowledge chrono-unpack-knowledge agent-pit-validation agent-knowledge pack-knowledge unpack-knowledge test test-unit test-integration test-chaos test-golden test-property \
 	data-check smoke coverage ci clean clean-data \
 	download-backblaze \
 	ingest-backblaze ingest-synthetic-stub build-silver build-features build-labels train experiment-model clean-kept full-experiment full-pipeline \
@@ -159,6 +159,25 @@ chrono-pack-knowledge:
 # add ARGS=--overwrite to replace an existing store.
 chrono-unpack-knowledge:
 	uv run python scripts/build_agent_knowledge.py --knowledge $(CHRONO_KB) --out $(CHRONO_KB_OUT) unpack $(ARGS)
+
+# Trust-score separation (Phase 11): the agent (frozen seed-0 stack scores, its tiers) on each
+# of the nine validation snapshot dates of chrono-pit-validation, every candidate decided
+# (--cycles 0), then each decision joined to its 30-day label. The provisional trust score's
+# AUROC for correct against unnecessary actions, beside p_fail's (src/reliability/separation.py).
+# The last outcome horizon ends 2026-07-14, before the first test day; the script refuses
+# otherwise. Per-date runs go to data/tmp/ (about 1 MB each); the report to $(TRUST_OUT).
+TRUST_DATES := 2026-05-21 2026-05-24 2026-05-27 2026-05-30 2026-06-02 2026-06-05 2026-06-08 \
+	2026-06-11 2026-06-14
+TRUST_RUNS := data/tmp/trust_separation_validation_h30/runs
+TRUST_OUT := data/audit/trust_separation_validation_h30
+trust-validation:
+	for d in $(TRUST_DATES); do \
+		uv run python pipelines/run_agent_fleet.py --start-date $$d --end-date $$d --cycles 0 \
+			--knowledge none --progress-every 0 --scores-path $(CHRONO_SCORES) \
+			--thresholds-path $(CHRONO_FREEZE)/agent_thresholds_stack_chrono_h30_seed$(CHRONO_SEED).json \
+			--out $(TRUST_RUNS)/fleet_$$d.json --overwrite || exit 1; \
+	done
+	uv run python scripts/analyze_trust_separation.py --runs $(TRUST_RUNS) --out $(TRUST_OUT)
 
 # --- tests -------------------------------------------------------------------
 # `test` runs everything; the test-* targets run one layer at a time (see

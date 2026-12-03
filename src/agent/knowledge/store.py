@@ -541,19 +541,39 @@ class KnowledgeBase:
                 self._set("last_resolved_date", _iso(as_of))
         return written
 
+    def _has_provisional_column(self) -> bool:
+        return any(
+            row[1] == "trust_score_provisional"
+            for row in self.db.execute("PRAGMA table_info(decisions)")
+        )
+
+    def _ensure_provisional_column(self) -> None:
+        """Adds `decisions.trust_score_provisional` to a store built before it.
+        Done on the first write, not on open, so reading a store (the sweep,
+        `check`) leaves its schema as it was."""
+        if not self._has_provisional_column():
+            with self.db:
+                self.db.execute("ALTER TABLE decisions ADD COLUMN trust_score_provisional REAL")
+
     def record_cycle(self, state: Mapping[str, Any], *, cycle: int | None = None) -> str | None:
         """Records one agent cycle's decision (from the graph state after Plan and
-        Validate). Returns the decision id, or None when the cycle proposed nothing."""
+        Validate). Returns the decision id, or None when the cycle proposed nothing.
+        `state["trust_score_provisional"]`, when present, is the decision's
+        provisional trust score (src/reliability/audit.py)."""
         proposal = state.get("proposed_action")
         if not proposal:
             return None
+        self._ensure_provisional_column()
         guardrail = state.get("guardrail_result") or {}
         decision_id = state.get("decision_record_id") or proposal.get("action_id")
         as_of = proposal.get("as_of") or (state.get("timestamp") or "")[:10] or None
         with self.db:
             self.db.execute(
-                "INSERT OR REPLACE INTO decisions "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+                "INSERT OR REPLACE INTO decisions (decision_id, cycle, as_of, run_id, drive_id, "
+                "proposed_tier, withheld_action, control_arm, guardrail_passed, "
+                "human_review_required, p_fail, knowledge_context, trust_score_final, "
+                "trust_score_provisional) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)",
                 (
                     decision_id,
                     cycle,
@@ -567,6 +587,7 @@ class KnowledgeBase:
                     int(bool(state.get("human_review_required"))),
                     proposal.get("p_fail"),
                     json.dumps(proposal.get("knowledge_context")),
+                    state.get("trust_score_provisional"),
                 ),
             )
         return decision_id
@@ -884,10 +905,16 @@ class KnowledgeBase:
     def decisions_for_resolution(self) -> tuple[list[dict], dict[tuple[str, dt.date, int], dict]]:
         """Decisions shaped for `src/reliability/batch.py::resolve_final_trust_scores`, and
         the label lookup it needs, built from this store's own resolved outcomes. The
-        provisional score is the recorded p_fail (the stand-in the user guide describes)."""
+        provisional score is the recorded one; for decisions recorded before it was
+        stored, the recorded p_fail (the stand-in the user guide describes)."""
+        provisional = (
+            "COALESCE(trust_score_provisional, p_fail)"
+            if self._has_provisional_column()
+            else "p_fail"
+        )
         decisions = []
         for row in self.db.execute(
-            "SELECT decision_id, drive_id, as_of, proposed_tier, guardrail_passed, p_fail "
+            f"SELECT decision_id, drive_id, as_of, proposed_tier, guardrail_passed, {provisional} "
             "FROM decisions "
             "WHERE as_of IS NOT NULL"
         ):

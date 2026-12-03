@@ -125,6 +125,7 @@ would fail with "ruff: command not found."
 | `make agent-fleet` | The MAPE-K loop on the real gold features and trained model, executor simulated (§6.5); the report's `timing` block is the loop cycle time |
 | `make cycle-time-validation` | Loop cycle time on the 2026-06-16 validation fleet (runbook 2.3) |
 | `make benchmark-cycle-time` | `RUN_BENCHMARKS=1` cycle-time benchmark on a synthetic 355,000-drive fleet (`tests/benchmarks/`) |
+| `make trust-validation` | Trust-score separation on validation decisions (`scripts/analyze_trust_separation.py`; runbook 2.3). Refuses any decision whose outcome horizon reaches the test period |
 | `make agent-pit` | The flagging policy measured at fixed dates, with drive-cluster intervals (§6.5) |
 | `make agent-pit-validation` | The point-in-time baseline on validation drives at the 60-day horizon, four arms, from the frozen stacked scorer (`frozen_runs/stack_h60_seed0`; runbook 1.1.7). Drive-holdout split only: under the current chronological split it refuses to run (`scripts/require_split_design.py`); use `make chrono-pit-validation` |
 | `make agent-knowledge` | Builds the 60-day Knowledge store (`scripts/build_agent_knowledge.py build --overwrite`) then runs its self-checks (§6.6). Drive-holdout split only: under the current chronological split it refuses to run; use `make chrono-knowledge` |

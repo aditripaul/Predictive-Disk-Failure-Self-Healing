@@ -21,6 +21,7 @@ from src.agent.hysteresis import apply_hysteresis, is_in_cooldown, record_action
 from src.agent.state import AgentState
 from src.config import AgentSettings
 from src.models.action_tiers import determine_action_tier
+from src.reliability.audit import build_provisional_assessment
 
 #: A knowledge rule (docs/agent_knowledge_base.md section 7): the proposed tier, the
 #: drive's knowledge context (None without history), the rule's parameters and the action
@@ -318,7 +319,26 @@ def make_validate_node(deps: AgentDependencies):
             )
 
         if deps.knowledge is not None:
-            deps.knowledge.record_cycle({**state, "decision_record_id": decision_record_id})
+            # The provisional trust score, as the API's audit trail computes it
+            # (src/reliability/audit.py), recorded so its separation between
+            # decision classes can be measured once outcomes resolve.
+            assessment = build_provisional_assessment(
+                {
+                    **state,
+                    "validation_result": validation_result,
+                    "post_action_guardrail_result": post_action_guardrail_result,
+                }
+            )
+            trust = assessment["trust_score"]
+            deps.knowledge.record_cycle(
+                {
+                    **state,
+                    "decision_record_id": decision_record_id,
+                    "trust_score_provisional": None
+                    if trust is None
+                    else trust.trust_score_provisional,
+                }
+            )
 
         return {
             "validation_result": validation_result,

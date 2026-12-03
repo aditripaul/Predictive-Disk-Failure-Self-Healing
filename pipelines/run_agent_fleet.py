@@ -61,6 +61,7 @@ from src.config import AgentSettings
 from src.labels.splits import first_date_after_validation
 from src.logging_config import configure_logging, get_logger
 from src.outputs import refuse_overwrite
+from src.reliability.audit import build_provisional_assessment
 from src.resource_limits import apply_memory_limit_from_config
 
 logger = get_logger(__name__)
@@ -294,6 +295,9 @@ def main(argv: list[str] | None = None) -> None:
             if proposal is None:
                 logger.info("agent_cycle_no_candidates", cycle=cycle)
                 break
+            # As the API's audit trail scores it: p_fail times the safety and
+            # guardrail multipliers (0 for a blocked action). Deterministic.
+            trust = build_provisional_assessment(result)["trust_score"]
             decisions.append(
                 {
                     "cycle": cycle,
@@ -305,6 +309,10 @@ def main(argv: list[str] | None = None) -> None:
                     "withheld_action": proposal.get("withheld_action"),
                     "guardrail_passed": result["guardrail_result"]["passed"],
                     "human_review_required": result["human_review_required"],
+                    "trust_score_provisional": None
+                    if trust is None
+                    else trust.trust_score_provisional,
+                    "safety_violation": False if trust is None else trust.safety_violation,
                     **(
                         {"knowledge_context": proposal.get("knowledge_context")}
                         if knowledge is not None

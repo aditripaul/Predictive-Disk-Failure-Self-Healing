@@ -2410,6 +2410,38 @@ day's ingest), and the API path, where a human's review time is outside the loop
 `make benchmark-cycle-time` (opt-in, `RUN_BENCHMARKS=1`) runs the graph on a synthetic 355,000-drive fleet
 as a regression check of the cycle alone. The run reads validation dates only and logged no test look.
 
+**Trust-score separation (measured 2026-12-03; Phase 11).** Does the trust score tell good decisions from
+bad ones? `make trust-validation` runs `make agent-fleet` with every candidate decided (`--cycles 0`) on nine
+validation dates (2026-05-21 to 06-14, every 3 days) with the frozen stacked scorer and its tier thresholds,
+joins each decision to its 30-day gold label, and writes `data/audit/trust_separation_validation_h30/`
+(`scripts/analyze_trust_separation.py`, `src/reliability/separation.py`). The latest outcome horizon ends
+2026-07-14, before the first test day; the script refuses to read labels otherwise. No test look was logged.
+
+| Class (26,924 decisions, none censored) | Decisions | Drives | Provisional mean | Final mean |
+|---|---:|---:|---:|---:|
+| Correct action (cordon, migrate or drain; the drive failed) | 1,035 | 299 | 0.506 | 1.000 |
+| Unnecessary action (acted; the drive did not fail) | 5,698 | 1,425 | 0.492 | 0.300 |
+| Not acted (warn), drive failed | 698 | 143 | 0.471 | 0.600 |
+| Not acted, drive did not fail | 19,374 | 2,721 | 0.470 | 1.000 |
+| Blocked by a hard guardrail | 119 | 49 | 0.000 | 0.000 |
+| Safety-violating | 0 | 0 | - | - |
+
+Correct against unnecessary actions, 6,733 actions on 1,636 drives (95% intervals resample drives):
+
+| Score | AUROC |
+|---|---|
+| Provisional trust score | 0.682 [0.646, 0.715]; KS 0.274 |
+| p_fail alone | 0.682 [0.646, 0.715] |
+| Final trust score (sanity check) | 1.000 |
+
+What this shows, plainly: the provisional score separates correct from unnecessary actions better than
+chance, but only because it is p_fail. On an action that passes every guardrail its multipliers are all 1,
+so it ranks exactly as p_fail does, and the AUROC is the model's ranking among the drives the agent chose to
+act on. It adds no signal of its own until a guardrail or safety check intervenes, and on these dates none
+did except the 119 blocks, whose drives all stayed healthy. The final score is computed from the outcome and
+separates by construction. Safety-violating decisions come only from simulator chaos scenarios, which
+`agent-fleet` does not run, so there were none to report.
+
 ### 2.4 The 60-day horizon experiment (parked 2026-10-18; run 2026-11-06, Section 1.1.4)
 
 **Run on 2026-11-06** on the Q1+Q2 -> Q3 window, as 30 / 44 / 60 days on
