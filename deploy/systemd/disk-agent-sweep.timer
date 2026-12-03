@@ -1,0 +1,12 @@
+# Runs disk-agent-sweep.service every 15 minutes, and once soon after boot.
+[Unit]
+Description=Disk failure agent: sweep every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+# Run a pass missed while the machine was off.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

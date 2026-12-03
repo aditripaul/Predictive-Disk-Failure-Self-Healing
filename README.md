@@ -446,6 +446,7 @@ synthetic-data walkthrough (§14) - only real-data / production settings.
 | `configs/model.yaml` | `hyperparameter_search.enabled` / `smote_comparison.enabled` | Optional - both default to `false` so `make train` stays fast and deterministic |
 | `configs/model.yaml` | `threshold.cost_model` (`failure_cost`, `action_cost`, `p_save` per tier) | Before judging or adopting cost-based tiers (`threshold.tier_rule: cost`) - all null by default, which keeps the placeholder `action_cost_ratio`; `make chrono-cost-tiers` shows what the current tiers assume (runbook 1.9, ADR 0005) |
 | `configs/agent.yaml` | `action_thresholds`, `human_review.*_sla_hours` | Only to change the default risk-tier cutoffs / SLA clock before a real deployment |
+| `configs/agent.yaml` | `sweep.*` | What the sweep job reads and writes: labels path, knowledge store, drift windows, `allow_test_outcomes` (false: nothing on or after the first test day is read) |
 | `configs/guardrails.yaml` | `operational_state.backend` (`sqlite` \| `redis` \| `in_memory`), `sqlite_path`, `redis_url`, `drain_lease_hours` | Where the drain and rate-limit counters live. `sqlite` (default) is shared by every process on the host and survives restarts; `redis` shares them across hosts. Batch runs and the replay demo keep their own in-memory counters |
 | `configs/features.yaml` | `sequences.*` | Only if using the optional LSTM branch (`make build-sequences` / `train-lstm`) |
 | `configs/model.yaml` | `sequence_model.*` | Only for `make train-sequence`: window length, attributes, network size, learning rate, training-row cap |
@@ -525,6 +526,7 @@ The project uses a `Makefile` for reproducible pipeline execution.
 | `make dashboard` | Launch Streamlit dashboard |
 | `make api` | Launch FastAPI approval service |
 
+| `make sweep` | One pass of the sweep job: expire overdue reviews, retry failed resumes, resolve final trust scores, prune guardrail leases, drift report for a new day. Run it on a timer (`deploy/systemd/`, `deploy/cron/`) |
 Full details on every target: `docs/developer_guide.md` §3.1. For a
 step-by-step walkthrough of running all of this end-to-end - with
 synthetic data (fast, offline) or real Backblaze data - see
@@ -832,9 +834,9 @@ GET  /api/v1/predictions/latest
 GET  /api/v1/actions/pending
 POST /api/v1/actions/{action_id}/approve
 POST /api/v1/actions/{action_id}/reject
-GET  /api/v1/audit/decisions
 POST /api/v1/actions/{action_id}/retry-resume
 GET  /api/v1/audit/decisions/export?format=csv|parquet
+GET  /api/v1/audit/decisions
 GET  /api/v1/analytics/failure-rate-by-model-family?horizon_days=N
 GET  /api/v1/reliability/trust-trend
 GET  /api/v1/guardrails/violations
@@ -958,8 +960,9 @@ Known gaps worth knowing before you rely on any of it:
   their defaults are permissive, so they cannot fire. Wire real topology data
   in before enabling DRAIN anywhere but a demo.
 - The FastAPI service has no authentication (deliberate, ADR 0007; it listens
-  on localhost), no rate limiting and no health endpoint, and nothing sweeps the approval queue for reviews that have
-  missed their SLA.
+  on localhost), no rate limiting and no health endpoint. Reviews past their
+  SLA expire only when the sweep job runs (`make sweep`; install a timer from
+  `deploy/`).
 - Only Backblaze data is used (SMART-Z was descoped, ADR 0006), and the
   sealed quarter (Q3 2026) was used as a test set, not scored once against a
   frozen run, so cross-vendor stability is unmeasured and across-time stability

@@ -1,0 +1,14 @@
+# The sweep job (make sweep; src/agent/sweep.py), one pass per start.
+# Install: copy both files to ~/.config/systemd/user/, replace /path/to/repo with the
+# checkout and /path/to/uv with `command -v uv`, then:
+#   systemctl --user daemon-reload && systemctl --user enable --now disk-agent-sweep.timer
+[Unit]
+Description=Disk failure agent: sweep (review timeouts, resumes, trust scores, drift)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/path/to/repo
+ExecStart=/path/to/uv run python pipelines/run_sweep.py
+# A pass holds a file lock; an overlapping start exits 0 at once.
+TimeoutStartSec=30min
+Nice=10

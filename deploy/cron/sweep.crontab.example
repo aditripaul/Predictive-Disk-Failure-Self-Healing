@@ -1,0 +1,4 @@
+# The sweep job (make sweep; src/agent/sweep.py) every 15 minutes. Install with `crontab -e`,
+# replacing /path/to/repo with the checkout. The job holds a file lock, so an overlapping
+# run exits at once; its reports go to data/audit/sweep/.
+*/15 * * * * cd /path/to/repo && mkdir -p data/audit/sweep && make sweep >> data/audit/sweep/cron.log 2>&1

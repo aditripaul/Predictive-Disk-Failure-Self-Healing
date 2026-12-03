@@ -139,6 +139,7 @@ would fail with "ruff: command not found."
 | `make dashboard` | Streamlit UI (§10) |
 | `make demo-q3` / `make demo-q3-app` | The Q3 2026 replay demo and its Streamlit app (docs/demo_q3_replay.md) |
 | `make api` | FastAPI service (§10) |
+| `make sweep` | One pass of the sweep job (§10, "The sweep job"); put it on a timer from `deploy/` |
 
 `clean`/`clean-data` are intentionally split: `clean` is always safe to run
 without thinking; `clean-data` deletes real (if synthetic-derived) pipeline
@@ -1692,15 +1693,41 @@ GuardrailMultiplier = 0 hard violation, 0.5 soft violation, 1.0 none
 - `audit.py::build_provisional_assessment` merges pre-action and post-action
   guardrail violations before computing severity, and generates the
   human-readable explanation lines shown in the dashboard/audit trail.
-- `batch.py::resolve_final_trust_scores` is the "async evaluation" step -
-  run it periodically against accumulated decisions once labels resolve; it
-  joins on `(drive_id, date, horizon_days)` and silently skips anything
-  without a matching non-censored label (they stay provisional-only until a
-  later run finds one).
+- `batch.py::resolve_final_trust_scores` is the "async evaluation" step; the
+  sweep job runs it (below). It joins on `(drive_id, date, horizon_days)` and
+  skips anything without a matching non-censored label (they stay
+  provisional-only until a later run finds one).
 - `drift.py`: PSI-based feature/prediction drift (`population_stability_index`,
-  `build_drift_report`), with the conventional 0.1/0.25 thresholds and a
-  `retrain_recommended` flag. Not wired to any scheduled job yet - call it
-  from whatever retraining cadence you set up.
+  `build_drift_report`). The 0.1/0.25 thresholds are parameters, and
+  `min_values` marks a feature with too few values `too_few_values` so it
+  cannot set `retrain_recommended`: ten quantile bins over a dozen daily shares
+  leave bins empty, and the 1e-6 floor then gives PSI near 8 on unchanged
+  shares (runbook 1.1.9). Nothing acts on the flag; it is reported.
+
+**The sweep job** (`src/agent/sweep.py`, `pipelines/run_sweep.py`, `make
+sweep`). One idempotent pass, meant for a timer (`deploy/systemd/
+disk-agent-sweep.{service,timer}` every 15 minutes, or
+`deploy/cron/sweep.crontab.example`). It opens the API's own graph, checkpoint
+file, audit store and guardrail counters (`src/agent/service.py`), so it runs
+beside `make api`, and a file lock (`sweep.lock_path`) makes an overlapping
+pass exit 0 at once. Steps, each reported and none stopping the others:
+
+| Step | What |
+|---|---|
+| `review_timeouts` | `AgentOrchestrator.expire_overdue`: reviews past their SLA are claimed `expired` by `system:timeout` and resumed with the weaker of the proposed tier and cordon |
+| `stuck_resumes` | `retry_resume` for every `failed` resume and every `pending_resume` older than `stuck_resume_minutes` |
+| `audit_trust` | Final trust scores for audit-store decisions whose label is final in the gold labels; read with a filter on the decisions' (drive, date, horizon) keys; written once each to `trust_resolutions` (decisions stay append-only) |
+| `knowledge` | `KnowledgeBase.resolve_outcomes(as_of)` and `resolve_trust_scores()` on `sweep.knowledge_path` |
+| `guardrail_state` | `prune()`: expired drain leases and hour-old action rows |
+| `drift` | `KnowledgeBase.drift_report`: fixed reference window against the trailing `current_days` up to the latest scored day, written to `drift_<end>.json` only for a new end day |
+
+Nothing reads a date on or after the first test day unless
+`sweep.allow_test_outcomes` is true: `as_of` and the drift window are capped
+at the day before, and audit decisions dated in the test period are skipped.
+The API's decisions come from the two-drive demo fleet, wall-clock dated with
+made-up drive ids, so `audit_trust` never resolves them; it is tested on
+fixtures with real keys. Real final trust scores come from the knowledge
+store. Reports go to `data/audit/sweep/` (gitignored).
 
 ---
 
@@ -2026,15 +2053,11 @@ Data / model:
 - `predictor` is never backed by the trained Phase 5 model in `demo.py`/the
   API's default wiring - it's a hardcoded two-drive fixture. Wiring a real
   MLflow-registered model in is the natural next step (see §11).
-- `src/reliability/batch.py` and `drift.py` aren't wired to any scheduled
-  job - they're ready to call, but nothing calls them periodically yet, and
-  `drift.py`'s `retrain_recommended` flag doesn't trigger anything.
-- `src/agent/human_review_timeout.py` (SLA-overdue → safe-fallback logic) is
-  exercised only by `tests/chaos/test_chaos_scenarios.py` - nothing in the
-  running API/orchestrator periodically scans `store.list_pending_actions()`
-  for overdue reviews and applies it. **A pending action left un-decided
-  today sits in `pending_review` forever**, which is exactly the
-  indefinite-stall failure mode `docs/design_goal.md` says must not happen.
+- `drift.py`'s `retrain_recommended` flag, now written by the sweep job's
+  drift step, doesn't trigger anything.
+- `src/agent/human_review_timeout.py` (SLA-overdue → safe-fallback logic)
+  runs only when the sweep job does: without a timer installed from
+  `deploy/`, a pending review waits until someone runs `make sweep`.
 
 Safety-critical defaults:
 

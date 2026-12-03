@@ -55,3 +55,6 @@ delme/
 # Audit database (local state). The test-access log is tracked; see
 # .gitattributes (merge=union, it is append-only).
 data/audit/*.sqlite*
+# The sweep job's reports and lock (make sweep): operational output every 15 minutes, not
+# evidence. Summaries that matter go in the runbook.
+data/audit/sweep/

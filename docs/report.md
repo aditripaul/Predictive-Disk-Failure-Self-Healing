@@ -2246,9 +2246,10 @@ same claim, and this project had, for a time, only checked the first one.
   retried. The approval queue, decision trail and
   guardrail violations are written through to SQLite and survive a restart;
   the last fleet snapshot and prediction list are not, since each cycle
-  rebuilds them. Nothing sweeps the queue for reviews that have missed their
-  SLA, so the safe-fallback logic that exists is never triggered in the
-  running service.
+  rebuilds them. A sweep job on a 15-minute timer (`make sweep`) expires
+  reviews past their SLA to the safe fallback and resolves final trust scores;
+  the API's demo-fleet decisions have no real drive dates, so theirs never
+  resolve.
 - **One data source.** All results are Backblaze drives. The retired run (Section 10.7) has a
   single three-week test period; the quarter-aligned run widens that to nine
   weeks and the point-in-time evaluation to nine weekly snapshots. The
@@ -2356,9 +2357,10 @@ same claim, and this project had, for a time, only checked the first one.
    on validation they are cost-optimal if a prevented failure is worth about 35
    warnings, 16-20 cordons, 5-7 migrations and 2-4 drains (runbook 1.9).
    Confirming or replacing those four numbers is the decision.
-9. Evaluate on the second data set to test generalization across vendors.
-10. Schedule the trust-score resolution and drift checks that currently run
-   only on demand.
+9. ~~Evaluate on the second data set~~: descoped on 2026-12-03, with SMART-Z
+   removed from the pipeline (ADR 0006).
+10. ~~Schedule the trust-score resolution and drift checks~~: done on 2026-12-03
+   (`make sweep`, a 15-minute timer).
 11. Raise the "expected attribute" coverage threshold in `model_expected_attributes`
    past 50%, which currently still under-serves a small set of SSD/laptop
    drive models (ADR 0002).

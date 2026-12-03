@@ -806,6 +806,13 @@ class KnowledgeBase:
             ),
         }
 
+    def latest_scored_date(self) -> dt.date | None:
+        """The last day with model scores in the store. Presence facts can run past
+        it (they resolve labels), but those days have no candidates, so a drift
+        window must end here."""
+        row = self.db.execute("SELECT MAX(date) FROM candidate_days").fetchone()
+        return dt.date.fromisoformat(row[0]) if row and row[0] else None
+
     def daily_shares(self, start: dt.date, end: dt.date) -> pl.DataFrame:
         """Per day, the fleet's share of drives at Stage 1 (candidates), warn and cordon."""
         rows = self.db.execute(
@@ -822,7 +829,13 @@ class KnowledgeBase:
         )
 
     def drift_report(
-        self, *, reference: tuple[dt.date, dt.date], current: tuple[dt.date, dt.date]
+        self,
+        *,
+        reference: tuple[dt.date, dt.date],
+        current: tuple[dt.date, dt.date],
+        psi_moderate: float | None = None,
+        psi_significant: float | None = None,
+        min_values: int = 0,
     ) -> dict[str, Any]:
         """`src/reliability/drift.py::build_drift_report` on the daily shares of drives at
         Stage 1, warn and cordon, and on the stored candidate scores: the weekly Stage 1
@@ -850,7 +863,12 @@ class KnowledgeBase:
         }
         features_ref["candidate_p_fail"] = scores(*reference)
         features_cur["candidate_p_fail"] = scores(*current)
-        report = build_drift_report(features_ref, features_cur)
+        thresholds = {
+            k: v
+            for k, v in (("moderate", psi_moderate), ("significant", psi_significant))
+            if v is not None
+        }
+        report = build_drift_report(features_ref, features_cur, min_values=min_values, **thresholds)
         report["reference"] = [_iso(reference[0]), _iso(reference[1])]
         report["current"] = [_iso(current[0]), _iso(current[1])]
         report["mean_shares"] = {

@@ -154,7 +154,12 @@ def cmd_resolve(args: argparse.Namespace) -> None:
     kb = KnowledgeBase(args.knowledge)
     written = kb.resolve_outcomes(args.as_of)
     trust = kb.resolve_trust_scores()
-    print(f"outcomes as of {args.as_of}: {written}; final trust scores: {trust}")
+    path = _write(
+        args.out,
+        f"resolve_{args.as_of}.json",
+        {"as_of": str(args.as_of), "outcomes": written, "final_trust_scores": trust},
+    )
+    print(f"outcomes as of {args.as_of}: {written}; final trust scores: {trust}  ({path})")
 
 
 def cmd_check(args: argparse.Namespace) -> None:

@@ -27,7 +27,7 @@ loop on the real feature table with a simulated executor.
 | O2 | Precision >= 95%, recall 35-50% | **Not met, nor its revisions** (90% at >= 10% recall; since 2026-11-10, 68% at >= 10% recall on the stacked cascade, 30-day horizon). Current model (frozen run `6ea7a5bc`, chronological split, test 2026-07-17 to 08-31): 59.9% precision (95% CI 52.5% to 66.3%) at 13.3% recall at the primary threshold, 51.5% on validation; 18.1% at 56.1% at cordon. The stacked cascade: 55.4% at 16.2% on test. Previous model (`c459046e`, Q3): 59.0% at 12.5% |
 | O3 | Zero hard-guardrail violations in simulation | Met in integration and chaos tests |
 | O4 | Remediation without data loss; compensation on failure | Met in chaos tests |
-| O5 | Trust score that discriminates decisions | Implemented with veto; final trust scores and drift checks run only on demand; separation not measured on real decisions |
+| O5 | Trust score that discriminates decisions | Implemented with veto; final trust scores and drift checks run in the scheduled sweep job (`make sweep`); separation not measured on real decisions |
 | O6 | Audit trail and explainability | Met; explanations describe the first-stage model only |
 
 **Where the design changed.**
@@ -81,8 +81,7 @@ loop on the real feature table with a simulated executor.
 authentication on the API, which listens on localhost only (`docs/adr/0007-no-authentication-on-the-approval-api.md`).
 
 **Not built or not run.** Trajectory-morphed
-synthetic telemetry; scheduled trust-score resolution and drift checks; a sweep
-for overdue reviews in the running service; real
+synthetic telemetry; real
 topology data for the last-healthy-node and quorum guardrails outside the
 simulator; a measurement of loop cycle time; a pinned model for scoring (the
 agent loads the latest 30-day training run, and which frozen stack seed it
@@ -1372,8 +1371,8 @@ The project is successful if the final system demonstrates all of the following:
 
 > **Current state.** Items 3 to 7, 9, 10 and 12 are demonstrated in simulation
 > and tests. Item 1 is not met at the stated precision; item 2 is descoped
-> (SMART-Z removed, ADR 0006); item 8 is partly met (scores and veto work, resolution
-> runs on demand); item 11 is met for the demonstration fleet.
+> (SMART-Z removed, ADR 0006); item 8 is met (scores and veto work; the sweep job
+> resolves final scores on a schedule); item 11 is met for the demonstration fleet.
 
 ---
 
