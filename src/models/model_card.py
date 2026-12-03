@@ -57,9 +57,9 @@ def build_model_card(
             ),
             "out_of_scope": (
                 "Not validated for drive models/vendors outside the training "
-                "distribution until the external SMART-Z validation split "
-                "(split=external_smartz) shows acceptable cross-vendor "
-                "generalization; not a substitute for guardrail or human "
+                "distribution: cross-dataset evaluation is out of scope "
+                "(docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md); "
+                "not a substitute for guardrail or human "
                 "review on destructive actions."
             ),
         },
@@ -94,9 +94,9 @@ def build_model_card(
             "top_features": shap_top_features or [],
         },
         "limitations_and_risks": [
-            "Trained primarily on Backblaze data; SMART-Z is an external "
-            "validation split, never part of training, so cross-vendor "
-            "performance is only as good as that split's evaluation shows.",
+            "Trained and evaluated on Backblaze data only; performance on other "
+            "fleets or vendors is not measured (cross-dataset evaluation is out "
+            "of scope, docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md).",
             "Destructive actions (cordon/migrate/drain) additionally require "
             "feature_confidence, feature_maturity == MATURE, non-stale "
             "telemetry, and guardrail checks to pass - this model's p_fail "

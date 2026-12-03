@@ -12,7 +12,6 @@ from src.ingest.download import (
     download_backblaze,
     download_backblaze_quarter,
     download_file,
-    download_smartz,
     extract_csv_members,
     format_quarter,
     generate_quarter_range,
@@ -329,22 +328,6 @@ def test_download_backblaze_cli_exits_non_zero_when_a_quarter_is_missing():
         with pytest.raises(SystemExit) as excinfo:
             main(["--quarters", "Q1_2026", "Q3_2026"])
     assert excinfo.value.code == 1
-
-
-def test_download_smartz_raises_a_clear_error_without_a_url(tmp_path):
-    with pytest.raises(ValueError, match="SMART-Z"):
-        download_smartz(tmp_path / "raw")
-
-
-def test_download_smartz_downloads_when_url_is_provided(tmp_path):
-    raw_dir = tmp_path / "raw"
-    zip_bytes = _zip_bytes({"smartz_2026_01.csv": b"disk_id,date\nS1,2026-01-01\n"})
-
-    with patch("src.ingest.download.requests.get", return_value=_fake_response(zip_bytes)):
-        extracted = download_smartz(raw_dir, url="https://example.com/smartz.zip")
-
-    assert len(extracted) == 1
-    assert (raw_dir / ".smartz.downloaded").exists()
 
 
 def _zip_bytes(members: dict[str, bytes]) -> bytes:

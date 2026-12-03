@@ -3,9 +3,10 @@
 Aggregates whatever real evaluation artifacts exist under data/audit/ (model
 metrics, guardrail latency, chaos test results) into a single report. Chaos
 and guardrail-latency results come from the automated test suite (real,
-deterministic); model/cross-dataset metrics require real Backblaze/SMART-Z
-data to be ingested first (Phase 1) and are reported as "not yet available"
-until then, rather than fabricated.
+deterministic); model metrics require real Backblaze data to be ingested
+first (Phase 1) and are reported as "not yet available" until then, rather
+than fabricated. Cross-dataset generalization is out of scope
+(docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md).
 """
 
 from __future__ import annotations
@@ -148,11 +149,10 @@ def build_report() -> dict:
         "label_imbalance": label_report
         or {"status": "not_yet_available", "reason": "Requires real ingested data."},
         "cross_dataset_generalization": {
-            "status": "not_yet_available",
+            "status": "out_of_scope",
             "reason": (
-                "Requires both Backblaze and SMART-Z raw data ingested and a model "
-                "trained on Backblaze, evaluated against SMART-Z (docs/dataset_"
-                "strategy.md section 3.2)."
+                "SMART-Z was removed from the pipeline; no second dataset is evaluated "
+                "(docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md)."
             ),
         },
         "chaos_test_results": chaos_results,

@@ -2,7 +2,7 @@
 features (docs/dataset_strategy.md section 10.5): attribute ratios and
 model-family z-scores that compare a drive to similar drives (same model
 family) rather than the whole fleet, reducing false alarms caused by
-model-specific baselines and improving SMART-Z cross-vendor generalization.
+model-specific baselines across the vendors in the Backblaze fleet.
 """
 
 from __future__ import annotations

@@ -188,7 +188,7 @@ whether a system can act safely on predictions that are uncertain.
 | Live agent driven by the trained model | yes | **Partly.** The agent and batch scoring now take their tier thresholds from the trained run through one shared path, and the agent's policy was measured offline against the real fleet (Section 10.5). The live service still runs on a two-drive demonstration snapshot |
 | An agent figure that can be quoted | measured point-in-time | **Met.** 23.4% precision at 29.3% recall at cordon and above, pooled over nine weekly snapshots (Sections 7.3, 10.5). On the current model, per drive-snapshot over nine snapshots of the validation window: cordon 14.9% precision at 35.7% recall (Section 9.1) |
 | Failures among false alarms over a longer horizon | measured | **Met.** 19.2% of the alerts the 30-day label counts as false went on to fail (Section 10.4) |
-| Second data source (SMART-Z) | evaluated | **Ready, pending data.** Supported in code, with a split reserved for it |
+| Second data source (SMART-Z) | evaluated | **Descoped (2026-12-03).** Never obtained; removed from the pipeline, and cross-dataset evaluation is out of scope (ADR 0006) |
 | A final period held back from every modelling choice | yes | **Not met since 2026-11-06.** Q3 2026 was sealed; its single-shot evaluation was skipped by decision and it became the test set of the Q1+Q2 -> Q3 runs (runbook 1.1.4); the current test (07-17 to 08-31) lies inside it. No untouched period remains until new data arrives (the first Q4 2026 download is the clean test); 146 model-selection test looks are logged, plus demo looks counted apart (Section 14) |
 | Train, validation and test kept strictly separate | yes | **Met on the chronological split.** A 30-day gap at each boundary, feature statistics from training rows only, and checks that fail the run (`make check-splits`, 27 unit tests). The earlier splits were not strict (Section 7.4) |
 
@@ -593,7 +593,7 @@ the third:
    drive therefore capped at 3 of 5 = 0.60, however complete its own
    telemetry was.
 2. **Recency charged the ordinary daily telemetry cadence as staleness.**
-   Backblaze and SMART-Z both report once a day, so the interval since the
+   Backblaze reports once a day, so the interval since the
    last reading is always about 24 hours; the formula charged that interval
    in full, capping every drive-day at `exp(-24/48) = 0.6065` however fresh
    the reading actually was.
@@ -1921,7 +1921,7 @@ a 0.6/1.0 vendor split and `recency_factor` pinned near 0.6065, which were
 model *inputs*; scoring that run against the rebuilt data would feed it
 three features far outside what it was trained on, silently, since every
 one of its expected feature columns still exists in the new, 246-column
-frame. It may not be scored on any held-out period or on SMART-Z.
+frame. It may not be scored on any held-out period.
 
 **The breakdown that follows** - drive counts, action tiers and warning lead
 time - comes from that earlier, now-void run, on an earlier 212-feature
@@ -2275,9 +2275,8 @@ same claim, and this project had, for a time, only checked the first one.
 - **A fifth of failing drives are invisible to daily SMART.** 98.6% of the drives
   Stage 1 never passes show no counter rise in their last 30 days, so recall has
   a ceiling that no model on this telemetry removes (Section 9.6).
-- **No cross-vendor result.** SMART-Z has a split reserved for it and the
-  harmonization code to read it, but it has not been evaluated, so
-  generalization beyond Backblaze is unmeasured.
+- **No cross-vendor result.** SMART-Z was never obtained and was removed from
+  the pipeline (ADR 0006), so generalization beyond Backblaze is unmeasured.
 - **Validation precision exceeded test precision on the previous model, and does not on the current one.** On the
   previous model the gap was 75.0% against 59.0% at the primary threshold and about 90% of it was the base rate: the
   ranking transfers, the failure share does not (Section 9.4). On the current model validation reads 51.5% against 59.9% on

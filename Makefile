@@ -1,7 +1,7 @@
 .PHONY: install lint format install-hooks check-paths check-splits test-looks chrono-run chrono-data chrono-train chrono-stack chrono-freeze plot-chrono-split chrono-pit-validation chrono-cost-tiers chrono-knowledge chrono-pack-knowledge chrono-unpack-knowledge agent-pit-validation agent-knowledge pack-knowledge unpack-knowledge test test-unit test-integration test-chaos test-golden test-property \
 	data-check smoke coverage ci clean clean-data \
-	download-backblaze download-smartz \
-	ingest-backblaze ingest-smartz ingest-synthetic-stub build-silver build-features build-labels train experiment-model clean-kept full-experiment full-pipeline \
+	download-backblaze \
+	ingest-backblaze ingest-synthetic-stub build-silver build-features build-labels train experiment-model clean-kept full-experiment full-pipeline \
 	build-sequences train-lstm train-sequence train-merged train-all agent-models merged-tables tune-blend-weights recall-policy pack-merged-scores unpack-merged-scores score-fleet plots \
 	agent-demo agent-fleet agent-pit family-calibration plot-late-hits dashboard api final-report
 
@@ -34,12 +34,12 @@ check-paths:
 check-splits:
 	uv run python scripts/check_split_separation.py $(ARGS)
 
-# The chronological split run (docs/model_status_and_runbook.md section 1.1.9), configs/model.yaml `splits`.
 # Logged test-split looks by kind: selection (could influence a model choice), demo, confirmatory.
 test-looks:
 	uv run python scripts/report_test_looks.py $(ARGS)
 
 # `chrono-run` does everything and logs each step to data/audit/chrono_logs/ (about 105 minutes;
+# The chronological split run (docs/model_status_and_runbook.md section 1.1.9), configs/model.yaml `splits`.
 # CHRONO_LOGS=<dir> to log elsewhere). It REPLACES data/gold/, which the drive-holdout design also reads.
 # The steps alone, in order (do not use make -j):
 #   make chrono-data                                   # build-features, build-labels, check-splits (about 30 minutes)
@@ -249,16 +249,10 @@ full-pipeline:
 download-backblaze:
 	uv run python pipelines/download_backblaze.py $(ARGS)
 
-download-smartz:
-	uv run python pipelines/download_smartz.py $(ARGS)
-
 # --- data pipeline -------------------------------------------------------------
 
 ingest-backblaze:
 	uv run python pipelines/ingest_backblaze.py $(ARGS)
-
-ingest-smartz:
-	uv run python pipelines/ingest_smartz.py
 
 ingest-synthetic-stub:
 	uv run python pipelines/ingest_synthetic_stub.py
@@ -374,7 +368,7 @@ train-lstm:
 score-fleet:
 	uv run python pipelines/score_fleet.py
 
-# Single-shot evaluation of a frozen run on the sealed quarter or SMART-Z:
+# Single-shot evaluation of a frozen run on the sealed quarter:
 #   make evaluate-frozen ARGS="--run-id <mlflow run id> --split sealed"
 evaluate-frozen:
 	uv run python pipelines/evaluate_frozen.py $(ARGS)

@@ -36,7 +36,7 @@ real fleet directly - they call whatever `AgentDependencies` you hand them.
 configs/            YAML settings, loaded at runtime via src/config.py - not decorative
 data_contracts/     Pydantic models shared across every layer (the "wire format")
 src/
-  ingest/           Bronze landing: Backblaze, SMART-Z, synthetic stub, profiling
+  ingest/           Bronze landing: Backblaze, synthetic stub, profiling
   preprocess/       Silver harmonization: identifiers, SMART mapping, gaps, maturity, QC
   features/         Gold feature engineering: windows, derivatives, events, confidence, registry
   labels/           Failure-horizon labeling, event classification, splits, imbalance
@@ -103,8 +103,8 @@ would fail with "ruff: command not found."
 | `make ci` | `lint` + `test` - exactly what CI runs |
 | `make clean` | Removes caches (`__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `htmlcov`, `.coverage`) - never touches data or runtime state |
 | `make clean-data` | Removes regenerated pipeline outputs (`data/bronze`, `data/silver`, `data/gold`, `data/audit/*/*`), preserving every `.gitkeep` placeholder - never touches `data/raw/` source data |
-| `make download-backblaze` / `download-smartz` | Configurable raw-data download (§5.0) |
-| `make ingest-backblaze` / `ingest-smartz` / `ingest-synthetic-stub` | Bronze ingestion (§5) |
+| `make download-backblaze` | Configurable raw-data download (§5.0) |
+| `make ingest-backblaze` / `ingest-synthetic-stub` | Bronze ingestion (§5) |
 | `make build-silver` / `build-features` / `build-labels` | Silver/Gold pipeline stages (§5) |
 | `make train` | Trains the model, chooses thresholds and action tiers, writes the evaluation report and model card (§5.12, §5.13). `TRAIN_ARGS` takes `--horizon-days N`, `--two-stage` and `--keep-work-dir`. SHAP only when `diagnostics.shap_enabled` (§5.1) |
 | `make experiment-model` | Compares modelling variants on a kept training run (§5.12, §5.13; `docs/pipeline_usage.md`) |
@@ -118,7 +118,7 @@ would fail with "ruff: command not found."
 | `make recall-policy` | Daily replay of a recall-first alerting policy (warn net plus nested tiers) over a packed score table (`src/agent/recall_replay.py`; runbook 4.11) |
 | `make pack-merged-scores` / `unpack-merged-scores` | Pack a `train-merged` score table into parts under 50 MB for git and rebuild it exactly (`src/models/score_pack.py`) |
 | `make score-fleet` | Batch-scores the current fleet with the latest MLflow run for `primary_horizon_days` (and that run's second-stage model and tier thresholds, when it has them); writes `data/audit/predictions/` (§5.8) |
-| `make evaluate-frozen` | Scores one sealed or external split, once, against a frozen run: `ARGS="--run-id <id> --split sealed\|external_smartz"`. Writes `data/audit/frozen_evaluations/` and refuses a repeat (§5.14) |
+| `make evaluate-frozen` | Scores the sealed split, once, against a frozen run: `ARGS="--run-id <id> --split sealed"`. Writes `data/audit/frozen_evaluations/` and refuses a repeat (§5.14) |
 | `make plots` | Renders performance plots (calibration, ROC curves, feature importance, failures by drive family, class imbalance, metric comparison; SHAP when enabled) to `data/audit/plots/` (§5.9) |
 | `make final-report` | `pipelines/generate_final_report.py` - aggregates chaos/latency/model reports, the goal status against `configs/model.yaml` and the plot list; runs `make plots` first |
 | `make agent-demo` | One MAPE-K cycle against the hardcoded demo fleet (§6) |
@@ -189,9 +189,8 @@ would make `PRED_THRESHOLD` block every legitimate migrate action.
 
 ### 5.0 Configurable raw-data download
 
-`src/ingest/download.py` (`make download-backblaze` / `make
-download-smartz`, `pipelines/download_backblaze.py` /
-`pipelines/download_smartz.py`): Backblaze publishes its quarterly Hard
+`src/ingest/download.py` (`make download-backblaze`,
+`pipelines/download_backblaze.py`): Backblaze publishes its quarterly Hard
 Drive Stats archives as ZIP files at a stable URL
 (`https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_<quarter>.zip`).
 **No quarter is ever hardcoded as a real default anywhere in this
@@ -228,12 +227,8 @@ network. **These are multi-hundred-MB-to-multi-GB downloads that expand
 to many GB uncompressed** - make sure you have disk headroom before
 running this against more than one or two quarters.
 
-SMART-Z has no public bulk-download API (docs/dataset_strategy.md
-section 3.2); `download_smartz` requires a directly-configured
-`download.smartz.url` (set only once you've requested access) and raises
-a clear, actionable `ValueError` otherwise instead of silently doing
-nothing - the same "no real code path defaults to anything you haven't
-configured" principle.
+Backblaze is the only data source: SMART-Z was removed from the pipeline
+on 2026-12-03 (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`).
 
 `make ingest-backblaze` has an analogous, independent restriction:
 `sources.backblaze.start_date`/`end_date` (or `--start-date`/`--end-date`)
@@ -258,7 +253,7 @@ make ingest-backblaze ARGS="--start-date 2026-01-01 --end-date 2026-01-31"
 ```
 
 ```text
-make ingest-backblaze / ingest-smartz / ingest-synthetic-stub   → data/bronze/
+make ingest-backblaze / ingest-synthetic-stub                   → data/bronze/
 make build-silver                                               → data/silver/
 make build-features                                              → data/gold/features/
 make build-labels                                                 → data/gold/labels/
@@ -306,33 +301,20 @@ inconsistency: `compute_labels_for_horizon` built `horizon_days` via
 int, while every other integer column in the table used `Int64` -
 `src/labels/labeling.py` now pins it to `Int64` explicitly.
 
-**SMART-Z is an external validation split, never train/validation/test**
-(`src/labels/splits.py::apply_vendor_holdout`, `docs/dataset_strategy.md`
-section 9.3/9.4): `pipelines/build_labels.py` runs
-`add_chronological_split` → `apply_drive_level_holdout` →
-`apply_vendor_holdout`, and that last call unconditionally reassigns every
-row whose `source_dataset == "smartz"` to `split="external_smartz"` /
-`split_strategy="vendor_holdout"`, overriding whatever the chronological
-split computed for it. This exists to measure Backblaze-specific
-overfitting and cross-vendor generalization, which is only a meaningful
-test if SMART-Z never leaks into training. On a Backblaze-only build no row
-has `source_dataset == "smartz"`, so the reassignment matches nothing and
-the split is effectively untouched; the function is also a structural
-no-op if `source_dataset` isn't present on the frame at all (e.g. a
-hand-built test fixture).
+**No external-vendor split.** `pipelines/build_labels.py` runs
+`add_chronological_split` → `apply_drive_level_holdout`. The SMART-Z vendor
+holdout (`apply_vendor_holdout`, `split=external_smartz`) was removed with
+SMART-Z (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`).
 
 **Cross-vendor SMART harmonization** (`src/preprocess/smart_mapping.py`):
 SMART attribute IDs are standardized by spec (ID 5 is always "Reallocated
 Sector Count"), but the *column name* a source uses for "the raw value of
-attribute 5" varies - Backblaze uses `smart_5_raw`, SMART-Z is expected to
-use `smart_5_normalized` (`SOURCE_COLUMN_TEMPLATES`, best-effort until real
-SMART-Z files are ingested - verify and adjust the template then).
-`melt_smart_attributes` melts each `source_dataset` value with its own
-template before concatenating, so a mixed Backblaze+SMART-Z Bronze frame
-harmonizes into the same canonical attribute names - this is what makes the
-cross-vendor generalization objective (`docs/dataset_strategy.md` section 2)
-actually reachable once real SMART-Z data exists, rather than SMART-Z rows
-silently having no SMART columns after harmonization.
+attribute 5" can vary by source - Backblaze uses `smart_5_raw`
+(`SOURCE_COLUMN_TEMPLATES`, which holds only Backblaze since SMART-Z was
+removed). `melt_smart_attributes` melts each `source_dataset` value with its
+own template before concatenating, so a frame mixing sources would harmonize
+into the same canonical attribute names. A new source adds one template; the
+tests inject a second one to keep that path covered.
 
 **Feature Family E - cross-vendor ratios and model-family z-scores**
 (`src/features/cross_vendor.py`, `docs/dataset_strategy.md` section 10.5):
@@ -359,9 +341,8 @@ regression - the function signature won't need to change.
 
 **Real data gap:** the ingestion/silver/gold/label pipelines are fully
 implemented and tested against synthetic fixtures, but nobody has run them
-against real Backblaze/SMART-Z archives in this repo. `make ingest-backblaze`
-and `make ingest-smartz` print a clear message and exit if
-`data/raw/{backblaze,smartz}/` is empty. `make train` fails with a clear
+against real Backblaze archives in this repo. `make ingest-backblaze`
+prints a clear message and exits if `data/raw/backblaze/` is empty. `make train` fails with a clear
 `ValueError` (not a cryptic LightGBM stack trace) if the assembled training
 frame has zero non-censored rows for the primary horizon; against the
 synthetic stub (`src/ingest/synthetic_stub.py`, §12.1) that no longer
@@ -1381,10 +1362,8 @@ period left. So one window is sealed off entirely.
 on or after `configs/model.yaml`'s `splits.sealed_start` get
 `split="sealed"`. Nothing in training reads that split - `make train`
 extracts only `train`/`validation`/`test` - and `make build-labels` assigns
-it before the drive-level and vendor holdouts run. `sealed_start: null`
-disables it. `split="external_smartz"` (§5, "SMART-Z is an external
-validation split") is sealed in the same spirit, by source rather than by
-date.
+it before the drive-level holdout runs. `sealed_start: null`
+disables it.
 
 **The evaluation** (`pipelines/evaluate_frozen.py`, `make evaluate-frozen`).
 It re-chooses *nothing*. `make train` logs a `frozen_spec.json` artifact
@@ -1873,7 +1852,7 @@ real persistent one.
 The automated suite (§12 above) is the fast, CI-safe way to know the
 system works. This section is for manually walking the *data pipeline*
 end-to-end yourself - either entirely offline with synthetic data, or
-against real Backblaze/SMART-Z data.
+against real Backblaze data.
 
 #### A. Synthetic data (fast, offline, no download)
 
@@ -1960,7 +1939,7 @@ runtime state lives under `mlflow/` and is gitignored - remove it by hand
 (`rm -rf mlflow/mlruns mlflow/*.db mlflow/mlartifacts`) if you want a
 fully clean slate between experiments.
 
-#### B. Real data (Backblaze, optionally SMART-Z)
+#### B. Real data (Backblaze)
 
 1. **Configure a time period** (§5.0) - nothing downloads by default:
 
@@ -2006,12 +1985,6 @@ fully clean slate between experiments.
    reclaim space from raw archives, remove them manually:
    `rm -rf data/raw/backblaze/_archives data/raw/backblaze/*.csv`.
 
-5. **SMART-Z**: `make download-smartz` requires a directly-configured
-   `download.smartz.url` (§5.0 - there's no public bulk-download API).
-   Once ingested via `make ingest-smartz`, its rows flow through the same
-   silver/gold pipeline and are automatically excluded from
-   train/validation/test as an external validation split
-   (`split=external_smartz` - `src/labels/splits.py::apply_vendor_holdout`).
 
 ---
 
@@ -2021,7 +1994,8 @@ Data / model:
 
 - The repository ships no data. The pipeline has been run end to end on real
   Backblaze data from Q4 2025 to Q3 2026 (results in
-  `docs/model_status_and_runbook.md`); SMART-Z has not been evaluated.
+  `docs/model_status_and_runbook.md`). It is the only data source: SMART-Z
+  and cross-dataset evaluation were descoped (ADR 0006).
 - The model does not reach the precision target on the real fleet: the
   current model (`6ea7a5bc`) gives 59.9% at 13.3% recall on its test period against a
   68% target, 95% CI [52.5%, 66.3%] (the previous model, `c459046e`, 59.0% at 12.5% on Q3).
@@ -2033,10 +2007,10 @@ Data / model:
 - The second-stage model's precision gain is not confirmed - a direct paired
   bootstrap test gives an interval that includes 0, and on Q3 the gain appears
   only below about 20% recall. `docs/model_status_and_runbook.md` §1.2, §1.1.4.
-- Neither sealed evaluation has been run: the Q3 2026 quarter was used as a
-  test set instead (2026-11-06, §5.14), and SMART-Z has a split reserved but
-  no data ingested, so stability across vendors is unmeasured and stability
-  over time rests on that one further period.
+- The sealed evaluation has not been run: the Q3 2026 quarter was used as a
+  test set instead (2026-11-06, §5.14). Stability across vendors is not
+  measured (SMART-Z was descoped, ADR 0006), and stability over time rests on
+  that one further period.
 - `predictor` is never backed by the trained Phase 5 model in `demo.py`/the
   API's default wiring - it's a hardcoded two-drive fixture. Wiring a real
   MLflow-registered model in is the natural next step (see §11).

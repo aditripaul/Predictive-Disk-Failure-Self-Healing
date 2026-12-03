@@ -5,7 +5,6 @@ import polars as pl
 
 from src.ingest.backblaze import ingest_backblaze_file
 from src.ingest.profiling import profile_bronze_dataset
-from src.ingest.smartz import ingest_smartz_file
 from src.ingest.synthetic_stub import build_synthetic_stub, ingest_synthetic_stub
 
 BACKBLAZE_CSV = """date,serial_number,model,capacity_bytes,failure,\
@@ -14,11 +13,6 @@ smart_5_raw,smart_187_raw,smart_188_raw,smart_197_raw,smart_198_raw
 2024-01-02,Z1,ST4000DM000,4000787030016,0,1,0,0,0,0
 2024-02-01,Z2,ST4000DM000,4000787030016,1,10,2,0,3,0
 ,Z3,ST4000DM000,4000787030016,0,0,0,0,0,0
-"""
-
-SMARTZ_CSV = """date,drive_id,vendor_attr_1,vendor_attr_2
-2024-01-01,V1,10,20
-2024-01-15,V2,15,25
 """
 
 
@@ -59,18 +53,6 @@ def test_ingest_backblaze_file_raises_on_missing_columns(tmp_path: Path):
         raise AssertionError("expected ValueError for missing columns")
     except ValueError as exc:
         assert "missing required Backblaze columns" in str(exc)
-
-
-def test_ingest_smartz_file_lands_bronze_partitions(tmp_path: Path):
-    csv_path = _write(tmp_path, "smartz_sample.csv", SMARTZ_CSV)
-    bronze_root = tmp_path / "bronze" / "smartz"
-
-    written = ingest_smartz_file(csv_path, bronze_root)
-
-    assert len(written) == 1
-    df = pl.read_parquet(bronze_root / "**" / "*.parquet")
-    assert df.height == 2
-    assert (df["source_dataset"] == "smartz").all()
 
 
 def test_synthetic_stub_shape():

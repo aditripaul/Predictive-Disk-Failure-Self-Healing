@@ -227,7 +227,7 @@ of 62.6 million drive-days** clearing it before either fix:
 2. Recency charged the ordinary daily telemetry cadence itself as 24 hours of
    staleness, capping every drive-day at `exp(-24/48) = 0.6065` no matter how
    fresh its last reading was. Fixed: `expected_cadence_days`
-   (`configs/features.yaml`, 1 for both Backblaze and SMART-Z) sets the
+   (`configs/features.yaml`, 1 for Backblaze's daily telemetry) sets the
    cadence telemetry is expected to arrive at, and recency now charges only
    the time beyond it - a reading one day after the last is fresh and scores
    1.0; a three-day gap is charged two days' worth and scores `exp(-48/48) =

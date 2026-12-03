@@ -16,7 +16,6 @@ from pydantic import BaseModel, Field
 
 class SourceDataset(str, Enum):
     BACKBLAZE = "backblaze"
-    SMARTZ = "smartz"
     SYNTHETIC = "synthetic"
 
 

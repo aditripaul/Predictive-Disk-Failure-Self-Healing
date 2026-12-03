@@ -4,12 +4,6 @@ as ZIP files at a stable, predictable URL; this module downloads and
 extracts the configured quarters into `data/raw/backblaze/`, skipping
 ones already present so re-running the download is cheap and idempotent.
 
-SMART-Z has no public bulk-download API (docs/dataset_strategy.md section
-3.2: "Request/download the SMART-Z dataset...") - `download_smartz`
-downloads from a directly-configured URL if the caller has one (e.g. an
-institutional access link), and raises a clear, actionable error
-otherwise rather than silently doing nothing.
-
 Downloads are streamed to disk in fixed-size chunks and ZIP members are
 copied out via `shutil.copyfileobj`, never fully materialized in memory -
 consistent with this project's RAM-conscious ingestion discipline
@@ -253,30 +247,3 @@ def download_backblaze(
     if unavailable:
         raise QuartersNotPublishedError(unavailable, downloaded)
     return downloaded
-
-
-def download_smartz(raw_dir: Path, *, url: str | None = None, force: bool = False) -> list[Path]:
-    """SMART-Z has no public bulk-download endpoint, so `url` must be
-    supplied (either directly or via `configs/data.yaml`'s
-    `download.smartz.url`) once access has been requested
-    (docs/dataset_strategy.md section 3.2). Raises `ValueError` with that
-    guidance if `url` is absent, rather than silently doing nothing."""
-    if not url:
-        raise ValueError(
-            "SMART-Z has no public bulk-download API (docs/dataset_strategy.md "
-            "section 3.2). Request access, then either set download.smartz.url "
-            f"in configs/data.yaml to the archive URL you were given, or place "
-            f"its CSV files directly into {raw_dir} yourself."
-        )
-
-    marker = raw_dir / ".smartz.downloaded"
-    if marker.exists() and not force:
-        return []
-
-    archive_path = raw_dir / "_archives" / "smartz.zip"
-    download_file(url, archive_path)
-
-    extracted = extract_csv_members(archive_path, raw_dir)
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    marker.write_text("")
-    return extracted

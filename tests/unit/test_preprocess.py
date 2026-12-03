@@ -1,6 +1,7 @@
 import datetime as dt
 
 import polars as pl
+import pytest
 
 from src.preprocess.failure_events import derive_failure_date
 from src.preprocess.feature_maturity import build_drive_metadata
@@ -12,7 +13,11 @@ from src.preprocess.quality_checks import (
     check_no_null_dates,
     run_all_checks,
 )
-from src.preprocess.smart_mapping import build_canonical_attribute_map, melt_smart_attributes
+from src.preprocess.smart_mapping import (
+    SOURCE_COLUMN_TEMPLATES,
+    build_canonical_attribute_map,
+    melt_smart_attributes,
+)
 from src.preprocess.telemetry_gaps import compute_telemetry_gaps
 
 
@@ -112,25 +117,32 @@ def test_melt_smart_attributes_with_explicit_id_columns_drops_everything_else():
     assert long_df.height == 4
 
 
-def test_build_canonical_attribute_map_differs_per_source():
+@pytest.fixture
+def second_source(monkeypatch):
+    """A second source with its own column naming, injected for the test: the pipeline has
+    only Backblaze (SMART-Z was descoped, ADR 0006), but harmonization stays per source."""
+    monkeypatch.setitem(SOURCE_COLUMN_TEMPLATES, "other", "smart_{id}_normalized")
+    return "other"
+
+
+def test_build_canonical_attribute_map_differs_per_source(second_source):
     backblaze_map = build_canonical_attribute_map("backblaze")
-    smartz_map = build_canonical_attribute_map("smartz")
+    other_map = build_canonical_attribute_map(second_source)
     assert backblaze_map["smart_5_raw"] == "reallocated_sector_count"
-    assert smartz_map["smart_5_normalized"] == "reallocated_sector_count"
+    assert other_map["smart_5_normalized"] == "reallocated_sector_count"
     # same canonical attributes, different bronze column names
-    assert set(backblaze_map.values()) == set(smartz_map.values())
+    assert set(backblaze_map.values()) == set(other_map.values())
 
 
-def test_melt_smart_attributes_harmonizes_mixed_backblaze_and_smartz_sources():
-    """A single silver-harmonization pass over a Bronze frame containing
-    both sources must map each source's own column-naming convention to the
-    same canonical attribute names (docs/dataset_strategy.md section 2
-    cross-vendor generalization objective)."""
+def test_melt_smart_attributes_harmonizes_mixed_sources(second_source):
+    """A single silver-harmonization pass over a Bronze frame containing two
+    sources must map each source's own column-naming convention to the same
+    canonical attribute names."""
     df = pl.DataFrame(
         {
             "drive_id": ["A", "Z1"],
             "date": [dt.date(2024, 1, 1), dt.date(2024, 1, 1)],
-            "source_dataset": ["backblaze", "smartz"],
+            "source_dataset": ["backblaze", second_source],
             "smart_5_raw": [10, None],
             "smart_5_normalized": [None, 99],
         }
@@ -143,17 +155,17 @@ def test_melt_smart_attributes_harmonizes_mixed_backblaze_and_smartz_sources():
     assert by_drive["Z1"] == 99.0
 
 
-def test_melt_smart_attributes_with_a_single_source_present_still_harmonizes_correctly():
-    """Real Bronze data ingested so far is Backblaze-only, but every row
-    still carries a `source_dataset` column - this must take the same
-    code path as the harmonized-mapping case above, not silently fall
-    back to the no-source_column path (which would use the wrong map for
-    a non-Backblaze single source)."""
+def test_melt_smart_attributes_with_a_single_source_present_still_harmonizes_correctly(
+    second_source,
+):
+    """Every row carries a `source_dataset` column, so a frame holding only a
+    non-default source must take the per-source path, not silently fall back to
+    the no-source_column path (which would use the wrong map)."""
     df = pl.DataFrame(
         {
             "drive_id": ["Z1", "Z2"],
             "date": [dt.date(2024, 1, 1), dt.date(2024, 1, 1)],
-            "source_dataset": ["smartz", "smartz"],
+            "source_dataset": [second_source, second_source],
             "smart_5_normalized": [7, 99],
         }
     )
@@ -164,15 +176,17 @@ def test_melt_smart_attributes_with_a_single_source_present_still_harmonizes_cor
     assert by_drive["Z2"] == 99.0
 
 
-def test_melt_smart_attributes_skips_source_whose_template_columns_are_entirely_absent():
+def test_melt_smart_attributes_skips_source_whose_template_columns_are_entirely_absent(
+    second_source,
+):
     df = pl.DataFrame(
         {
             "drive_id": ["A", "Z1"],
             "date": [dt.date(2024, 1, 1), dt.date(2024, 1, 1)],
-            "source_dataset": ["backblaze", "smartz"],
-            # only Backblaze's "_raw" template column exists at all; SMART-Z's
-            # "_normalized" template has no matching column anywhere in this
-            # frame, so its rows must be skipped rather than melted as nulls.
+            "source_dataset": ["backblaze", second_source],
+            # only Backblaze's "_raw" template column exists at all; the other
+            # source's "_normalized" template has no matching column anywhere in
+            # this frame, so its rows must be skipped rather than melted as nulls.
             "smart_5_raw": [10, None],
         }
     )

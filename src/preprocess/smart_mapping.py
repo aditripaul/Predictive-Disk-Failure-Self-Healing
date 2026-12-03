@@ -24,6 +24,7 @@ FrameT = TypeVar("FrameT", pl.DataFrame, pl.LazyFrame)
 def _columns_of(df: pl.DataFrame | pl.LazyFrame) -> list[str]:
     return df.collect_schema().names() if isinstance(df, pl.LazyFrame) else df.columns
 
+
 #: Standard SMART attribute IDs -> canonical name (docs/dataset_strategy.md
 #: section 7.2's mapping table). These 10 are the priority attributes
 #: (configs/features.yaml's `priority_smart_attributes`); the two currently
@@ -44,15 +45,12 @@ STANDARD_SMART_ID_TO_CANONICAL: dict[int, str] = {
 }
 
 #: Per-source column-naming template for "the raw value of SMART attribute
-#: {id}". SMART-Z's real column names haven't been verified against the
-#: actual dataset yet (the project-wide "real data gap" -
-#: docs/developer_guide.md section 5/13) - this is the best-effort mapping
-#: per its published standardized-attribute schema
-#: (docs/dataset_strategy.md section 3.2); adjust the template once real
-#: SMART-Z files are ingested if the actual column names differ.
+#: {id}". Backblaze is the only source in the pipeline (SMART-Z was descoped,
+#: docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md); a new source
+#: adds its own template here and is harmonized per source by
+#: `melt_smart_attributes`.
 SOURCE_COLUMN_TEMPLATES: dict[str, str] = {
     "backblaze": "smart_{id}_raw",
-    "smartz": "smart_{id}_normalized",
 }
 
 DEFAULT_SOURCE = "backblaze"
@@ -81,8 +79,7 @@ NORMALIZED_SCALE_MAX: dict[str, int] = {}
 
 def build_canonical_attribute_map(source_dataset: str) -> dict[str, str]:
     """The bronze-column -> canonical-name mapping for one source, e.g.
-    `{"smart_5_raw": "reallocated_sector_count", ...}` for Backblaze or
-    `{"smart_5_normalized": "reallocated_sector_count", ...}` for SMART-Z."""
+    `{"smart_5_raw": "reallocated_sector_count", ...}` for Backblaze."""
     template = SOURCE_COLUMN_TEMPLATES.get(source_dataset, SOURCE_COLUMN_TEMPLATES[DEFAULT_SOURCE])
     return {
         template.format(id=smart_id): name
@@ -104,7 +101,7 @@ def melt_smart_attributes(
     If `df` carries a `source_column` (as real Bronze output does - see
     `src/ingest/common.py::with_ingestion_metadata`), each source's rows are
     melted using that source's own column-naming template before being
-    concatenated, so a mixed Backblaze+SMART-Z frame harmonizes correctly
+    concatenated, so a frame mixing sources harmonizes correctly
     even though the two use different bronze column names for the same
     canonical attribute. Callers without that column (e.g. a single-source
     frame in a test) fall back to the Backblaze mapping.
