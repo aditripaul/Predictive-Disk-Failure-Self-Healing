@@ -156,3 +156,29 @@ commits, and for `556458f`, it differs from the old commit's subject.
 | `ec3e0839eff95d344e47a5335ca86c7f6f9cb5df` | `af7697f6b762c2cbc7f0ea0072e35d8e8a940ae7` | Pin Python to 3.12 and cap requires-python below 3.15 |
 | `b53a5d0e03485c9ed849aad97097d53662a0b95c` | `539d40926fb6c9c9890cbdc9b5e28614d4aef55b` | Docs: date the runbook header 2026-11-07; note that migrate and drain are unreachable in agent.yaml |
 | `4891785cacbb472edbb2f4b7e4a35e50db476c31` | `6e955105c26c649e7dbba9e118fb866b5cefa492` | Regenerate uv.lock for the Python < 3.15 cap |
+| `3a854b4a2fc1df0b60e9bdf53d60a125d1c1bfdd` | `2ae0b251f84d8978232fadbdb6529427e5ba5b89` | Revise the goal to 68% precision at >= 10% recall on the stacked cascade |
+| `20dea193d255494ba6c6a4e6805c6fb23350f633` | `22fa6b72fc242b55db25e0de3a5cbbd86fde6470` | Document the splits: all windows run, the separation rules, a proposed chronological split |
+| `97c4c6c031cd512578c8f8a0b562ad3ae0dcc51e` | `250b2fa7cc0bc97ad145e5232950f65c36e91a82` | Opt-in strict separation of train, validation and test |
+| `4e37458633a5a9d4fbf5d9df660cc383aa9feec5` | `210bd457e7964e9acee18554f801461b90b74a9d` | Switch the config to the chronological split with gaps; adapt consumers; document the run |
+| `d7b2888b807cc1d2f6c118512c126fa7427078e9` | `d94b0c3ea79943af764715156958cf7b8f37e3f4` | Make the chronological split run reproducible: make chrono-run, its steps, the figure script |
+| `a6d18d698ef50997da01584cc5e2e22ace4e9f36` | `c2c361b072b925ad5d4b1882db1b6ecfb9a4eafb` | Add the outputs of the chronological split run (2026-11-10) |
+| `27f9e550118d984d6935745f2cb8f10610781663` | `903512925c9761c2d5448eaecd5679ecc8dce02b` | Runbook 1.1.9: the chronological run's result, discussion and plots |
+| `72288947ce340bbb619598ecb4ec9c44c6a7540a` | `1919622c1794fca0d7c928efdc8a0818806e5b04` | Freeze the chronological split run (MLflow 6ea7a5bc, tag chrono_h30) |
+| `89a24e6dccd8a8dfd18871bb0f8950ac3745e699` | `7c70c5ecd01154cc4d18c8a50012191f14ea9f34` | Save the Stage 2 variants and the stack when the experiment runs |
+| `b1a80567ec9720e4ea0723ac87076636e16895fe` | `5c6b58c92317b4f13674df0627e8b1b348a1a16d` | Freeze the 30-day stack and its Stage 2 variants on the chronological split |
+| `7715c56f0773f8afc9f9eb2da4d12514fd1509be` | `d2c7b566ffdf4b47c1b43774bc4e55794fe5f4a8` | Track all three seeds' stacks: re-run the Stage 2 experiment with the models saved |
+| `dcd1e221adbcc92125d31abf7a31e43a3ff46e70` | `7b345e500bf8ee421160b11f87e13cbf2ff038bc` | Freeze seeds 1 and 2 of the 30-day stack; the chronological split is built; drop the holdout comparison |
+| `a6ac757af97ec4e198b9d8d588b4f9e17f9ebfc7` | `697bcd1e010036a213fadca80af2ecf9d733e78d` | Runbook: embed every tracked figure; 36 were missing |
+| `81cc599f1a1f8bc7726beef9c0fbe2a1dd216c5d` | `5cb9c6acea7a6e4107a790d8b92ba702f97cf559` | Runbook 1.1.9: counts for every Stage 2 variant at every recall level |
+| `693e74198a45a00313fc88d5355262d7c1875625` | `48d2d45ebf105cd3312e74d2d99c91812060a55a` | Runbook 1.1.9: bring the section up to date |
+| `08929e029cc549bfdd5db53052b2bcd3d69509e8` | `7c5bd97208a905fd79080e7b9275394e48dcb4e4` | Project report: add the chronological split run of runbook 1.1.9 |
+| `b5231b959ed9f14156162dc9ddd71a5fb149b8e2` | `9ee98b373fdd6b13e5921ba069c78bdaa2c0cbde` | Project report: the current model is the chronological run (runbook 1.1.9) |
+| `553770bb11dd21652c2358a87c38337ba5955c26` | `c767d2818bc71a0a7ef0a238a022cb1a9cd0de09` | Docs: the chronological run (runbook 1.1.9) is the current model everywhere |
+| `eb2e873f54b01cc0152ec81f3a4a6a1dd8305077` | `9568bc4f7929cf5a8dc414fbf4c618e06b311477` | Figures: timeline shows only the chronological run (1.1.9); train figures and alt text relinked under docs/figures |
+| `dd4b0087b1520c1e7160f0487c341bd0b7409c8d` | `fea3d0a5a3ac47710a52102742eb1e76784520d1` | Chronological run: point-in-time baseline and knowledge store (runbook 1.1.9) |
+| `31bd31d7ee9289307edb1a8e1cdd0ab9dd8dc33d` | `6aab9ab8a9d765ebabd7748976f3b238d49f7087` | Runbook 1.2 and 1.4 to 1.7: bring up to date with the chronological run |
+| `b20ea4103c133972b5f7a452532fc2035657db94` | `19295f2f73233e1d4f8930f6e89e2bf88f77de10` | Runbook 1.3: calibration of the current model, with a figure; 1.7 and 1.1.9 corrections |
+| `e669a843ff67aa92e7e468f54384af9b94a3f4de` | `34786ecafd73f24e802841dfee2a37dc7518258b` | Bring the report, runbook and guides up to date with the chronological run |
+| `2a809abc5a1eb7da252f22febe9511b7218d2307` | `0da04e9784ee4d43c886395b0ceb9bea3e46793c` | Cost model inputs and what the lift tiers assume (runbook 1.9) |
+| `b5995686eafede2c6d0dbcb172c9d37db71b538f` | `d177150b6025da61e77100ceec7f643600d4b110` | Docs: cost model everywhere it belongs; runbook figures under docs/; 1.9 and report on the frozen chronological run |
+| `556458fe877e52dfdeefde94960d054947cbb5d4` | `6a1fff93ee56e90ed67fa3f8cc701af97a945a16` | Narrow failure_cost for mypy in resolve_cost_ratios |
