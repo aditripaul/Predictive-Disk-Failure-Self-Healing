@@ -532,8 +532,8 @@ The project uses a `Makefile` for reproducible pipeline execution.
 | `make demo-q3` / `make demo-q3-app` | The Q3 2026 replay demo: the agent run day by day on real failures, played back in a Streamlit app with a live mode and model performance (docs/demo_q3_replay.md) |
 | `make api` | Launch FastAPI approval service |
 | `make sweep` | One pass of the sweep job: expire overdue reviews, retry failed resumes, resolve final trust scores, prune guardrail leases, drift report for a new day. Run it on a timer (`deploy/systemd/`, `deploy/cron/`) |
-Full details on every target: `docs/developer_guide.md` §3.1. For a
 
+Full details on every target: `docs/developer_guide.md` §3.1. For a
 step-by-step walkthrough of running all of this end-to-end - with
 synthetic data (fast, offline) or real Backblaze data - see
 **§14** below, or `docs/developer_guide.md` §12.1.
@@ -854,8 +854,8 @@ POST /api/v1/actions/{action_id}/approve
 POST /api/v1/actions/{action_id}/reject
 POST /api/v1/actions/{action_id}/retry-resume
 GET  /api/v1/audit/decisions
-GET  /api/v1/analytics/failure-rate-by-model-family?horizon_days=N
 GET  /api/v1/audit/decisions/export?format=csv|parquet
+GET  /api/v1/analytics/failure-rate-by-model-family?horizon_days=N
 GET  /api/v1/reliability/trust-trend
 GET  /api/v1/guardrails/violations
 ```
