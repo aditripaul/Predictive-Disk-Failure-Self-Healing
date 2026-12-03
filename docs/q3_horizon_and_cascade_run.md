@@ -193,7 +193,8 @@ apply, fixed here before it does:
    only 90 days after the row.
 5. `pipelines/evaluate_frozen.py` reads the sealed split without a date cap;
    it needs one (the last day of data minus the horizon) before any quarter is
-   sealed again.
+   sealed again. (Closed 2026-12-03: both the sealed and the fresh split are
+   capped; ADR 0008.)
 
 ## 7. Results
 

@@ -4185,14 +4185,18 @@ What could still change the picture:
   the LightGBM two-stage 59.9% at 13.3% on test; validation is about 52%. Choices that remain, none made
   here: lower the goal, add signal the 246 features lack (ADR 0003 names features for the weak drive
   families), or accept a warn and cordon policy with the precision above.
-- **No frozen record before the test look.** The settings and checks exist; committing thresholds, weights
-  and model hashes before the test scorer runs, and counting every look, is not built.
-- **Which 30-day model the code loads has not been decided.** The run is frozen, but `score-fleet` and the
-  agent load the latest 30-day training run, so they now load `6ea7a5bc` rather than `c459046e`; pinning one
-  run id is not built. The stack is frozen as a scorer for each of the three seeds
-  (`frozen_runs/stack_chrono_h30_seed{0,1,2}/`) and also saved in
-  `data/audit/stack_chrono_h30_rerun/models/`; these are separate fits from the `6ea7a5bc` models (400-tree
-  Stage 1s against 339), and which one an agent should use is not decided.
+- **A frozen record before the test look: built (2026-12-03, ADR 0008), not yet used.**
+  `scripts/preregister_fresh_test.py` writes a manifest of the pinned model's file hashes, its thresholds
+  and stack weights, the guardrail and action-threshold config hashes, the metrics, success criteria and
+  bootstrap plan, and the look count; `make evaluate-frozen ARGS="--split fresh ..."` refuses unless that
+  manifest is committed, unchanged and still matching, and counts only `confirmatory` looks for the period.
+- **Which 30-day model to serve is still your decision; pinning it is built.** `configs/model.yaml`
+  `serving.pinned` names a `frozen_runs/` folder (`src/models/pinned.py`); while it is `null`,
+  `score-fleet` and the agent load the latest 30-day training run (`6ea7a5bc`) and log that they are
+  unpinned. The candidates are `frozen_runs/6ea7a5bcfb954deeb4a4208e4d802744` (the LightGBM two-stage,
+  59.9% at 13.3% on Q3) and the stacked scorers `frozen_runs/stack_chrono_h30_seed{0,1,2}/` (55.4% at 16.2%,
+  3-seed mean; separate fits from the `6ea7a5bc` models, 400-tree Stage 1s against 339). A stack pin is
+  scored with `--model-dir`; the run-id paths refuse it.
 - **Not run under strict separation:** the 44- and 60-day horizons (`make train` refuses them: their gaps
   are longer than the 30-day embargo), the merged approach (LSTM, TCN, AFT blends), and a comparison with
   the drive-holdout run at a matched false-alarm rate.
@@ -4271,8 +4275,9 @@ stage's peak memory was not recorded here (the estimate was 5-7 GB).
 - **No untouched period.** Q3 2026 was used as a test set (Section 1.1.4);
   the choices examined on it (0.8 net, survival Stage 2, horizon) are
   descriptive and unconfirmed. The rules new data must apply are in
-  `docs/q3_horizon_and_cascade_run.md` section 6. `evaluate_frozen.py` needs a
-  sealed-split date cap before any quarter is sealed again.
+  `docs/q3_horizon_and_cascade_run.md` section 6. The fresh Q4 2026 test is
+  prepared (checklist below). `evaluate_frozen.py` now caps both the sealed and
+  the fresh split at the last day of data minus the horizon (2026-12-03).
 - **Stacked Stage 2 (LightGBM + Cox) was run and not adopted** (2026-11-06,
   Section 1.1.4a): at the same number of drives flagged it catches about 4 to 11
   more failing drives than LightGBM at K <= 500 in 3 / 3 seeds in every horizon,
@@ -4320,6 +4325,36 @@ stage's peak memory was not recorded here (the estimate was 5-7 GB).
 - **The earlier frozen run (2026-10-09) is not in this repository's MLflow
   store.** It was made on the data machine, and `data/audit/` holds no report
   for it. Re-running `make train` locally will not reproduce it.
+
+### 8.1 The fresh Q4 2026 test: the order of steps (ADR 0008)
+
+Prepared on 2026-12-03; nothing below has been run. Backblaze publishes Q4 2026 in early 2027.
+Every step before 5 must happen before any Q4 data is on disk; `preregister_fresh_test.py`
+refuses once the label table has a row dated 2026-10-01 or later.
+
+1. **Choose the model.** Set `configs/model.yaml` `serving.pinned` to one `frozen_runs/` folder
+   (candidates above) and commit it. The choice is the one decision this test cannot make for you.
+2. **Dry run.** `uv run python scripts/preregister_fresh_test.py --period q4_2026` prints the
+   manifest: check the model, thresholds, window (2026-10-01 to 12-31, capped at the last day of
+   data minus 30 days) and success criteria (68% precision at >= 10% recall, per drive).
+3. **Register.** Add `--write`, then commit `preregistration/q4_2026/manifest.json` on its own.
+   After this, do not change the pinned folder, `configs/guardrails.yaml` or
+   `configs/agent.yaml` `action_thresholds`: the evaluation refuses a mismatch.
+4. **Check.** `make check-splits` passes and `make test-looks` shows 0 confirmatory looks.
+5. **Add the data.** Move `Q4_2026` from `configs/data.yaml` `download.backblaze.staged_quarters`
+   into `quarters`, set `sources.backblaze.end_date` to 2026-12-31, then
+   `make download-backblaze ingest-backblaze build-silver build-features build-labels`. Rows from
+   2026-10-01 are labelled split `fresh`; nothing that trains or selects reads them.
+6. **Assemble the frame, without training.**
+   `uv run python pipelines/train_model.py --stage assemble --work-dir data/tmp/fresh_frame`.
+   Do not run `make train`: a new run would not be the registered model.
+7. **Evaluate once.**
+   `make evaluate-frozen ARGS="--split fresh --period q4_2026 --frame data/tmp/fresh_frame/frame.parquet"`.
+   The model comes from the manifest. The look is logged as `confirmatory` before the result is
+   written to `data/audit/frozen_evaluations/fresh_q4_2026__<model>.json`; a second call refuses.
+8. **Report it as it comes out**, against the registered criteria, interval included. Choices
+   examined on Q3 (net, Stage 2, horizon) are judged only by the comparative rules in
+   `docs/q3_horizon_and_cascade_run.md` section 6, whose hash the manifest records.
 
 ## 9. Reference: key config values
 

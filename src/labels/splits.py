@@ -21,11 +21,15 @@ def add_chronological_split(
     validation_end: str | dt.date,
     date_column: str = "date",
     sealed_start: str | dt.date | None = None,
+    fresh_start: str | dt.date | None = None,
+    fresh_split: str = "fresh",
 ) -> pl.DataFrame:
     """Adds a `split` column: "train" up to `train_end`, "validation" up to
     `validation_end`, "test" afterwards. From `sealed_start` on, rows are
-    "sealed": a final window that no model choice may look at. Only the
-    frozen-model evaluation (pipelines/evaluate_frozen.py) reads it, once."""
+    "sealed": a final window that no model choice may look at. From
+    `fresh_start` on (configs/model.yaml `fresh_test.start`), rows are "fresh":
+    the pre-registered test period, read once by pipelines/evaluate_frozen.py
+    and by nothing that trains or selects."""
     train_end = _to_date(train_end)
     validation_end = _to_date(validation_end)
 
@@ -40,6 +44,12 @@ def add_chronological_split(
         split_expr = (
             pl.when(pl.col(date_column) >= _to_date(sealed_start))
             .then(pl.lit("sealed"))
+            .otherwise(split_expr)
+        )
+    if fresh_start is not None:
+        split_expr = (
+            pl.when(pl.col(date_column) >= _to_date(fresh_start))
+            .then(pl.lit(fresh_split))
             .otherwise(split_expr)
         )
 
@@ -167,6 +177,42 @@ def first_test_date(model_config: dict) -> dt.date | None:
     if splits.get("test_split") == "sealed" and sealed_start is not None:
         return sealed_start if start is None else max(start, sealed_start)
     return start
+
+
+def fresh_test_settings(model_config: dict) -> dict | None:
+    """`fresh_test` from configs/model.yaml, or None when absent."""
+    block = model_config.get("fresh_test")
+    return dict(block) if block else None
+
+
+def fresh_start(model_config: dict) -> dt.date | None:
+    """First date of the fresh test period (`fresh_test.start`), or None."""
+    block = fresh_test_settings(model_config)
+    return dt.date.fromisoformat(str(block["start"])) if block and block.get("start") else None
+
+
+def capped_end(period_end: dt.date | None, last_data_day: dt.date, horizon_days: int) -> dt.date:
+    """The last row a single-shot evaluation may read: the period's end, but no later
+    than `horizon_days` before the last day of data. A later row's label is not fully
+    observed: it keeps a positive label when the drive fails, but has none (and is
+    dropped) when it does not, which would add failing drives with no healthy rows
+    beside them."""
+    cap = last_data_day - dt.timedelta(days=horizon_days)
+    return cap if period_end is None else min(period_end, cap)
+
+
+def evaluation_date_cap(
+    model_config: dict, split: str, last_data_day: dt.date, horizon_days: int
+) -> dt.date:
+    """`capped_end` for a frozen evaluation split: the sealed split ends at
+    `splits.observation_end` (or the last day of data), the fresh split at
+    `fresh_test.end`."""
+    if split == "sealed":
+        end = split_boundary(model_config, "observation_end")
+    else:
+        block = fresh_test_settings(model_config) or {}
+        end = dt.date.fromisoformat(str(block["end"])) if block.get("end") else None
+    return capped_end(end, last_data_day, horizon_days)
 
 
 def feature_stats_cutoff(model_config: dict) -> dt.date | None:

@@ -70,7 +70,8 @@ from src.agent.point_in_time import (
 from src.labels.splits import first_date_after_validation
 from src.logging_config import configure_logging, get_logger
 from src.models.access_log import record_test_access
-from src.models.trained_thresholds import action_thresholds_for_run, latest_run_id_for_horizon
+from src.models.pinned import resolve_serving_run_id
+from src.models.trained_thresholds import action_thresholds_for_run
 from src.resource_limits import apply_memory_limit_from_config
 
 DATA_CONFIG_PATH = Path("configs/data.yaml")
@@ -267,8 +268,11 @@ def main(argv: list[str] | None = None) -> None:
         import mlflow
 
         mlflow.set_tracking_uri(model_config["mlflow"]["tracking_uri"])
-        run_id = args.run_id or latest_run_id_for_horizon(
-            model_config["mlflow"]["experiment_name"], horizon
+        run_id = resolve_serving_run_id(
+            model_config["mlflow"]["experiment_name"],
+            horizon,
+            model_config=model_config,
+            run_id=args.run_id,
         )
         thresholds = action_thresholds_for_run(run_id, agent_config["action_thresholds"])
     logger.info("point_in_time_thresholds", run_id=run_id, thresholds=thresholds)

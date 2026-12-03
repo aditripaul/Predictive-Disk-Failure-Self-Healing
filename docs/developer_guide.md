@@ -118,7 +118,7 @@ would fail with "ruff: command not found."
 | `make recall-policy` | Daily replay of a recall-first alerting policy (warn net plus nested tiers) over a packed score table (`src/agent/recall_replay.py`; runbook 4.11) |
 | `make pack-merged-scores` / `unpack-merged-scores` | Pack a `train-merged` score table into parts under 50 MB for git and rebuild it exactly (`src/models/score_pack.py`) |
 | `make score-fleet` | Batch-scores the current fleet with the latest MLflow run for `primary_horizon_days` (and that run's second-stage model and tier thresholds, when it has them); writes `data/audit/predictions/` (§5.8) |
-| `make evaluate-frozen` | Scores the sealed split, once, against a frozen run: `ARGS="--run-id <id> --split sealed"`. Writes `data/audit/frozen_evaluations/` and refuses a repeat (§5.14) |
+| `make evaluate-frozen` | Scores the sealed split, once, against a frozen run: `ARGS="--run-id <id> --split sealed"`; or the pre-registered fresh period: `ARGS="--split fresh --period q4_2026 --frame F"` (ADR 0008). Writes `data/audit/frozen_evaluations/` and refuses a repeat (§5.14) |
 | `make plots` | Renders performance plots (calibration, ROC curves, feature importance, failures by drive family, class imbalance, metric comparison; SHAP when enabled) to `data/audit/plots/` (§5.9) |
 | `make final-report` | `pipelines/generate_final_report.py` - aggregates chaos/latency/model reports, the goal status against `configs/model.yaml` and the plot list; runs `make plots` first |
 | `make agent-demo` | One MAPE-K cycle against the hardcoded demo fleet (§6) |
@@ -1389,8 +1389,28 @@ split is a second comparison. If you genuinely need to re-run one (a bug in
 the scoring path, say), delete the file deliberately - the refusal is there
 to make that a decision rather than an accident.
 
-**The run must be frozen before the data it is scored on arrives.** This is
-the part no code can enforce. `docs/model_status_and_runbook.md` section 1.4
+**The fresh split** (`--split fresh --period q4_2026`; ADR 0008). Rows from
+`fresh_test.start` (2026-10-01) are labelled `split="fresh"`. The evaluation
+takes its model from the pre-registered manifest
+(`preregistration/<period>/manifest.json`, written by
+`scripts/preregister_fresh_test.py --write`), never from the command line, and
+refuses unless the manifest is committed, unchanged and still matches every
+file it hashes (`src/models/preregistration.py`), and unless the period has no
+`confirmatory` look yet. The look is logged as `confirmatory` with the
+manifest's sha256. A stacked scorer (`--model-dir`, or a stack pin) is scored
+from its own folder and has no calibrator. Both splits are capped at the last
+day of data minus the horizon. The steps, in order, are in
+`docs/model_status_and_runbook.md` Section 8.1.
+
+**The pinned model** (`src/models/pinned.py`). `configs/model.yaml`
+`serving.pinned` names one `frozen_runs/` folder; `score-fleet`, the agent's
+thresholds, `agent-fleet` and `agent-pit` then load it instead of the latest
+30-day run (an explicit `--run-id` still wins; other horizons keep their own
+latest run). It ships `null`, which keeps the old behaviour with a warning.
+
+**The run must be frozen before the data it is scored on arrives.** For the
+sealed split this is the part no code can enforce; for the fresh split the
+manifest enforces it. `docs/model_status_and_runbook.md` section 1.4
 names the run frozen for a sealed quarter, which must not be retrained; retraining and then scoring
 the sealed quarter would quietly turn it into another validation set.
 

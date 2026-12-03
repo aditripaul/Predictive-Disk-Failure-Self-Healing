@@ -18,7 +18,7 @@ import polars as pl
 from pandera import Check
 from pandera.polars import Column, DataFrameSchema
 
-KNOWN_SPLITS = ("train", "validation", "test", "sealed")
+KNOWN_SPLITS = ("train", "validation", "test", "sealed", "fresh")
 KNOWN_SPLIT_STRATEGIES = ("chronological", "drive_holdout")
 
 

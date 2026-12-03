@@ -392,6 +392,39 @@ merged_models:
   # The blend `make agent-fleet ARGS="--scores-path ..."` acts on.
   agent_ensemble: lgbm_lstm_aft_tcn
 
+# The model scoring and the agent serve (src/models/pinned.py). null: the latest MLflow
+# training run for primary_horizon_days, with a warning, so the next `make train` changes
+# it. Set to one folder under frozen_runs/ (its checksum file fixes every file):
+#   frozen_runs/6ea7a5bcfb954deeb4a4208e4d802744   the LightGBM two-stage (MLflow run)
+#   frozen_runs/stack_chrono_h30_seed0              the stacked cascade (pass as --model-dir)
+# Pre-registering the fresh test (below) refuses while this is unset. Choosing it is a
+# decision for the record (docs/adr/0008-fresh-test-preregistration-and-look-counting.md).
+serving:
+  pinned: null
+
+# The fresh test: the first period no model choice has seen (ADR 0008). Q3 2026 has
+# logged model-selection looks (make test-looks), so it cannot confirm anything.
+# Prepared, not run: no Q4 2026 data is downloaded. Rows dated on or after `start`
+# are labelled split "fresh" by build-labels; no training or selection path reads
+# them (make check-splits). Scored once, by
+#   make evaluate-frozen ARGS="--split fresh --period q4_2026 --frame ..."
+# and only against the committed, unchanged manifest that
+# scripts/preregister_fresh_test.py writes (runbook Section 8 has the checklist).
+fresh_test:
+  period_id: q4_2026
+  split_name: fresh
+  start: "2026-10-01"
+  # Last day of the period's data. Rows are capped at min(end, last day of data -
+  # horizon_days): a later row's label is not fully observed.
+  end: "2026-12-31"
+  horizon_days: 30
+  manifest_path: preregistration/q4_2026/manifest.json
+  max_looks: 1
+  bootstrap:
+    unit: drive
+    n_boot: 1000
+    confidence: 0.95
+
 mlflow:
   tracking_uri: sqlite:///mlflow/mlflow.db
   experiment_name: disk-failure-prediction
