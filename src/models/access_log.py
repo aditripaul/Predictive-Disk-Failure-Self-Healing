@@ -14,7 +14,10 @@ Each entry has a kind:
 - `confirmatory`: the single pre-registered look at a fresh period.
 
 Entries written before kinds existed carry no `kind` field; `classify_access`
-assigns one when the log is read, so the history is never rewritten.
+assigns one when the log is read, so the history is never rewritten. The demo
+callers are recognised by name (a `demo_replay*` variant, a `*_demo` run id)
+even when an entry says `selection`: that is the default, written by any caller
+that did not choose a kind, so it does not show that the look chose anything.
 """
 
 from __future__ import annotations
@@ -32,9 +35,10 @@ DEFAULT_LOG = Path("data/audit/test_access_log.jsonl")
 AccessKind = Literal["selection", "demo", "confirmatory"]
 ACCESS_KINDS: tuple[AccessKind, ...] = get_args(AccessKind)
 
-# Demo callers that predate the `kind` field: their old entries are demo looks.
-LEGACY_DEMO_VARIANTS = frozenset({"demo_replay", "demo_replay_live"})
-LEGACY_DEMO_RUN_SUFFIX = "_demo"
+# Demo callers, recognised by name: `demo_replay`, `demo_replay_live`,
+# `demo_replay_scores`, and point-in-time runs labelled `..._demo`.
+DEMO_VARIANT_PREFIX = "demo_replay"
+DEMO_RUN_SUFFIX = "_demo"
 
 
 def _git_sha() -> str | None:
@@ -85,13 +89,14 @@ def record_demo_access(
 
 
 def classify_access(entry: Mapping[str, Any]) -> AccessKind:
-    """The kind of one log entry: its `kind` field, or for older entries the demo rule."""
+    """The kind of one log entry. An explicit `demo` or `confirmatory` stands; otherwise
+    (no kind, or the default `selection`) a demo caller's name makes it `demo`."""
     kind = entry.get("kind")
-    if kind in ACCESS_KINDS:
+    if kind in ("demo", "confirmatory"):
         return cast(AccessKind, kind)
-    if entry.get("variant") in LEGACY_DEMO_VARIANTS:
+    if str(entry.get("variant") or "").startswith(DEMO_VARIANT_PREFIX):
         return "demo"
-    if str(entry.get("run_id") or "").endswith(LEGACY_DEMO_RUN_SUFFIX):
+    if str(entry.get("run_id") or "").endswith(DEMO_RUN_SUFFIX):
         return "demo"
     return "selection"
 
