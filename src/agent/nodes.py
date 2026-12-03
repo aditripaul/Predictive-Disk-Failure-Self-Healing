@@ -218,7 +218,13 @@ def make_human_review_node(deps: AgentDependencies):
     "comment": str | None})` continues execution from directly after the
     `interrupt()` call - this is what makes "approve/reject resumes the
     LangGraph workflow" (docs/project_plan.md Phase 10 exit criteria) real
-    rather than a dead end."""
+    rather than a dead end.
+
+    A resume carrying `"timeout_fallback": "<tier>"` is the review-timeout sweep
+    (`AgentOrchestrator.expire_overdue`): the review's SLA ran out, so the agent
+    acts on the weaker of the proposed tier and the fallback
+    (`src/agent/human_review_timeout.py`). A blocked drain becomes a cordon; a
+    proposed warning stays a warning, never escalated."""
 
     def human_review(state: AgentState) -> dict[str, Any]:
         decision = interrupt(
@@ -228,16 +234,40 @@ def make_human_review_node(deps: AgentDependencies):
                 "fleet_snapshot_id": state.get("fleet_snapshot_id"),
             }
         )
-        approved = bool(decision.get("approved"))
-        return {
+        update: dict[str, Any] = {
             "human_review_required": False,
-            "human_decision": "approved" if approved else "rejected",
             "human_review_operator_id": decision.get("operator_id"),
             "human_review_reason_code": decision.get("reason_code"),
             "human_review_comment": decision.get("comment"),
         }
+        fallback = decision.get("timeout_fallback")
+        if fallback:
+            tier = weaker_tier(state["proposed_action"]["proposed_action"], fallback)
+            update["human_decision"] = "timed_out"
+            update["guardrail_result"] = {**state["guardrail_result"], "final_action": tier}
+        else:
+            update["human_decision"] = "approved" if decision.get("approved") else "rejected"
+        return update
 
     return human_review
+
+
+#: Ascending strength of the tiers that act on a drive.
+ACTING_TIER_ORDER = (
+    ActionTier.MONITOR.value,
+    ActionTier.WARN.value,
+    ActionTier.CORDON.value,
+    ActionTier.MIGRATE.value,
+    ActionTier.DRAIN.value,
+)
+
+
+def weaker_tier(proposed: str, fallback: str) -> str:
+    """The weaker of two tiers. A tier outside the order (`human_review`, which
+    acts on nothing itself) gives way to the fallback."""
+    if proposed not in ACTING_TIER_ORDER:
+        return fallback
+    return min(proposed, fallback, key=ACTING_TIER_ORDER.index)
 
 
 def make_execute_node(deps: AgentDependencies):

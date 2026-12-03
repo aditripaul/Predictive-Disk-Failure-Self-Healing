@@ -1738,7 +1738,8 @@ Endpoints:
 | `GET /api/v1/fleet/state` | Last reported fleet snapshot (404 if none yet) |
 | `GET /api/v1/predictions/latest` | Last cycle's per-drive predictions |
 | `GET /api/v1/actions/pending` | Approval queue |
-| `POST /api/v1/actions/{id}/approve` `/reject` | Resumes the paused thread |
+| `POST /api/v1/actions/{id}/approve` `/reject` | Claims the action (409 if already decided or expired), settles the guardrail counters, resumes the paused thread (502 if the resume raises; the decision stands) |
+| `POST /api/v1/actions/{id}/retry-resume` | Finishes a decided action whose resume failed; safe to repeat |
 | `GET /api/v1/audit/decisions` | Full decision history |
 | `GET /api/v1/audit/decisions/export?format=csv\|parquet` | Decision history as a downloadable file |
 | `GET /api/v1/analytics/failure-rate-by-model-family?horizon_days=N` | DuckDB analytics over the gold Parquet layer |
@@ -2071,29 +2072,35 @@ Safety-critical defaults:
 
 Operational hardening still needed for production:
 
-- **No authentication on the FastAPI service at all** - every endpoint,
-  including `/api/v1/actions/{id}/approve|reject`, is open to any caller who
-  can reach the port. `operator_id`/`reason_code` are unverified free-text
-  fields, not derived from an authenticated identity.
-- **No locking around concurrent requests.** `InMemoryAuditStore.decide_action`
-  does a check-then-act on `action.status` with no lock; two concurrent
-  approve/reject calls (or two concurrent `/agent/run-cycle` calls with the
-  same `thread_id`) can both pass the check before either writes, and both
-  end up calling `self.app.invoke(...)` against the same LangGraph thread
-  concurrently. FastAPI's sync routes run in a thread pool, so this is a real
-  exposure, not theoretical.
+- **No authentication on the FastAPI service, by decision**
+  (`docs/adr/0007-no-authentication-on-the-approval-api.md`). Every endpoint, including approve/reject, is open to any
+  caller who can reach the port, so `make api` binds 127.0.0.1 (`API_HOST`
+  overrides it). `operator_id`/`reason_code` are self-asserted. The ADR lists
+  what a real deployment needs (OIDC or mTLS, identity-derived operator ids,
+  role-based approval, TLS).
+- **Concurrent requests are locked on one host.** `claim_action`
+  (`src/api/store.py`) moves an action out of `pending` atomically (`BEGIN
+  IMMEDIATE` in SQLite, a lock in memory), so of N concurrent decisions one
+  wins and the rest get 409; the review-timeout sweep claims the same way.
+  `AgentOrchestrator` runs one invocation at a time per thread id, in-process.
+  Across hosts neither holds: that needs a shared database and Redis counters.
+- **Resume failures are recoverable.** The claim stores the resume payload and
+  `resume_state` (`none -> pending_resume -> resumed | failed`). A resume that
+  raises marks the action `failed` with the error and `_decide()` returns 502;
+  `POST .../retry-resume` resumes it again (from the review, or from the last
+  checkpoint if a later node raised). A process that dies between finishing a
+  thread and writing its decision is marked resumed on retry, not re-recorded.
 - **No FastAPI exception handlers.** `run_cycle()` has no try/except at all;
   any exception inside `predictor`/`executor`/`validator`/`guardrail_evaluator`
-  produces a raw unhandled-exception 500. `_decide()` only catches
-  `KeyError`/`ValueError`; anything else also leaks a raw 500.
+  produces a raw unhandled-exception 500. `_decide()` catches
+  `KeyError` (404), `ValueError`/`ActionConflict` (409) and `ResumeFailed` (502).
 - The audit trail now persists (`SQLiteAuditStore`, §10), but nothing prunes
   or rotates it, and the fleet-state/prediction caches are still
   process-local by design.
 - No containerization (no Dockerfile/compose), no `.env`/secrets-management
   pattern, no health-check endpoint (`GET /health`), no CORS/rate-limiting.
-- `SQLiteAuditStore` writes on the request thread with no lock of its own; it
-  relies on SQLite's own locking, which is correct for one process but is not
-  the concurrency story a multi-instance deployment needs (the same caveat as
-  the in-memory check-then-act above).
+- `SQLiteAuditStore` holds one connection per process behind a lock and reads
+  every call from the database, so the API and the sweep job agree; it is
+  correct for processes on one host, not for several hosts.
 - No coverage threshold is enforced anywhere (`pytest-cov` is installed but
   only invoked via the local-only `make coverage`, not in CI).

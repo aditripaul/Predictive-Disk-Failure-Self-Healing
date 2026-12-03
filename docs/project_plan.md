@@ -52,7 +52,7 @@ Each phase includes:
 | 7 Guardrails | Done | 6 hard pre-action, 3 soft and 2 post-action rules; every one of 2,000 evaluations under 500 ms; drain and rate counters reserved atomically, in SQLite by default (durable, shared on one host) or Redis | Drains are 4-hour leases, so an unreported completion frees its slot |
 | 8 Simulator and chaos | Done | Fleet simulator; chaos tests for stale telemetry, correlated multi-drive failure, action timeout, human-review timeout and guardrail latency | Trajectory-morphed synthetic telemetry was not built |
 | 9 Reliability checker | Partly | Trust score, veto, audit records | Batch resolution and drift checks are not scheduled |
-| 10 Dashboards and HITL | Done, not hardened | FastAPI approval queue and audit API, Streamlit dashboards | No authentication, no request locking |
+| 10 Dashboards and HITL | Done; locked on one host | FastAPI approval queue and audit API, Streamlit dashboards; each action decided once (atomic claim; concurrent decisions get 409), failed resumes retryable, guardrail counters settled on each decision | No authentication, by decision (ADR 0007): localhost only, `operator_id` self-asserted |
 | 11 Evaluation and report | Partly | Final report (`docs/report.md`); a point-in-time evaluation of the agent's policy; a test on the chronological split's test period (2026-07-17 to 08-31, in Q3 2026) | Cross-dataset evaluation out of scope (ADR 0006); loop cycle time not measured; the sealed quarter became the Q3 test set on 2026-11-06 and has 146 logged model-selection test looks (`data/audit/test_access_log.jsonl`; plus 9 demo looks as of 2026-12-03, counted apart; `make test-looks`), so no untouched period remains |
 
 ## 0.3 Evaluation matrix (Phase 11): outcome
@@ -116,7 +116,7 @@ Each phase includes:
 | 9 | Meaningful provisional and final trust scores | **Partly**: both exist; final scores are resolved on demand, not on a schedule, and separation between decision classes was never measured |
 | 10 | Trust scores veto unsafe decisions | Met |
 | 11 | Every decision explainable and auditable | Met; SHAP explains Stage 1 only |
-| 12 | Dashboards | Met for the demonstration fleet; no authentication |
+| 12 | Dashboards | Met for the demonstration fleet; no authentication, by decision (ADR 0007) |
 | 13 | Chaos and replay robustness | Met |
 
 The Phase 5 exit criterion "validation precision >= 95%" fails: validation

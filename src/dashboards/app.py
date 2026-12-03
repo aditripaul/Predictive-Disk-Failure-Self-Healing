@@ -40,12 +40,20 @@ def _get(path: str, *, empty_on_404: bool = False) -> dict:
 
 
 def _post(path: str, body: dict) -> dict:
+    """Shows the API's own message on failure: 409 (already decided or
+    expired), 502 (decision kept, resume failed: use Retry below)."""
     try:
-        response = requests.post(f"{API_BASE_URL}{path}", json=body, timeout=5)
+        response = requests.post(f"{API_BASE_URL}{path}", json=body, timeout=30)
         response.raise_for_status()
         return response.json()
     except requests.RequestException as exc:
-        st.error(f"Request failed: {exc}")
+        detail = None
+        if exc.response is not None:
+            try:
+                detail = exc.response.json().get("detail")
+            except ValueError:
+                detail = None
+        st.error(f"Request failed: {detail or exc}")
         return {}
 
 
@@ -102,17 +110,23 @@ with tab_approvals:
             comment = st.text_area("Comment (optional)", key=f"comment_{action['action_id']}")
             col_approve, col_reject = st.columns(2)
             if col_approve.button("Approve", key=f"approve_{action['action_id']}"):
-                _post(
+                if _post(
                     f"/api/v1/actions/{action['action_id']}/approve",
                     {"operator_id": operator_id, "reason_code": reason_code, "comment": comment},
-                )
-                st.rerun()
+                ):
+                    st.rerun()
             if col_reject.button("Reject", key=f"reject_{action['action_id']}"):
-                _post(
+                if _post(
                     f"/api/v1/actions/{action['action_id']}/reject",
                     {"operator_id": operator_id, "reason_code": reason_code, "comment": comment},
-                )
-                st.rerun()
+                ):
+                    st.rerun()
+
+    st.subheader("Retry a failed resume")
+    retry_id = st.text_input("Action ID whose approval or rejection returned 502")
+    if st.button("Retry") and retry_id:
+        if _post(f"/api/v1/actions/{retry_id}/retry-resume", {}):
+            st.success(f"Resumed {retry_id}.")
 
 with tab_audit:
     decisions = _get("/api/v1/audit/decisions").get("decisions", [])

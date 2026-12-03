@@ -2241,7 +2241,9 @@ same claim, and this project had, for a time, only checked the first one.
   node and quorum rules are implemented and tested, but the demonstration
   wiring supplies no node or replication state, so they cannot fire there.
 - **Simulation only.** No action touches real hardware, and the API has no
-  authentication of any kind. The approval queue, decision trail and
+  authentication, by decision (ADR 0007; it listens on localhost only).
+  Concurrent decisions on one action are locked and a failed resume can be
+  retried. The approval queue, decision trail and
   guardrail violations are written through to SQLite and survive a restart;
   the last fleet snapshot and prediction list are not, since each cycle
   rebuilds them. Nothing sweeps the queue for reviews that have missed their

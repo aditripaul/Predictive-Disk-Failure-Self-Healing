@@ -32,7 +32,9 @@ def _route_after_plan(state: AgentState) -> str:
 
 
 def _route_after_human_review(state: AgentState) -> str:
-    return "execute" if state.get("human_decision") == "approved" else "rejected"
+    # "timed_out": the review SLA ran out and the plan fell back to a weaker
+    # tier (make_human_review_node), which runs.
+    return "execute" if state.get("human_decision") in ("approved", "timed_out") else "rejected"
 
 
 def build_agent_graph(
@@ -79,8 +81,8 @@ def compiled_agent(
 ):
     """Context manager yielding a compiled, checkpointed graph, e.g.:
 
-        with compiled_agent(deps) as app:
-            app.invoke({}, config={"configurable": {"thread_id": "fleet-1"}})
+    with compiled_agent(deps) as app:
+        app.invoke({}, config={"configurable": {"thread_id": "fleet-1"}})
     """
     graph = build_agent_graph(deps, plan_kwargs=plan_kwargs)
     with SqliteSaver.from_conn_string(checkpoint_path) as checkpointer:
