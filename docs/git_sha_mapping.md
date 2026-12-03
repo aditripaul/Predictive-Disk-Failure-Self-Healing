@@ -1,10 +1,14 @@
 # Git SHA mapping
 
-The history from commit `3be56dd` onward was rewritten. Commit SHAs cited in run
-records (for example `data/audit/test_access_log.jsonl`, frozen-run reports,
-`data/audit/*` tables) and in the docs refer to the pre-rewrite history. Look them
-up here to find the equivalent commit in the current history. Commits before
-`3be56dd` are unchanged.
+The history from commit `3be56dd` onward was rewritten, and later commits from the
+`muj` remote are cherry-picked onto this history. Commit SHAs cited in run records
+(for example `data/audit/test_access_log.jsonl`, frozen-run reports,
+`data/audit/*` tables) and in the docs can refer to the pre-rewrite or `muj`
+history. Look them up here to find the equivalent commit in the current history.
+Commits before `3be56dd` are unchanged.
+
+The Subject column shows the subject in the current history. For rewritten merge
+commits, and for `556458f`, it differs from the old commit's subject.
 
 | Old SHA | New SHA | Subject |
 |---|---|---|
@@ -93,3 +97,62 @@ up here to find the equivalent commit in the current history. Commits before
 | `793401492a2b3ad374e374d15d472e96ee8320f3` | `946a181543bd44d8abaed3de5802b6143277aa9f` | Write repo-relative paths in logs: scrubber and logging hooks |
 | `1c63e9b2c0e2775ca4bec9498b557a00b09fa5eb` | `ca769fd810684574359bbd17ab0b83e03b8e6f15` | Track the run logs under data/audit with repo-relative paths |
 | `0f073969ad4af8e6b770c65dcc2238147a990c8f` | `0046c3f3bb4e602856d0c05c844237429a14745a` | Merge the Knowledge component for the MAPE-K agent |
+| `ba6936486c196d2d1dbb0dfda15d43f27016528e` | `9f8c5cd8087f4edb9c71a8533db9ec2d742e0736` | Set hysteresis_cycles_required to 1, as ADR 0003 recommends |
+| `07fa4e5187247cafbcfe5035d6a9c63573009240` | `e8be841ce7cc78c2c20adb6a68b1093f1b137ba6` | Docs: list the newer docs and ADR 0004 in the README, document the knowledge store and missing make targets, refresh stale model.yaml comments |
+| `ec3e0839eff95d344e47a5335ca86c7f6f9cb5df` | `1c5fb63cf5e5f9a804a70aa4822f1a72fba74d44` | Pin Python to 3.12 and cap requires-python below 3.15 |
+| `b53a5d0e03485c9ed849aad97097d53662a0b95c` | `591c63df7e42155de7d86a3d8f6c53a2933f25d3` | Docs: date the runbook header 2026-11-07; note that migrate and drain are unreachable in agent.yaml |
+| `4891785cacbb472edbb2f4b7e4a35e50db476c31` | `91a9b1e31530f21a1f7c1418159f6bf1909f0a44` | Regenerate uv.lock for the Python < 3.15 cap |
+| `3a854b4a2fc1df0b60e9bdf53d60a125d1c1bfdd` | `4abe219bd0f495d77c74f9310a094527105b3e14` | Revise the goal to 68% precision at >= 10% recall on the stacked cascade |
+| `20dea193d255494ba6c6a4e6805c6fb23350f633` | `ff883fef94c31528f1e350fe32d1aa42bcfd8ce2` | Document the splits: all windows run, the separation rules, a proposed chronological split |
+| `97c4c6c031cd512578c8f8a0b562ad3ae0dcc51e` | `e726308ef72ec87f61feb3b46c8a761ecd55e876` | Opt-in strict separation of train, validation and test |
+| `4e37458633a5a9d4fbf5d9df660cc383aa9feec5` | `52d3b47ce31870e3783c7ea5b9d3aeee34d6ffc7` | Switch the config to the chronological split with gaps; adapt consumers; document the run |
+| `d7b2888b807cc1d2f6c118512c126fa7427078e9` | `b26eb0be2adb9f511f54917dafa2df4a86dd5cb5` | Make the chronological split run reproducible: make chrono-run, its steps, the figure script |
+| `a6d18d698ef50997da01584cc5e2e22ace4e9f36` | `1bc258ef3187ab51bc5121b0f01dd93c5d88f516` | Add the outputs of the chronological split run (2026-11-10) |
+| `27f9e550118d984d6935745f2cb8f10610781663` | `ff2acacf921addd9e52c79428d388fc332a106d6` | Runbook 1.1.9: the chronological run's result, discussion and plots |
+| `72288947ce340bbb619598ecb4ec9c44c6a7540a` | `4ad856c90e2e52264993667b62b1b5b27bca277f` | Freeze the chronological split run (MLflow 6ea7a5bc, tag chrono_h30) |
+| `89a24e6dccd8a8dfd18871bb0f8950ac3745e699` | `a976e6b39c4d0866a693f58832f205da260e6140` | Save the Stage 2 variants and the stack when the experiment runs |
+| `b1a80567ec9720e4ea0723ac87076636e16895fe` | `13b543644f1c6832d8e35b3f33b27a2efa5b745e` | Freeze the 30-day stack and its Stage 2 variants on the chronological split |
+| `7715c56f0773f8afc9f9eb2da4d12514fd1509be` | `53f3b32f4cbfc66365c2a0d74ee7456abf1316a8` | Track all three seeds' stacks: re-run the Stage 2 experiment with the models saved |
+| `dcd1e221adbcc92125d31abf7a31e43a3ff46e70` | `5c717e72c326df3aa66a1c15110695d33268c3cb` | Freeze seeds 1 and 2 of the 30-day stack; the chronological split is built; drop the holdout comparison |
+| `a6ac757af97ec4e198b9d8d588b4f9e17f9ebfc7` | `9b344bf7c5891e52255b35c1ef56be694bb7ebe4` | Runbook: embed every tracked figure; 36 were missing |
+| `81cc599f1a1f8bc7726beef9c0fbe2a1dd216c5d` | `58c069f6d45eb089014e7d5c5773249ca427af2b` | Runbook 1.1.9: counts for every Stage 2 variant at every recall level |
+| `693e74198a45a00313fc88d5355262d7c1875625` | `cd3591b122dba8ecd602ef705fe30316131920a0` | Runbook 1.1.9: bring the section up to date |
+| `08929e029cc549bfdd5db53052b2bcd3d69509e8` | `c6c5d4103a398d31389302bceeed94e890bc1bfd` | Project report: add the chronological split run of runbook 1.1.9 |
+| `b5231b959ed9f14156162dc9ddd71a5fb149b8e2` | `ec65fdc9ed5fe351fb981f6faa626e7a9bfc063f` | Project report: the current model is the chronological run (runbook 1.1.9) |
+| `553770bb11dd21652c2358a87c38337ba5955c26` | `8e0f52dfd3872ff9bb20486174e9dd96955e695e` | Docs: the chronological run (runbook 1.1.9) is the current model everywhere |
+| `eb2e873f54b01cc0152ec81f3a4a6a1dd8305077` | `009ecd9bf0dfa76c11f86226fac81b8740fe8512` | Figures: timeline shows only the chronological run (1.1.9); train figures and alt text relinked under docs/figures |
+| `dd4b0087b1520c1e7160f0487c341bd0b7409c8d` | `9e3fd43cfa8cf3a9bc632f301c1e987b3e6e6661` | Chronological run: point-in-time baseline and knowledge store (runbook 1.1.9) |
+| `31bd31d7ee9289307edb1a8e1cdd0ab9dd8dc33d` | `0761e348d9107f3b49ab9fa9356b45a6b58099d2` | Runbook 1.2 and 1.4 to 1.7: bring up to date with the chronological run |
+| `b20ea4103c133972b5f7a452532fc2035657db94` | `9edbaa49667993dfea3988e127c9eb13f789ab7c` | Runbook 1.3: calibration of the current model, with a figure; 1.7 and 1.1.9 corrections |
+| `e669a843ff67aa92e7e468f54384af9b94a3f4de` | `14e5353d383afd0574269752fd2c778dc591076f` | Bring the report, runbook and guides up to date with the chronological run |
+| `2a809abc5a1eb7da252f22febe9511b7218d2307` | `e0415204542e1e60641f63fec209c238810bddbc` | Cost model inputs and what the lift tiers assume (runbook 1.9) |
+| `b5995686eafede2c6d0dbcb172c9d37db71b538f` | `67a99b57cf27af2097dc420588e10154f6ce62d2` | Docs: cost model everywhere it belongs; runbook figures under docs/; 1.9 and report on the frozen chronological run |
+| `556458fe877e52dfdeefde94960d054947cbb5d4` | `c0dac3d0d309aa1259d250c0558b943c2f89d569` | Fix mypy error in resolve_cost_ratios: check failure_cost for None before float() |
+| `21f607c93384212561f3d75298ddf16502d2e269` | `9a768a9d525faedae9fb2a7f7075994f3857bf74` | Bring docs and configs in line with the chronological run; guard old-split targets |
+| `4f757a017e02525907f620ea58f42c102a2230a3` | `ff5d8c17db4ce3d28813382bc02b9fcca3af20cd` | Count demo test looks apart from model-selection looks |
+| `7b340375a41ef7d17089d50f86a1658161126457` | `e1f2829426e4c25defc929d922c826e670145a84` | Remove SMART-Z from the pipeline; cross-dataset evaluation out of scope |
+| `7279331b18cc9ef8e95c6fe715d7d54ea8f2c124` | `a0b792e643f3ce112c937f0a7423361b73e7ad71` | Atomic, durable guardrail counters: SQLite default, reserve(), drain leases |
+| `78153e70669f9ac166b259105edf4364af56151d` | `ada74cc6ddff0d1f3e0c5cfe0b5dca422764a11d` | Approval API: decide each action once, recoverable resumes, review timeout |
+| `4fe0038e8b545c181e28405d9b5ca5f8f8cc3dc0` | `9ba46f2c74261e831a45027a7b25c56eb5211730` | Sweep job: review timeouts, resume retries, final trust scores, drift |
+| `b35401fc1b36caf9a3bc5478c6132af59a7fb136` | `12223b82f027ed77b9479c146aafb4e7b7ac6eb8` | Measure loop cycle time: 44.0 s against the 300 s target |
+| `a379ba3f0a504301195a4c40e9c1c7bdceba15cb` | `d32fe4ba331a416bb5bb8ff24cf9e98ec2127f86` | Measure trust-score separation on validation decisions: AUROC 0.682 |
+| `300ce3c12f26d8a261076a37303851c7f084405c` | `b332708825eaeb5118f5739baba32bd5154f0e81` | Q3 2026 replay demo: the agent day by day on real failures, in Streamlit |
+| `4c9bebc4338c8bb1c78ea68a99c475a6374f9c0a` | `445233cc57c5d4062b22cc9a23f24582fbc53023` | Count demo callers as demo looks even when their entries say selection |
+| `127252ea501d10973ae462153a6f9cd95e56c905` | `5c50d76663eeb4b41537e5fc0c21ae68d0525d9a` | Prepare the fresh Q4 2026 test: pinned model, fresh split, pre-registration |
+| `950d7feca60db22afd0aa6589abfd9c34a41642a` | `3c7ac6105ac90ccaff18eaf32d441e442c97b12d` | Report: the Q4 2026 fresh test is prepared, not run (ADR 0008) |
+| `1b8220c76e68c019dd2a256574c113589fe90d99` | `5c051746f867cd4628f9d33beabadeb7a975e06c` | Docs: current results, trust-score separation, pinning and the fresh test |
+| `5f85c000db173bb20481146ab653bfe4c3bde45a` | `832fcee115649ed601ecbce145a9a16b54e9d1a7` | Format seven modules with ruff (layout only; syntax trees unchanged) |
+| `351f79ad941d4cd267841997962503a6fb999629` | `e09a760a8abaa12b2171e7d443f1a40fab2dd47c` | README: end the make-targets table before its footnote; group the audit endpoints |
+| `34ff3ebff2e38803ad32d9ca48f299644e77bf57` | `c0dac3d0d309aa1259d250c0558b943c2f89d569` | Fix mypy error in resolve_cost_ratios: check failure_cost for None before float() |
+
+## Twins on `main`
+
+`main` holds a second copy of these commits. The table above gives the `adi_dev` one.
+
+| Old SHA | SHA on `main` | Subject |
+|---|---|---|
+| `ba6936486c196d2d1dbb0dfda15d43f27016528e` | `41a0f5c30e9e21391217243b97865bfcd3a738ea` | Set hysteresis_cycles_required to 1, as ADR 0003 recommends |
+| `07fa4e5187247cafbcfe5035d6a9c63573009240` | `92e84eef5fb2f7451a87ba767ebff8496c663f4b` | Docs: list the newer docs and ADR 0004 in the README, document the knowledge store and missing make targets, refresh stale model.yaml comments |
+| `ec3e0839eff95d344e47a5335ca86c7f6f9cb5df` | `af7697f6b762c2cbc7f0ea0072e35d8e8a940ae7` | Pin Python to 3.12 and cap requires-python below 3.15 |
+| `b53a5d0e03485c9ed849aad97097d53662a0b95c` | `539d40926fb6c9c9890cbdc9b5e28614d4aef55b` | Docs: date the runbook header 2026-11-07; note that migrate and drain are unreachable in agent.yaml |
+| `4891785cacbb472edbb2f4b7e4a35e50db476c31` | `6e955105c26c649e7dbba9e118fb866b5cefa492` | Regenerate uv.lock for the Python < 3.15 cap |
