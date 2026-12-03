@@ -202,7 +202,7 @@ Needs a trained run (`make train`) and the gold tables.
 ```bash
 make agent-pit                               # the figures to quote
 make agent-pit ARGS="--step-days 3 --bootstrap 2000"
-make family-calibration                      # per-family recalibration test
+make family-calibration                      # per-family recalibration test (quarter-aligned split only; refuses under the current one)
 make agent-fleet ARGS="--start-date 2026-06-01 --end-date 2026-06-23 --cycles 200"
 ```
 
@@ -294,7 +294,7 @@ Each step needs the ones before it.
 | Option | Effect |
 |---|---|
 | `TRAIN_ARGS=--keep-work-dir` | Keeps the training arrays in `data/tmp/train_model_frame_*` for the experiment tool. Delete them with `make clean-kept`. |
-| `TRAIN_ARGS="--horizon-days 14"` | Trains for a horizon in `horizons_days` other than the default. The run is logged with that horizon; `score-fleet` only uses runs for the primary horizon (`primary_horizon_days`, now 30). |
+| `TRAIN_ARGS="--horizon-days N"` | Trains for a horizon in `horizons_days` other than the default (`horizons_days` is now `[30]`: add a horizon there and re-run `make build-labels` first; the chronological split refuses horizons above 30 days). The run is logged with that horizon; `score-fleet` only uses runs for the primary horizon (`primary_horizon_days`, now 30). |
 | `TRAIN_ARGS=--save-scores` | Also writes the final validation and test scores (`drive_id`, `date`, `label`, `score`; two-stage included) to `data/tmp/lightgbm_scores_h<horizon>.parquet`, so another model can be compared or blended on the same drives (`scripts/compare_sequence_vs_tree.py`). |
 | `TRAIN_TAG=h30_seed0` | Appends `_h30_seed0` to every file the run writes (`model_evaluation_report`, `action_tiers`, `shap_feature_importance`, the model card, and the `--save-scores` parquet) and names the MLflow run after it, so it does not replace another run's. A tagged run refuses to start if any of those files exists; add `--overwrite` to `TRAIN_ARGS` to replace them. MLflow artifacts keep their canonical names (`action_tiers.json`, `frozen_spec.json`), because `score-fleet` and `evaluate-frozen` load them by name. Without a tag the fixed names are used and overwritten on each run, as before. |
 | `TRAIN_ARGS=--two-stage` | Forces the second stage on for this run. It is already on by default (`model.two_stage.enabled: true`); set that to `false` for the single model. The second stage is a model that re-ranks the first model's highest-scoring rows (`src/models/two_stage.py`). Thresholds, tiers and reports are then built on the combined score, with the first model alone logged beside it (`stage1_alone_precision_at_recall`). `make score-fleet` uses the second stage automatically for a run trained with it. Same as `model.two_stage.enabled: true`. Adds three extra fits of the first model, so roughly doubles the model-fitting time. |
@@ -601,7 +601,7 @@ Expect it to take well over an hour on Q1 alone.
 | `make pack-merged-scores`, `make unpack-merged-scores` | Pack a `train-merged` score table into parts under 50 MB for git, and rebuild it exactly (see "Packing a score table for git"). |
 | `make agent-fleet` | Runs the decision loop on the real gold features and the trained model, executor simulated (section 2.8). Refuses to overwrite `--out` (default `data/audit/agent_fleet_run.json`); give a new `--out` or add `--overwrite`. |
 | `make agent-pit` | Measures the flagging policy at fixed dates (section 2.8). |
-| `make family-calibration` | Per-family recalibration, fitted on validation snapshots and judged on test (section 2.8). |
+| `make family-calibration` | Per-family recalibration, fitted on validation snapshots and judged on test (section 2.8). Built for the quarter-aligned split (`train_end` 2026-02-14); under the current chronological split it refuses to run, because its validation dates are training rows (`scripts/require_split_design.py`). |
 | `make api` / `make dashboard` | Starts the FastAPI service / the Streamlit dashboard. |
 
 ## 3. The DuckDB spike
