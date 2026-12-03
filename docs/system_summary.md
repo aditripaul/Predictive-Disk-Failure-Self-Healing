@@ -400,7 +400,7 @@ were still in service when the data ended.
   (59.0% precision at 12.5% recall, against 57.1% at 12.0%); the survival
   models, TCN, LSTM and blends were not rerun on it, it has since been read
   many times (horizons, cascade, stack, deep dive, cluster policy), and no
-  further untouched period exists (147 test looks are logged, the last a demo replay of the test period on 2026-12-03; the chronological run is the third use of Q3). Failures
+  further untouched period exists (146 model-selection test looks are logged, plus 9 demo looks as of 2026-12-03, counted apart; `make test-looks`; the chronological run is the third use of Q3). Failures
   per month fell about 40% across the test
   window, for a reason not yet identified.
 

@@ -1,4 +1,4 @@
-.PHONY: install lint format install-hooks check-paths check-splits chrono-run chrono-data chrono-train chrono-stack chrono-freeze plot-chrono-split chrono-pit-validation chrono-cost-tiers chrono-knowledge chrono-pack-knowledge chrono-unpack-knowledge agent-pit-validation agent-knowledge pack-knowledge unpack-knowledge test test-unit test-integration test-chaos test-golden test-property \
+.PHONY: install lint format install-hooks check-paths check-splits test-looks chrono-run chrono-data chrono-train chrono-stack chrono-freeze plot-chrono-split chrono-pit-validation chrono-cost-tiers chrono-knowledge chrono-pack-knowledge chrono-unpack-knowledge agent-pit-validation agent-knowledge pack-knowledge unpack-knowledge test test-unit test-integration test-chaos test-golden test-property \
 	data-check smoke coverage ci clean clean-data \
 	download-backblaze download-smartz \
 	ingest-backblaze ingest-smartz ingest-synthetic-stub build-silver build-features build-labels train experiment-model clean-kept full-experiment full-pipeline \
@@ -35,6 +35,10 @@ check-splits:
 	uv run python scripts/check_split_separation.py $(ARGS)
 
 # The chronological split run (docs/model_status_and_runbook.md section 1.1.9), configs/model.yaml `splits`.
+# Logged test-split looks by kind: selection (could influence a model choice), demo, confirmatory.
+test-looks:
+	uv run python scripts/report_test_looks.py $(ARGS)
+
 # `chrono-run` does everything and logs each step to data/audit/chrono_logs/ (about 105 minutes;
 # CHRONO_LOGS=<dir> to log elsewhere). It REPLACES data/gold/, which the drive-holdout design also reads.
 # The steps alone, in order (do not use make -j):

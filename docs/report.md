@@ -189,7 +189,7 @@ whether a system can act safely on predictions that are uncertain.
 | An agent figure that can be quoted | measured point-in-time | **Met.** 23.4% precision at 29.3% recall at cordon and above, pooled over nine weekly snapshots (Sections 7.3, 10.5). On the current model, per drive-snapshot over nine snapshots of the validation window: cordon 14.9% precision at 35.7% recall (Section 9.1) |
 | Failures among false alarms over a longer horizon | measured | **Met.** 19.2% of the alerts the 30-day label counts as false went on to fail (Section 10.4) |
 | Second data source (SMART-Z) | evaluated | **Ready, pending data.** Supported in code, with a split reserved for it |
-| A final period held back from every modelling choice | yes | **Not met since 2026-11-06.** Q3 2026 was sealed; its single-shot evaluation was skipped by decision and it became the test set of the Q1+Q2 -> Q3 runs (runbook 1.1.4); the current test (07-17 to 08-31) lies inside it. No untouched period remains until new data arrives (the first Q4 2026 download is the clean test); 147 test looks are logged (Section 14) |
+| A final period held back from every modelling choice | yes | **Not met since 2026-11-06.** Q3 2026 was sealed; its single-shot evaluation was skipped by decision and it became the test set of the Q1+Q2 -> Q3 runs (runbook 1.1.4); the current test (07-17 to 08-31) lies inside it. No untouched period remains until new data arrives (the first Q4 2026 download is the clean test); 146 model-selection test looks are logged, plus demo looks counted apart (Section 14) |
 | Train, validation and test kept strictly separate | yes | **Met on the chronological split.** A 30-day gap at each boundary, feature statistics from training rows only, and checks that fail the run (`make check-splits`, 27 unit tests). The earlier splits were not strict (Section 7.4) |
 
 ---
@@ -546,7 +546,7 @@ isotonic map is reported beside it. Right, the calibrated score on test (ECE 0.0
   decision and Q3 became the test set of the Q1+Q2 -> Q3 runs (runbook 1.1.4).
   `make evaluate-frozen` now refuses it. Nothing is sealed at present, and no period is fresh: the current test
   (2026-07-17 to 08-31) lies inside Q3, rows from 07-01 to 07-16 still carry the `sealed` label but no model uses
-  them (the gap after validation), and 147 test looks are logged. The
+  them (the gap after validation), and 146 model-selection test looks are logged. The
   rules a future untouched period must apply are in
   `docs/q3_horizon_and_cascade_run.md` section 6.
 - **Precision is reported with its failure rate.** Precision depends on how
@@ -1273,7 +1273,7 @@ What the run shows:
 - **In counts**, at the 10% level every model flags 200 to 290 drives and catches 112 to 152 of the 864 failing drives.
   To reach 68% with the same 140 caught, the stack would have to flag about 206 drives, 66 of them false alarms,
   against 113 now.
-- **Limits.** Three seeds, one test period of 46 days, and Q3 is not a fresh test (147 logged looks). A recall of 10% to
+- **Limits.** Three seeds, one test period of 46 days, and Q3 is not a fresh test (146 logged looks). A recall of 10% to
   18% rests on about 110 to 150 caught drives.
 
 ### 9.2 Headline results of the previous model
@@ -2258,9 +2258,9 @@ same claim, and this project had, for a time, only checked the first one.
   there is no further untouched period.
 - **Q3 is now a test set that has been read many times** (three training runs,
   the horizon comparison, the cascade, the stack, the deep dive and the cluster
-  policy). The stack and the 0.8 net are leads, not confirmed gains. 147 test looks are
-  logged in all: 139 before the chronological run, 7 by it, and 1 by a day-by-day demo replay of the
-  test period on 2026-12-03.
+  policy). The stack and the 0.8 net are leads, not confirmed gains. 146 model-selection test
+  looks are logged: 139 before the chronological run and 7 by it. Demo replays of the test period,
+  which choose nothing, are logged as a separate kind (9 by 2026-12-03; `make test-looks`).
 - **The chronological split run is small and short.** Three seeds, a 46-day test period with 864 failing drives, and
   a recall of 10% to 18% that rests on about 110 to 150 caught drives. The stack's test precision at the 10% level runs
   from 50.6% to 58.6% across seeds, as wide as the gap between models. It is the only run under strict separation;
