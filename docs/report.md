@@ -189,7 +189,7 @@ whether a system can act safely on predictions that are uncertain.
 | An agent figure that can be quoted | measured point-in-time | **Met.** 23.4% precision at 29.3% recall at cordon and above, pooled over nine weekly snapshots (Sections 7.3, 10.5). On the current model, per drive-snapshot over nine snapshots of the validation window: cordon 14.9% precision at 35.7% recall (Section 9.1) |
 | Failures among false alarms over a longer horizon | measured | **Met.** 19.2% of the alerts the 30-day label counts as false went on to fail (Section 10.4) |
 | Second data source (SMART-Z) | evaluated | **Descoped (2026-12-03).** Never obtained; removed from the pipeline, and cross-dataset evaluation is out of scope (ADR 0006) |
-| A final period held back from every modelling choice | yes | **Not met since 2026-11-06.** Q3 2026 was sealed; its single-shot evaluation was skipped by decision and it became the test set of the Q1+Q2 -> Q3 runs (runbook 1.1.4); the current test (07-17 to 08-31) lies inside it. No untouched period remains until new data arrives (the first Q4 2026 download is the clean test); 146 model-selection test looks are logged, plus demo looks counted apart (Section 14) |
+| A final period held back from every modelling choice | yes | **Not met since 2026-11-06.** Q3 2026 was sealed; its single-shot evaluation was skipped by decision and it became the test set of the Q1+Q2 -> Q3 runs (runbook 1.1.4); the current test (07-17 to 08-31) lies inside it. No untouched period remains until new data arrives (the first Q4 2026 download is the clean test); 146 model-selection test looks are logged, plus demo looks counted apart (Section 14). The Q4 2026 test is prepared, not run: a pinned model, a `fresh` split, a pre-registration manifest and a single confirmatory look (ADR 0008) |
 | Train, validation and test kept strictly separate | yes | **Met on the chronological split.** A 30-day gap at each boundary, feature statistics from training rows only, and checks that fail the run (`make check-splits`, 27 unit tests). The earlier splits were not strict (Section 7.4) |
 
 ---
@@ -548,7 +548,10 @@ isotonic map is reported beside it. Right, the calibrated score on test (ECE 0.0
   (2026-07-17 to 08-31) lies inside Q3, rows from 07-01 to 07-16 still carry the `sealed` label but no model uses
   them (the gap after validation), and 146 model-selection test looks are logged. The
   rules a future untouched period must apply are in
-  `docs/q3_horizon_and_cascade_run.md` section 6.
+  `docs/q3_horizon_and_cascade_run.md` section 6. That period, Q4 2026, is prepared:
+  `evaluate-frozen --split fresh` scores only the model of a committed
+  pre-registration manifest, once, capped at the last day of data minus the
+  horizon (ADR 0008; runbook 8.1).
 - **Precision is reported with its failure rate.** Precision depends on how
   common failures are among the drives judged. For catch rate *r*,
   false-alarm rate *f* and failure rate *p*,
