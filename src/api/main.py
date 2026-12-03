@@ -24,9 +24,10 @@ from pydantic import BaseModel, Field
 
 from src.agent.demo import build_demo_dependencies, live_plan_kwargs
 from src.agent.graph import build_agent_graph
-from src.agent.orchestrator import AgentOrchestrator
+from src.agent.orchestrator import AgentOrchestrator, ResumeFailed
 from src.api.store import InMemoryAuditStore, get_store
 from src.config import AgentSettings, ModelSettings, load_yaml
+from src.guardrails.adapter import build_operational_state
 from src.reliability.analytics import failure_rate_by_model_family
 from src.reliability.audit_export import export_decisions_to_csv, export_decisions_to_parquet
 
@@ -45,14 +46,19 @@ async def lifespan(app: FastAPI):
     checkpoint_path = AgentSettings.load().checkpoint_path
     with ExitStack() as stack:
         checkpointer = stack.enter_context(SqliteSaver.from_conn_string(checkpoint_path))
-        deps = build_demo_dependencies()
+        # One set of guardrail counters for the graph's evaluator and the
+        # orchestrator, which settles them when a review is decided.
+        operational_state = build_operational_state()
+        deps = build_demo_dependencies(operational_state=operational_state)
         # The trained model's per-tier thresholds, not the hand-picked cutoffs
         # in configs/agent.yaml - the same ones `make score-fleet` applies, so
         # this endpoint and batch scoring cannot disagree about a drive.
         compiled = build_agent_graph(deps, plan_kwargs=live_plan_kwargs()).compile(
             checkpointer=checkpointer
         )
-        app.state.orchestrator = AgentOrchestrator(app=compiled, store=get_store())
+        app.state.orchestrator = AgentOrchestrator(
+            app=compiled, store=get_store(), operational_state=operational_state
+        )
         yield
 
 
@@ -131,6 +137,22 @@ def reject_action(
     return _decide(orchestrator, action_id, approve=False, body=body)
 
 
+@app.post("/api/v1/actions/{action_id}/retry-resume")
+def retry_resume(action_id: str, orchestrator: AgentOrchestrator = Depends(get_orchestrator)):
+    """Resume a decided action whose resume failed (a 502 from approve or
+    reject). Safe to repeat."""
+    try:
+        outcome = orchestrator.retry_resume(action_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ResumeFailed as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    action = orchestrator.store.get_action(action_id)
+    return {"decision": vars(action), "resume_outcome": outcome}
+
+
 def _decide(
     orchestrator: AgentOrchestrator,
     action_id: str,
@@ -148,8 +170,11 @@ def _decide(
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except ValueError as exc:
+    except ValueError as exc:  # ActionConflict: already decided or expired
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ResumeFailed as exc:
+        # The decision stands; POST .../retry-resume finishes it.
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     action = orchestrator.store.get_action(action_id)
     return {"decision": vars(action), "resume_outcome": outcome}
 

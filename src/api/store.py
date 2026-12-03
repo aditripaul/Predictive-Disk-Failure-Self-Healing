@@ -1,19 +1,40 @@
-"""In-memory audit/approval store backing the FastAPI service
-(docs/design_goal.md section 15, 19). A real deployment would back this
-with Redis (hot operational state) and DuckDB/Postgres (durable audit
-trail); this in-memory version keeps Phase 10 fully testable without
-standing up either.
+"""Audit and approval store behind the FastAPI service (docs/design_goal.md
+sections 15 and 19).
+
+`InMemoryAuditStore` is for tests and one process. `SQLiteAuditStore` (the
+service default, `data/audit/audit.sqlite`) keeps pending actions, decisions and
+guardrail violations in SQLite and reads them from there on every call, so the
+API and the sweep job (`make sweep`) see the same rows.
+
+A pending action is decided once. `claim_action` moves it out of `pending`
+atomically (a lock in memory, `BEGIN IMMEDIATE` in SQLite), so of two operators
+approving at once, or an operator and the review-timeout sweep, one wins and the
+other gets `ActionConflict`. The claim also records what the paused agent thread
+will be resumed with (`resume_payload`) and tracks the resume
+(`resume_state`: none -> pending_resume -> resumed | failed), so a resume that
+fails can be retried with the same payload.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import json
 import os
 import sqlite3
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+
+ACTION_STATUSES = ("pending", "approved", "rejected", "expired")
+RESUME_STATES = ("none", "pending_resume", "resumed", "failed")
+
+
+class ActionConflict(ValueError):
+    """The action is no longer pending (already decided or expired)."""
 
 
 @dataclass
@@ -26,11 +47,47 @@ class PendingAction:
     fleet_snapshot_id: str
     created_at: str
     thread_id: str = ""  # LangGraph thread to resume on approve/reject
-    status: str = "pending"  # pending | approved | rejected
+    status: str = "pending"  # pending | approved | rejected | expired
     operator_id: str | None = None
     reason_code: str | None = None
     comment: str | None = None
     decided_at: str | None = None
+    # Added with request locking; defaults let rows written before load.
+    is_critical: bool = False  # migrate or drain: the 1-hour review SLA applies
+    guardrail_passed: bool = False  # whether the action holds a guardrail reservation
+    resume_state: str = "none"  # none | pending_resume | resumed | failed
+    resume_error: str | None = None
+    resume_payload: dict | None = None
+
+    @classmethod
+    def from_dict(cls, body: dict[str, Any]) -> PendingAction:
+        known = {f.name for f in dataclasses.fields(cls)}
+        return cls(**{k: v for k, v in body.items() if k in known})
+
+
+def _claim(
+    action: PendingAction,
+    *,
+    status: str,
+    operator_id: str,
+    reason_code: str,
+    comment: str | None,
+    resume_payload: dict | None,
+    now: dt.datetime | None,
+) -> PendingAction:
+    if status not in ACTION_STATUSES or status == "pending":
+        raise ValueError(f"cannot claim an action as {status!r}")
+    if action.status != "pending":
+        raise ActionConflict(f"Action {action.action_id} already {action.status}")
+    action.status = status
+    action.operator_id = operator_id
+    action.reason_code = reason_code
+    action.comment = comment
+    action.decided_at = (now or dt.datetime.now(dt.UTC)).isoformat()
+    action.resume_payload = resume_payload
+    action.resume_state = "pending_resume"
+    action.resume_error = None
+    return action
 
 
 class InMemoryAuditStore:
@@ -40,6 +97,7 @@ class InMemoryAuditStore:
         self._pending_actions: dict[str, PendingAction] = {}
         self._decisions: list[dict] = []
         self._guardrail_violations: list[dict] = []
+        self._lock = threading.RLock()
 
     # --- fleet / predictions -------------------------------------------------
 
@@ -58,13 +116,53 @@ class InMemoryAuditStore:
     # --- approval queue -------------------------------------------------------
 
     def add_pending_action(self, action: PendingAction) -> None:
-        self._pending_actions[action.action_id] = action
+        with self._lock:
+            self._pending_actions[action.action_id] = action
+
+    def list_actions(
+        self, *, status: str | None = None, resume_state: str | None = None
+    ) -> list[PendingAction]:
+        with self._lock:
+            return [
+                a
+                for a in self._pending_actions.values()
+                if (status is None or a.status == status)
+                and (resume_state is None or a.resume_state == resume_state)
+            ]
 
     def list_pending_actions(self) -> list[PendingAction]:
-        return [a for a in self._pending_actions.values() if a.status == "pending"]
+        return self.list_actions(status="pending")
 
     def get_action(self, action_id: str) -> PendingAction | None:
-        return self._pending_actions.get(action_id)
+        with self._lock:
+            return self._pending_actions.get(action_id)
+
+    def claim_action(
+        self,
+        action_id: str,
+        *,
+        status: str,
+        operator_id: str,
+        reason_code: str,
+        comment: str | None = None,
+        resume_payload: dict | None = None,
+        now: dt.datetime | None = None,
+    ) -> PendingAction:
+        """Atomically move a pending action to `status`. Raises KeyError for an
+        unknown id and ActionConflict when it is no longer pending."""
+        with self._lock:
+            action = self._pending_actions.get(action_id)
+            if action is None:
+                raise KeyError(f"Unknown action_id: {action_id}")
+            return _claim(
+                action,
+                status=status,
+                operator_id=operator_id,
+                reason_code=reason_code,
+                comment=comment,
+                resume_payload=resume_payload,
+                now=now,
+            )
 
     def decide_action(
         self,
@@ -75,33 +173,42 @@ class InMemoryAuditStore:
         reason_code: str,
         comment: str | None = None,
     ) -> PendingAction:
-        action = self._pending_actions.get(action_id)
-        if action is None:
-            raise KeyError(f"Unknown action_id: {action_id}")
-        if action.status != "pending":
-            raise ValueError(f"Action {action_id} already {action.status}")
+        return self.claim_action(
+            action_id,
+            status="approved" if approve else "rejected",
+            operator_id=operator_id,
+            reason_code=reason_code,
+            comment=comment,
+        )
 
-        action.status = "approved" if approve else "rejected"
-        action.operator_id = operator_id
-        action.reason_code = reason_code
-        action.comment = comment
-        action.decided_at = dt.datetime.now(dt.UTC).isoformat()
-        return action
+    def _set_resume(self, action_id: str, resume_state: str, error: str | None) -> PendingAction:
+        with self._lock:
+            action = self._pending_actions[action_id]
+            action.resume_state = resume_state
+            action.resume_error = error
+            return action
+
+    def mark_resumed(self, action_id: str) -> PendingAction:
+        return self._set_resume(action_id, "resumed", None)
+
+    def mark_resume_failed(self, action_id: str, error: str) -> PendingAction:
+        return self._set_resume(action_id, "failed", error)
 
     # --- audit trail ------------------------------------------------------
 
     def add_decision(self, decision: dict) -> None:
-        self._decisions.append(decision)
-        violations = list((decision.get("guardrail_result") or {}).get("violations", []))
-        violations += (decision.get("post_action_guardrail_result") or {}).get("violations", [])
-        for v in violations:
-            self._guardrail_violations.append({**v, "action_id": decision.get("action_id")})
+        with self._lock:
+            self._decisions.append(decision)
+            for v in _violations_of(decision):
+                self._guardrail_violations.append(v)
 
     def list_decisions(self) -> list[dict]:
-        return list(self._decisions)
+        with self._lock:
+            return list(self._decisions)
 
     def list_guardrail_violations(self) -> list[dict]:
-        return list(self._guardrail_violations)
+        with self._lock:
+            return list(self._guardrail_violations)
 
     def trust_trend(self) -> list[dict]:
         return [
@@ -111,9 +218,15 @@ class InMemoryAuditStore:
                 "trust_score_provisional": d.get("trust_score_provisional"),
                 "trust_score_final": d.get("trust_score_final"),
             }
-            for d in self._decisions
+            for d in self.list_decisions()
             if "trust_score_provisional" in d
         ]
+
+
+def _violations_of(decision: dict) -> list[dict]:
+    violations = list((decision.get("guardrail_result") or {}).get("violations", []))
+    violations += (decision.get("post_action_guardrail_result") or {}).get("violations", [])
+    return [{**v, "action_id": decision.get("action_id")} for v in violations]
 
 
 _default_store: InMemoryAuditStore | None = None
@@ -129,21 +242,23 @@ def get_store() -> InMemoryAuditStore:
 
 
 class SQLiteAuditStore(InMemoryAuditStore):
-    """`InMemoryAuditStore` with the audit-critical state written through to
-    SQLite: pending actions, their decisions, the decision trail and the
-    guardrail violations. Those survive a restart. Fleet state and latest
-    predictions stay in memory, since each agent cycle rebuilds them.
-
-    Reads are served from memory, loaded from the database at construction,
-    so the in-memory methods keep their behaviour exactly."""
+    """Pending actions, decisions and guardrail violations in SQLite, read from
+    the database on every call so several processes on one file agree. Fleet
+    state and latest predictions stay in memory, since each agent cycle rebuilds
+    them. Decisions are append-only."""
 
     def __init__(self, path: str | Path) -> None:
         super().__init__()
         self._path = Path(path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(self._path, check_same_thread=False)
+        # isolation_level=None: transactions are explicit, so claim_action can
+        # open BEGIN IMMEDIATE. One connection per store, guarded by the lock.
+        self._conn = sqlite3.connect(
+            self._path, check_same_thread=False, isolation_level=None, timeout=5.0
+        )
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=FULL")
+        self._conn.execute("PRAGMA busy_timeout=5000")
         self._conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS pending_actions (
@@ -162,65 +277,117 @@ class SQLiteAuditStore(InMemoryAuditStore):
             );
             """
         )
-        self._conn.commit()
-        self._load()
 
-    def _load(self) -> None:
-        for (body,) in self._conn.execute("SELECT body FROM pending_actions ORDER BY rowid"):
-            action = PendingAction(**json.loads(body))
-            self._pending_actions[action.action_id] = action
-        for (body,) in self._conn.execute("SELECT body FROM decisions ORDER BY seq"):
-            self._decisions.append(json.loads(body))
-        for (body,) in self._conn.execute("SELECT body FROM guardrail_violations ORDER BY seq"):
-            self._guardrail_violations.append(json.loads(body))
+    @contextmanager
+    def _transaction(self, mode: str = "") -> Iterator[sqlite3.Connection]:
+        with self._lock:
+            self._conn.execute(f"BEGIN {mode}")
+            try:
+                yield self._conn
+            except BaseException:
+                self._conn.execute("ROLLBACK")
+                raise
+            self._conn.execute("COMMIT")
 
-    def _save_action(self, action: PendingAction) -> None:
-        with self._conn:
-            self._conn.execute(
-                "INSERT INTO pending_actions (action_id, body) VALUES (?, ?) "
-                "ON CONFLICT(action_id) DO UPDATE SET body = excluded.body",
-                (action.action_id, json.dumps(asdict(action), sort_keys=True)),
-            )
+    @staticmethod
+    def _write_action(conn: sqlite3.Connection, action: PendingAction) -> None:
+        conn.execute(
+            "INSERT INTO pending_actions (action_id, body) VALUES (?, ?) "
+            "ON CONFLICT(action_id) DO UPDATE SET body = excluded.body",
+            (action.action_id, json.dumps(asdict(action), sort_keys=True)),
+        )
+
+    @staticmethod
+    def _read_action(conn: sqlite3.Connection, action_id: str) -> PendingAction | None:
+        row = conn.execute(
+            "SELECT body FROM pending_actions WHERE action_id = ?", (action_id,)
+        ).fetchone()
+        return PendingAction.from_dict(json.loads(row[0])) if row else None
 
     def add_pending_action(self, action: PendingAction) -> None:
-        super().add_pending_action(action)
-        self._save_action(action)
+        with self._transaction() as conn:
+            self._write_action(conn, action)
 
-    def decide_action(
+    def list_actions(
+        self, *, status: str | None = None, resume_state: str | None = None
+    ) -> list[PendingAction]:
+        with self._lock:
+            rows = self._conn.execute("SELECT body FROM pending_actions ORDER BY rowid").fetchall()
+        actions = [PendingAction.from_dict(json.loads(body)) for (body,) in rows]
+        return [
+            a
+            for a in actions
+            if (status is None or a.status == status)
+            and (resume_state is None or a.resume_state == resume_state)
+        ]
+
+    def get_action(self, action_id: str) -> PendingAction | None:
+        with self._lock:
+            return self._read_action(self._conn, action_id)
+
+    def claim_action(
         self,
         action_id: str,
         *,
-        approve: bool,
+        status: str,
         operator_id: str,
         reason_code: str,
         comment: str | None = None,
+        resume_payload: dict | None = None,
+        now: dt.datetime | None = None,
     ) -> PendingAction:
-        action = super().decide_action(
-            action_id,
-            approve=approve,
-            operator_id=operator_id,
-            reason_code=reason_code,
-            comment=comment,
-        )
-        self._save_action(action)
+        with self._transaction("IMMEDIATE") as conn:
+            action = self._read_action(conn, action_id)
+            if action is None:
+                raise KeyError(f"Unknown action_id: {action_id}")
+            _claim(
+                action,
+                status=status,
+                operator_id=operator_id,
+                reason_code=reason_code,
+                comment=comment,
+                resume_payload=resume_payload,
+                now=now,
+            )
+            self._write_action(conn, action)
+        return action
+
+    def _set_resume(self, action_id: str, resume_state: str, error: str | None) -> PendingAction:
+        with self._transaction("IMMEDIATE") as conn:
+            action = self._read_action(conn, action_id)
+            if action is None:
+                raise KeyError(f"Unknown action_id: {action_id}")
+            action.resume_state = resume_state
+            action.resume_error = error
+            self._write_action(conn, action)
         return action
 
     def add_decision(self, decision: dict) -> None:
-        before = len(self._guardrail_violations)
-        super().add_decision(decision)
-        with self._conn:
-            self._conn.execute(
+        with self._transaction() as conn:
+            conn.execute(
                 "INSERT INTO decisions (action_id, body) VALUES (?, ?)",
                 (decision.get("action_id"), json.dumps(decision, sort_keys=True, default=str)),
             )
-            for violation in self._guardrail_violations[before:]:
-                self._conn.execute(
+            for violation in _violations_of(decision):
+                conn.execute(
                     "INSERT INTO guardrail_violations (action_id, body) VALUES (?, ?)",
                     (
                         violation.get("action_id"),
                         json.dumps(violation, sort_keys=True, default=str),
                     ),
                 )
+
+    def list_decisions(self) -> list[dict]:
+        with self._lock:
+            rows = self._conn.execute("SELECT body FROM decisions ORDER BY seq").fetchall()
+        return [json.loads(body) for (body,) in rows]
+
+    def list_guardrail_violations(self) -> list[dict]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT body FROM guardrail_violations ORDER BY seq"
+            ).fetchall()
+        return [json.loads(body) for (body,) in rows]
 
     def close(self) -> None:
         self._conn.close()

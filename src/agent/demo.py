@@ -13,6 +13,7 @@ from src.agent.deps import ActionLedger, AgentDependencies, SqliteActionLedger
 from src.agent.graph import compiled_agent
 from src.config import AgentSettings
 from src.guardrails.adapter import build_guardrail_evaluator
+from src.guardrails.operational_state import OperationalState
 from src.logging_config import configure_logging, get_logger
 from src.models.trained_thresholds import resolve_trained_action_thresholds
 from src.resource_limits import apply_memory_limit_from_config
@@ -63,19 +64,26 @@ def _validator(execution_result: dict) -> dict:
     return {"data_integrity_ok": True, "service_continuity_ok": True, "quorum_ok": True}
 
 
-def build_demo_dependencies(*, action_ledger: ActionLedger | None = None) -> AgentDependencies:
+def build_demo_dependencies(
+    *,
+    action_ledger: ActionLedger | None = None,
+    operational_state: OperationalState | None = None,
+) -> AgentDependencies:
     """Reusable by anything that needs a runnable-but-not-real agent: the
     CLI demo below, and the FastAPI service's default wiring (src/api/main.py)
     until a real fleet simulator/model are plugged in for a given
     deployment. Defaults to the persistent SqliteActionLedger (not the
     in-memory one) so idempotent crash recovery is real, not merely
     available - pass `action_ledger=InMemoryActionLedger()` (e.g. in tests)
-    to avoid ever touching the real project sqlite file on disk."""
+    to avoid ever touching the real project sqlite file on disk.
+
+    `operational_state` is the guardrail counters; the API passes the one it
+    shares with its orchestrator. None builds the configured backend."""
     resolved_ledger = action_ledger or SqliteActionLedger(AgentSettings.load().action_ledger_path)
     return AgentDependencies(
         fleet_state_provider=_fleet_state_provider,
         predictor=_predictor,
-        guardrail_evaluator=build_guardrail_evaluator(),
+        guardrail_evaluator=build_guardrail_evaluator(operational_state=operational_state),
         executor=_executor,
         validator=_validator,
         action_ledger=resolved_ledger,

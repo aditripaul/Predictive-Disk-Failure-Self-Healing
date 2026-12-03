@@ -833,6 +833,7 @@ GET  /api/v1/actions/pending
 POST /api/v1/actions/{action_id}/approve
 POST /api/v1/actions/{action_id}/reject
 GET  /api/v1/audit/decisions
+POST /api/v1/actions/{action_id}/retry-resume
 GET  /api/v1/audit/decisions/export?format=csv|parquet
 GET  /api/v1/analytics/failure-rate-by-model-family?horizon_days=N
 GET  /api/v1/reliability/trust-trend
@@ -842,9 +843,11 @@ GET  /api/v1/guardrails/violations
 `POST /api/v1/agent/run-cycle` runs one MAPE-K decision cycle; approve/reject
 genuinely resume the paused LangGraph thread, not just update a record. The
 approval queue, decision trail and guardrail violations are written through
-to SQLite, so they survive a restart. No authentication exists on any
-endpoint yet - see `docs/developer_guide.md` §13 "Known gaps" before exposing
-this beyond local/trusted use.
+to SQLite, so they survive a restart. Each action is decided once: concurrent
+approve/reject calls get one 200 and 409s for the rest, and a resume that fails
+returns 502 with the decision kept, finished later by `retry-resume`. There is
+no authentication, by decision (ADR 0007, `docs/adr/0007-no-authentication-on-the-approval-api.md`); `make api` listens on
+127.0.0.1 only. Read that ADR before exposing it anywhere else.
 
 Launch API:
 
@@ -954,8 +957,8 @@ Known gaps worth knowing before you rely on any of it:
   healthy node", "keep quorum") receive no node or replication state, and
   their defaults are permissive, so they cannot fire. Wire real topology data
   in before enabling DRAIN anywhere but a demo.
-- The FastAPI service has no authentication, no rate limiting and no health
-  endpoint, and nothing sweeps the approval queue for reviews that have
+- The FastAPI service has no authentication (deliberate, ADR 0007; it listens
+  on localhost), no rate limiting and no health endpoint, and nothing sweeps the approval queue for reviews that have
   missed their SLA.
 - Only Backblaze data is used (SMART-Z was descoped, ADR 0006), and the
   sealed quarter (Q3 2026) was used as a test set, not scored once against a

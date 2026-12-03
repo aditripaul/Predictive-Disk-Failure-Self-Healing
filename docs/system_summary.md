@@ -379,7 +379,9 @@ were still in service when the data ended.
   cordoned. On the current model all four tiers fire, at lift-derived targets of 28.9% and 43.4% for migrate and
   drain. Setting the targets from the cost of each action is the decision that would change what the agent does.
 - **Simulation only.** No action touches real hardware, and the API has no
-  authentication of any kind. The approval queue, decision trail and
+  authentication, by decision (ADR 0007): it listens on localhost only.
+  Concurrent decisions on one action are locked (one wins, the rest get 409),
+  and a resume that fails can be retried. The approval queue, decision trail and
   guardrail violations are now written through to SQLite and survive a
   restart; the last fleet snapshot and prediction list are not, since each
   cycle rebuilds them.

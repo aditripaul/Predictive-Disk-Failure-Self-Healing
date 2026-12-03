@@ -77,11 +77,12 @@ loop on the real feature table with a simulated executor.
   fails on validation itself; strict separation moved neither the ranking (test
   AUROC 0.923 against 0.926) nor the ceiling.
 
-**Out of scope.** Cross-dataset (SMART-Z) evaluation (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`).
+**Out of scope.** Cross-dataset (SMART-Z) evaluation (`docs/adr/0006-descope-smartz-and-cross-dataset-evaluation.md`);
+authentication on the API, which listens on localhost only (`docs/adr/0007-no-authentication-on-the-approval-api.md`).
 
 **Not built or not run.** Trajectory-morphed
 synthetic telemetry; scheduled trust-score resolution and drift checks; a sweep
-for overdue reviews in the running service; authentication on the API; real
+for overdue reviews in the running service; real
 topology data for the last-healthy-node and quorum guardrails outside the
 simulator; a measurement of loop cycle time; a pinned model for scoring (the
 agent loads the latest 30-day training run, and which frozen stack seed it

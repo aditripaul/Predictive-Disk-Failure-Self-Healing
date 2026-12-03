@@ -175,6 +175,7 @@ curl "http://localhost:8000/api/v1/audit/decisions/export?format=parquet" -o aud
 | `GET /api/v1/actions/pending` | Actions waiting for your approval |
 | `POST /api/v1/actions/{id}/approve` | Approve a pending action |
 | `POST /api/v1/actions/{id}/reject` | Reject a pending action |
+| `POST /api/v1/actions/{id}/retry-resume` | Finish an approval or rejection whose resume failed (a 502) |
 | `GET /api/v1/audit/decisions` | Every decision ever made |
 | `GET /api/v1/audit/decisions/export?format=csv\|parquet` | Download the decision history as a file |
 | `GET /api/v1/reliability/trust-trend` | Trust scores over time |
@@ -370,8 +371,18 @@ the right host/port.
 this is enforced deliberately (see §4).
 
 **Approving an action twice returns an error.** Once a pending action has
-been decided (approved or rejected), it's final - you'll get an error
-rather than a silent no-op or a duplicate execution.
+been decided (approved, rejected, or expired after its review deadline), it's
+final - you'll get a 409 rather than a silent no-op or a duplicate execution.
+If two people decide at once, one wins and the other gets the 409.
+
+**An approval returns 502.** Your decision was recorded, but carrying it out
+failed (the error is in the response and in the action's `resume_error`).
+Call `POST /api/v1/actions/<action_id>/retry-resume` to finish it; repeating
+that call is safe.
+
+**The API cannot be reached from another machine.** `make api` listens on
+127.0.0.1 only, because it has no login (ADR 0007). Do not expose it without an
+authenticating proxy in front.
 
 **The training pipeline (`make train`) fails immediately.** This almost
 always means no real drive-failure data has been loaded yet - see §9.
