@@ -30,7 +30,7 @@ check-paths:
 	python3 scripts/check_no_absolute_paths.py $(if $(RANGE),--range $(RANGE),)
 
 # Train, validation and test stay separate under configs/model.yaml splits (docs/dataset_strategy.md 9.5).
-# make check-splits ARGS="--horizon-days 60"
+# make check-splits ARGS="--horizon-days N"   # N must be in horizons_days (only 30 under the current split)
 check-splits:
 	uv run python scripts/check_split_separation.py $(ARGS)
 
@@ -418,7 +418,10 @@ PIT_H60 := --horizon-days 60 --start-date 2026-01-05 --end-date 2026-03-02 --ste
 STACK_DIR := frozen_runs/stack_h60_seed0
 STACK_SCORES := data/tmp/stack_scores/scores_h60_seed0.parquet
 PIT_OUT := data/audit/agent_pit_validation_h60
+# Drive-holdout design only (runbook 1.1.8): refuses under the chronological split, whose
+# `validation` split is a later period of all drives. There, use chrono-pit-validation.
 agent-pit-validation:
+	uv run python scripts/require_split_design.py drive-holdout --target agent-pit-validation
 	uv run python pipelines/run_point_in_time.py $(PIT_H60) --label stack_h60_seed0 \
 		--scores-path $(STACK_SCORES) --score-column score --model-dir $(STACK_DIR) \
 		--cross-check-dates 2026-02-23 \
@@ -444,7 +447,10 @@ agent-pit-validation:
 # The agent's knowledge store (docs/agent_knowledge_base.md): build it, pack it into the
 # tracked deterministic gzip (data/audit/agent_knowledge_h60/agent_knowledge.sqlite.gz, with its
 # SHA-256 and content fingerprint in agent_knowledge_pack.json), or restore and verify it.
+# agent-knowledge is for the drive-holdout design only and refuses under the chronological split
+# (use chrono-knowledge there); pack and unpack only move the tracked file and are not guarded.
 agent-knowledge:
+	uv run python scripts/require_split_design.py drive-holdout --target agent-knowledge
 	uv run python scripts/build_agent_knowledge.py build --overwrite $(ARGS)
 	uv run python scripts/build_agent_knowledge.py check
 
@@ -456,8 +462,10 @@ unpack-knowledge:
 
 # Per-family recalibration, fitted on VALIDATION-window snapshots and judged on
 # the test snapshots (runbook 4.10). Makes the validation snapshots first, into
-# separate files so the test ones are not overwritten.
+# separate files so the test ones are not overwritten. Built for the quarter-aligned split
+# (train_end 2026-02-14); refuses when its validation dates are training rows under the config.
 family-calibration:
+	uv run python scripts/require_split_design.py after-train --start-date 2026-02-15 --target family-calibration
 	uv run python pipelines/run_point_in_time.py --start-date 2026-02-15 --end-date 2026-03-31 \
 		--out data/audit/agent_pit_validation.json \
 		--observations-out data/audit/agent_pit_validation_observations.parquet

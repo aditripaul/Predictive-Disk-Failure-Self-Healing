@@ -233,8 +233,8 @@ of 62.6 million drive-days** clearing it before either fix:
    1.0; a three-day gap is charged two days' worth and scores `exp(-48/48) =
    0.37`.
 
-Measured on the rebuilt gold table: **86.1%** of drive-days now clear the
-floor, with 0.00% newly blocked (a per-model denominator is never stricter
+Measured on the rebuilt gold table: **86.1%** of drive-days cleared the
+floor (92.8% on the 2026-11-10 build, runbook 1.6), with 0.00% newly blocked (a per-model denominator is never stricter
 than the global one it replaced). `build_gold_features` now fails the build
 outright if NO drive-day can ever clear the floor, since no synthetic test
 fixture would have caught either bug - every unit and chaos test builds

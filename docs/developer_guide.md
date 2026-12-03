@@ -74,7 +74,8 @@ make test          # full pytest suite
 Python 3.11+ is declared in `pyproject.toml`; mypy is configured for 3.12
 syntax (`[tool.mypy] python_version`) because some dependency stub files
 (numpy) require it - this doesn't affect the actual supported runtime
-version, only what mypy parses in stub files.
+version, only what mypy parses in stub files. The pinned interpreter is 3.12
+(`.python-version`), and CI reads that file, so local runs and CI use the same version.
 
 Never invoke `python`, `ruff`, `mypy`, `pytest`, `streamlit`, or `uvicorn`
 directly in this repo - always through `uv run` (or a `make` target, which
@@ -123,17 +124,17 @@ would fail with "ruff: command not found."
 | `make agent-demo` | One MAPE-K cycle against the hardcoded demo fleet (§6) |
 | `make agent-fleet` | The MAPE-K loop on the real gold features and trained model, executor simulated (§6.5) |
 | `make agent-pit` | The flagging policy measured at fixed dates, with drive-cluster intervals (§6.5) |
-| `make agent-pit-validation` | The point-in-time baseline on validation drives at the 60-day horizon, four arms, from the frozen stacked scorer (`frozen_runs/stack_h60_seed0`; runbook 1.1.7) |
-| `make agent-knowledge` | Builds the Knowledge store (`scripts/build_agent_knowledge.py build --overwrite`) then runs its self-checks (§6.6) |
+| `make agent-pit-validation` | The point-in-time baseline on validation drives at the 60-day horizon, four arms, from the frozen stacked scorer (`frozen_runs/stack_h60_seed0`; runbook 1.1.7). Drive-holdout split only: under the current chronological split it refuses to run (`scripts/require_split_design.py`); use `make chrono-pit-validation` |
+| `make agent-knowledge` | Builds the 60-day Knowledge store (`scripts/build_agent_knowledge.py build --overwrite`) then runs its self-checks (§6.6). Drive-holdout split only: under the current chronological split it refuses to run; use `make chrono-knowledge` |
 | `make pack-knowledge` / `unpack-knowledge` | Pack the store into the tracked gzip under `data/audit/agent_knowledge_h60/`, or restore and verify it (§6.6) |
 | `make plot-late-hits` | Late-hit figures for flagged drives; `ARGS="--tier migrate --max-lanes 20"` |
-| `make check-splits` | Checks that train, validation and test stay separate under `configs/model.yaml` `splits` (config and label table; `ARGS="--horizon-days 60"`). Exits 1 only when `splits.strict_separation` is on (`src/labels/split_checks.py`; `docs/dataset_strategy.md` section 9.5) |
+| `make check-splits` | Checks that train, validation and test stay separate under `configs/model.yaml` `splits` (config and label table; `ARGS="--horizon-days N"` for another horizon in `horizons_days`, which is only 30 under the current split). Exits 1 only when `splits.strict_separation` is on (`src/labels/split_checks.py`; `docs/dataset_strategy.md` section 9.5) |
 | `make chrono-run` | The chronological split run end to end (`scripts/run_chrono_split.sh`): `build-features`, `build-labels`, `check-splits`, the 30-day train, the Stage 2 variants, the three seed freezes, the agent's point-in-time baseline and knowledge store, the figures; one log per step in `data/audit/chrono_logs/` (`CHRONO_LOGS=<dir>`). About 105 minutes. **Replaces `data/gold/`** (runbook 1.1.9) |
 | `make chrono-data` / `chrono-train` / `chrono-stack` / `plot-chrono-split` | The steps of `chrono-run` one at a time. `chrono-train` is `make train TRAIN_TAG=chrono_h30` for the 30-day horizon and prints `work_dir_kept`; `chrono-stack CHRONO_WORK_DIR=<that path>` runs the LightGBM, Cox and stack Stage 2 into `CHRONO_OUT` (default `data/audit/stack_chrono_h30`); `plot-chrono-split` draws `docs/figures/chrono_split/` from the saved results and scores nothing |
 | `make chrono-cost-tiers` | Lift tiers against cost tiers on the four chronological arms, validation only (`scripts/cost_tier_report.py`; §5.13): the ratios in force, what each lift tier implies, both tier sets on the drive table and the point-in-time snapshots. `COST_ARGS` passes what-if costs. Needs the `chrono-freeze` score tables and the `chrono-pit-validation` observations |
 | `make install-hooks` | Points git at `scripts/githooks/` (once per clone). The pre-commit and commit-msg hooks refuse a commit that adds an absolute path |
 | `make check-paths` | Runs that absolute-path check by hand on the staged changes, or `RANGE=main..HEAD` |
-| `make family-calibration` | Per-family recalibration fitted on validation snapshots, judged on test (§6.5) |
+| `make family-calibration` | Per-family recalibration fitted on validation snapshots, judged on test (§6.5). Built for the quarter-aligned split (`train_end` 2026-02-14); under the current chronological split it refuses to run, because its validation dates are training rows (`scripts/require_split_design.py`) |
 | `make dashboard` | Streamlit UI (§10) |
 | `make api` | FastAPI service (§10) |
 
@@ -1128,8 +1129,10 @@ Takeaways:
   SMART signals stay elevated, not one-day spikes.
 
 **Trying another horizon.** `make train TRAIN_ARGS="--horizon-days 30"`
-trains for any horizon in `horizons_days` (labels for 7/14/30 already exist,
-no `build-labels` re-run). The run is logged with its `horizon_days` and
+trains for any horizon in `horizons_days` (now only 30; 7 and 14 were dropped
+on 2026-11-06, and 44 and 60 are refused under the chronological split, so
+another horizon means adding it to `horizons_days` and re-running
+`build-labels`). The run is logged with its `horizon_days` and
 the model card is named `v<version>_h<horizon>d`; `make score-fleet` only
 loads runs whose horizon equals `primary_horizon_days`, so a trial run never
 becomes the production model by accident. Metrics at different horizons are
@@ -2061,7 +2064,8 @@ Safety-critical defaults:
   fixture builds drives with every attribute already populated; only real
   data exposed it. Both fixed (`src/features/confidence.py`,
   `src/features/cross_vendor.py::model_expected_attributes`); 86.1% of
-  drive-days now clear the floor. `build_gold_features` now refuses to
+  drive-days cleared the floor on that build and 92.8% on the 2026-11-10
+  build. `build_gold_features` now refuses to
   produce a gold table where NO drive-day can ever clear it, as a standing
   check against a third bug of this shape. Full account:
   `docs/adr/0002-attribute-selection-and-vendor-aware-confidence.md`.

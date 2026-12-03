@@ -1808,7 +1808,7 @@ those rows. They are not evidence of performance; the validation and test figure
 - **What would change it.** The silent failures Stage 1 never passes (Section 1.1.5; about 15% of failing test
   drives here) cap recall, and the failing drives it passes look like the 9% of healthy drives beside them. A
   threshold or a split cannot move that; it needs signal the 246 features do not carry.
-- **Limits.** Three seeds, one test period, and Q3 is not a fresh test (146 logged looks). A recall of 10 to
+- **Limits.** Three seeds, one test period, and Q3 is not a fresh test (147 logged looks). A recall of 10 to
   18% rests on 115 caught drives, and the test interval on the primary threshold is 52.5 to 66.3%.
 
 ##### How to reproduce it
@@ -1923,7 +1923,7 @@ picture (ECE 0.0375 on validation, drive-days scored 0.9 failing about 30% of th
 - **Nothing is sealed at present, and no test period is fresh.** Q3 2026 was the sealed quarter for run
   `839d92bc`; its single-shot evaluation was skipped by decision on 2026-11-06 and Q3 became the test set of
   Section 1.1.4. The current test is 2026-07-17 to 08-31 of the chronological split (Section 1.1.9), inside that
-  same quarter, so the quarter has been looked at repeatedly (146 logged looks, below).
+  same quarter, so the quarter has been looked at repeatedly (147 logged looks, below).
   `splits.test_split: sealed` still reads the rows from the first test day, `make evaluate-frozen` refuses a
   sealed evaluation while that is so, and rows dated on or after `splits.sealed_start` (07-01) are still labeled
   `split=sealed`, including 07-01 to 07-16, which no model uses (the 30-day gap after validation). The cutoff of
@@ -1940,7 +1940,9 @@ picture (ECE 0.0375 on validation, drive-days scored 0.9 failing about 30% of th
   line to `data/audit/test_access_log.jsonl` (`src/models/access_log.py`), so
   the number of comparisons behind a reported gain is a fact rather than a
   recollection. It held 146 entries on 2026-11-10; the validation-only runs of
-  Section 1.1.9 (point-in-time baseline, knowledge store, stack freeze) added none.
+  Section 1.1.9 (point-in-time baseline, knowledge store, stack freeze) added none. It holds 147 since
+  2026-12-03: the demo replay (`make demo-q3-scores`, run `stack_chrono_h30_seed0_demo`) scores the seed-0
+  stack on every day of the test period, and counts as a test look.
 
 ### 1.5 What moved the number, and what did not
 
@@ -2322,12 +2324,16 @@ rebuild of features or labels.
 
 ### 2.3 Measuring the agent, not the model (`make agent-fleet`)
 
-**Not yet run.** Section 1.1.1's figures - 57.1% precision at 12.0% recall -
-describe a threshold applied to scores. They say nothing about the agent.
+**Run on 2026-10-18** (Section 4.7: the backtest looks ahead and is not to be quoted; Section 4.8: the
+point-in-time measurement over nine dates, which is). The setup below, written before those runs, is kept
+as the record; its dates are those of the data at the time (to 2026-06-30). Section 1.1.1's figures -
+57.1% precision at 12.0% recall - describe a threshold applied to scores. They say nothing about the agent.
 Between a score and an action sit the guardrails, the 0.80 confidence
 floor, two-cycle hysteresis, the per-drive cooldown, the control arm and
-one-action-per-cycle. Every one can only *remove* actions, and nobody has
-measured by how much.
+one-action-per-cycle. Every one can only *remove* actions. Sections 4.7 and 4.8
+found that on this data they remove nothing that matters for precision: hysteresis sees identical evidence on
+a fixed snapshot, cooldown never fires, the gates downgrade migrate and drain to cordon (which still acts), and
+the topology guardrails are fed defaults.
 
 `src/agent/fleet.py` binds the MAPE-K loop to the real gold features and
 the trained model (`make agent-fleet`); execution stays simulated, because
@@ -3985,19 +3991,21 @@ Thresholds are always chosen on validation and applied to test.
 stacked cascade (Stage 1 LightGBM; Stage 2 a stack of LightGBM and Cox, Section
 1.1.4a), 30-day horizon** (`configs/model.yaml` `threshold.target_precision`, was
 0.90). That stack is a compared model, not part of `make train`: it is not logged
-to MLflow and is frozen as a scorer only at 60 days (`frozen_runs/stack_h60_seed0`).
+to MLflow, and is frozen as a scorer at 60 days on the drive-holdout split (`frozen_runs/stack_h60_seed0`) and
+at 30 days on the chronological split, one per seed (`frozen_runs/stack_chrono_h30_seed{0,1,2}`).
 **Measured against the revised goal on the drive-holdout split, the 30-day stack gives 64.9% precision at
 11.6% recall at the 10% recall level (3-seed mean, Q3 2026 test): below 68%, by
 3 points; the three seeds give 65.6%, 66.7% and 62.3%, all below 68%. On the chronological split
 (Section 1.1.9, 2026-11-10) it gives 55.4% at 16.2% recall, and the LightGBM two-stage 59.9% at 13.3%:
 the goal is not met there either, on validation or on test.** The statements below that call the
 goal "90%" are the record of how it stood when each result was measured.
-The model `make train` ships, the LightGBM two-stage
-(frozen run `c459046e`, Q3 2026 test), gives 59.0% precision at 12.5% recall: **below 68% on the test set**.
-On validation the primary threshold gives 75.0%, but that is the validation
-failure rate (Section 1.1.5), so the test figure at its own base rate is the
-one that counts. The saved thresholds were tuned for 90% and have not been
-re-tuned for 68%; the statuses in this section were not re-measured.
+The model `make train` ships, the LightGBM two-stage on the chronological split
+(frozen run `6ea7a5bc`, test 2026-07-17 to 08-31), gives 59.9% precision [52.5, 66.3] at 13.3% recall:
+**below 68% on the test set**. Its primary threshold was tuned for 68% on validation, could not reach it
+(51.5% at 10.2%, `target_met: false`), and fell back to the highest-precision point with recall >= 10%
+(Section 1.1.9). The previous model, the drive-holdout run `c459046e` (Q3 2026 test), gave 59.0% at 12.5%,
+with 75.0% on validation at that split's higher validation failure rate (Section 1.1.5). The statuses
+further down this section were measured on earlier models and were not re-measured.
 
 The chronological run's Stage 2 variants against the goal, and the goal at its 10% recall level on both validation and test (Section 1.1.9):
 
@@ -4084,9 +4092,9 @@ Q3 2026 was used for the LightGBM runs of Section 1.1.4, not for the blend).
 What could still change the picture:
 
 - **A longer horizon again (60-90 days).** On validation, 61 of 510
-  false alarms failed 31 or more days after the alert. Set up and then
-  **parked on 2026-10-18 without being run** (Section 2.4); the data is
-  downloaded, so resuming is a config change rather than a download.
+  false alarms failed 31 or more days after the alert. Parked on 2026-10-18, then
+  **run at 44 and 60 days on 2026-11-06** on the drive-holdout split (Sections 1.1.4 and 2.4); 90 days
+  does not fit the data. The chronological split refuses horizons above 30 days (Section 1.1.9).
 
   Read it in ROC space, because precision and AUPRC will both rise whether or
   not anything improved. If 60-day `auroc` matches the 30-day control, the
@@ -4134,7 +4142,7 @@ What could still change the picture:
 - **Adapted and run, with limits (2026-11-10, Section 1.1.9):** the knowledge store and the validation
   point-in-time baseline (`make chrono-knowledge`, `chrono-pit-validation`, seed-0 stack). The store holds
   27 days of history, so the knowledge-rule screen was not run on it and no rule is enabled.
-- **Q3 is not a fresh test set** (146 logged looks); the first Q4 2026 download is the clean one.
+- **Q3 is not a fresh test set** (147 logged looks); the first Q4 2026 download is the clean one.
 
 **Implemented and run on 2026-10-06 (results in Section 4.2):**
 
@@ -4250,8 +4258,8 @@ stage's peak memory was not recorded here (the estimate was 5-7 GB).
 - **HDD vs SSD:** not analyzed. `drive_model` is in the gold table, so a
   breakdown by drive type is cheap, but we expect it to explain few of the
   false alarms.
-- **Branches:** current work is on `adi_dev`; `main` holds the state before
-  the 30-day default and the split fix.
+- **Branches:** `main` and `adi_dev` pointed at the same commit on 2026-11-16; new work goes on
+  `adi_dev` and is merged into `main`.
 - **The earlier frozen run (2026-10-09) is not in this repository's MLflow
   store.** It was made on the data machine, and `data/audit/` holds no report
   for it. Re-running `make train` locally will not reproduce it.
@@ -4260,7 +4268,7 @@ stage's peak memory was not recorded here (the estimate was 5-7 GB).
 
 | File | Key | Current value | Meaning |
 |---|---|---|---|
-| `configs/data.yaml` | `sources.backblaze.start_date` / `end_date` | 2025-10-01 / 2026-09-30 | Which raw daily CSVs `make ingest-backblaze` reads. Q3 2025 is downloaded but excluded (Section 2.2) |
+| `configs/data.yaml` | `sources.backblaze.start_date` / `end_date` | 2025-10-01 / 2026-09-30 | Which raw daily CSVs `make ingest-backblaze` reads (`end_date` was 2026-06-30, and 2026-03-31 before that). Q3 2025 is downloaded but excluded (Section 2.2) |
 | `configs/data.yaml` | `download.backblaze.quarters` | Q3_2025, Q4_2025, Q1_2026, Q2_2026, Q3_2026 | Quarterly archives `make download-backblaze` fetches. Wider than what is ingested, so the parked 60-day run needs no download |
 | `configs/model.yaml` | `primary_horizon_days` | 30 | Horizon the shipped model is trained and scored for (was 14) |
 | `configs/model.yaml` | `model.max_train_rows` | 5000000 | Training-row cap |
@@ -4269,14 +4277,11 @@ stage's peak memory was not recorded here (the estimate was 5-7 GB).
 | `configs/model.yaml` | `threshold.target_precision` | 0.68 | Goal precision, at recall >= 10%, on the stacked cascade (Stage 1 LightGBM, Stage 2 LightGBM + Cox), **30-day horizon** (was 0.90 until 2026-11-10, 0.95 at 35-50% before that). See Section 7: the horizon is part of the goal |
 | `configs/model.yaml` | `threshold.target_recall_range` | [0.10, 0.50] | Goal recall range |
 | `configs/model.yaml` | `splits.train_start` / `train_end` / `validation_end` | 2026-01-01 / 2026-05-20 / 2026-06-16 | Chronological split with gaps (Section 1.1.9; since 2026-11-10). Was 2026-01-01 / 2026-05-01 / 2026-05-01 with validation a drive holdout (Sections 1.1.4 to 1.1.8), 2026-02-14 / 2026-03-31 with Q2 2026 as test (Section 2.2); the earliest frozen runs used 2026-04-15 / 2026-05-10 / 2026-05-31 |
-| `configs/model.yaml` | `splits.test_embargo_days` / `feature_stats_end` / `holdout_fraction` | 30 / 2026-04-21 / 0 | No test row within 30 days after `validation_end`; feature statistics from train rows only; no drive holdout. Were 0 / null (sealed_start) / 0.2 |
+| `configs/model.yaml` | `splits.test_embargo_days` / `feature_stats_end` / `holdout_fraction` | 30 / 2026-04-21 / 0 | No test row within 30 days after `validation_end`; feature statistics from train rows only; no drive holdout. Were 0 / null (sealed_start) / 0.2 in the drive-holdout design (Sections 1.1.4 to 1.1.8), and `holdout_fraction` a fixed 0.1 before that |
 | `configs/model.yaml` | `splits.purge_label_window` / `validation_after_train_only` / `strict_separation` | true / true / true | The purge and validation-after-train rules on, and `make train` runs the checks first (`make check-splits`). Were false / false / false |
 | `configs/model.yaml` | `splits.test_end` / `observation_end` / `test_split` | 2026-08-31 / 2026-09-30 / sealed | Test is the sealed-labeled window (Q3 2026) from the end of the embargo (07-17) up to min(test_end, observation_end - horizon) |
-| `configs/model.yaml` | `splits.holdout_fraction` | 0.2 | Share of pre-sealed drives held out as validation (was a fixed 0.1) |
-| `configs/model.yaml` | `splits.purge_label_window` | false | Off: validation shares the training dates (was true) |
-| `configs/model.yaml` | `splits.validation_after_train_only` | false | Off: validation is the held-out drives (was true) |
-| `configs/model.yaml` | `splits.sealed_start` | 2026-07-01 | Rows from here on are `split=sealed`, now the test set; also the feature-statistics cutoff (Section 1.4) |
-| `configs/model.yaml` | `horizons_days` | [30, 44, 60] | Label horizons (was [7, 14, 30]) |
+| `configs/model.yaml` | `splits.sealed_start` | 2026-07-01 | Rows from here on are `split=sealed`, the test set from the end of the embargo (07-17). No longer the feature-statistics cutoff: `feature_stats_end` is (Section 1.1.9) |
+| `configs/model.yaml` | `horizons_days` | [30] | Label horizons `make build-labels` computes. Was [30, 44, 60] for the horizon comparison (Sections 1.1.4 and 1.1.4a); `make train` refuses 44 and 60 under the chronological split (Section 1.1.9), so restore them only with the drive-holdout design. Was [7, 14, 30] before 2026-11-06 |
 | `configs/model.yaml` | `model.two_stage.candidate_recall` | 0.8 | Stage 1 net (was 0.5; Section 1.1.4) |
 | `configs/model.yaml` | `evaluation.top_k` | 100 .. 5000 | Precision/recall at K drives flagged, in reports and figures |
 | `configs/model.yaml` | `model.two_stage.enabled` | true | Second-stage model (Section 4.5) |
@@ -4287,7 +4292,6 @@ stage's peak memory was not recorded here (the estimate was 5-7 GB).
 | `configs/model.yaml` | `diagnostics.shap_enabled` | false | SHAP is slow on real data and fails its additivity check with extreme leaves |
 | `configs/data.yaml` | `resource_limits.max_memory_gb` | 20 | RSS cap for every pipeline process |
 | `configs/data.yaml` | `resource_limits.scratch_dir` | null | Scratch location (default `<gold_dir>/../tmp`) |
-| `configs/data.yaml` | `sources.backblaze.end_date` | 2026-06-30 | Last date ingested (was 2026-03-31) |
 
 ## 10. Related documents
 

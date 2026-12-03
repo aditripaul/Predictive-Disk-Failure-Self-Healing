@@ -531,7 +531,7 @@ The project uses a `Makefile` for reproducible pipeline execution.
 | `make agent-demo` | Run a minimal LangGraph agent demo |
 | `make agent-fleet` | Run the MAPE-K loop on the real gold features and the trained model with a simulated executor: `ARGS="--start-date ... --end-date ... --cycles N"`. Exercises the loop; its `--score` figures look ahead and are not quotable (ADR 0003) |
 | `make agent-pit` | Measure the flagging policy at fixed dates: precision and recall per tier with drive-cluster bootstrap intervals, and one look against two. The source of any policy figure you intend to quote. Test-window data, recorded in the access log |
-| `make family-calibration` | Fit per-family recalibration on validation-window snapshots and judge it on the test snapshots (runbook 4.10) |
+| `make family-calibration` | Fit per-family recalibration on validation-window snapshots and judge it on the test snapshots (runbook 4.10). Built for the quarter-aligned split (`train_end` 2026-02-14); under the current chronological split it refuses to run, because its validation dates are training rows (`scripts/require_split_design.py`) |
 | `make dashboard` | Launch Streamlit dashboard |
 | `make api` | Launch FastAPI approval service |
 
@@ -691,12 +691,12 @@ A fix to a safety-relevant bug sits behind this run: `feature_confidence`
 was structurally unreachable fleet-wide before it (0% of drive-days cleared
 the 0.80 floor `FEATURE_CONFIDENCE` enforces, so no migrate or drain was ever
 reachable, however confident the model was). Both causes are fixed (86.1%
-now clear the floor); see §24 and `docs/adr/0002-attribute-selection-and-vendor-aware-confidence.md`.
+cleared the floor on that build, 92.8% on the 2026-11-10 build); see §24 and `docs/adr/0002-attribute-selection-and-vendor-aware-confidence.md`.
 
 Full results - including the per-tier breakdown, the drive counts and the
 warning lead time, which come from the run immediately before the freeze -
-plus the eleven approaches tried and the limitations:
-`docs/system_summary.md` and `docs/model_status_and_runbook.md`.
+plus the twenty-four approaches tried and the limitations:
+`docs/report.md` (Section 11), `docs/system_summary.md` and `docs/model_status_and_runbook.md`.
 
 ---
 

@@ -5,13 +5,13 @@
 
 > **The design as written before implementation, with a status layer added.**
 > The sections below are the original design and are kept as written. The
-> block that follows records, as of 2026-11-07, what was built, which design
+> block that follows records, as of 2026-11-10, what was built, which design
 > choices the work replaced, and how the targets came out. Short "Current
 > state" notes mark the sections that changed (12, 13, 26 and 28). Evidence
 > for every number: `docs/model_status_and_runbook.md`; the full account:
 > `docs/report.md`; phase by phase: `docs/project_plan.md` Section 0.
 
-## Current state (2026-11-07)
+## Current state (2026-11-10)
 
 **Built and run.** Both layers exist and were exercised end to end: the data
 pipeline on real Backblaze data (Q4 2025 to Q3 2026, within a 20 GB memory cap),
@@ -24,7 +24,7 @@ loop on the real feature table with a simulated executor.
 | # | Objective | Status |
 |---:|---|---|
 | O1 | Ingest and harmonize Backblaze and SMART-Z | Backblaze done; SMART-Z supported in code, not ingested or evaluated |
-| O2 | Precision >= 95%, recall 35-50% | **Not met**: 59.0% precision at 12.5% recall at the primary threshold on Q3 2026; 34.8% at 42.4% at cordon |
+| O2 | Precision >= 95%, recall 35-50% | **Not met, nor its revisions** (90% at >= 10% recall; since 2026-11-10, 68% at >= 10% recall on the stacked cascade, 30-day horizon). Current model (frozen run `6ea7a5bc`, chronological split, test 2026-07-17 to 08-31): 59.9% precision (95% CI 52.5% to 66.3%) at 13.3% recall at the primary threshold, 51.5% on validation; 18.1% at 56.1% at cordon. The stacked cascade: 55.4% at 16.2% on test. Previous model (`c459046e`, Q3): 59.0% at 12.5% |
 | O3 | Zero hard-guardrail violations in simulation | Met in integration and chaos tests |
 | O4 | Remediation without data loss; compensation on failure | Met in chaos tests |
 | O5 | Trust score that discriminates decisions | Implemented with veto; final trust scores and drift checks run only on demand; separation not measured on real decisions |
@@ -34,35 +34,58 @@ loop on the real feature table with a simulated executor.
 
 - **The model is a two-stage cascade, not a single high-precision
   classifier.** Stage 1 (LightGBM) is tuned for coverage: its threshold keeps
-  80% of failing drives on validation and passes about 6% of the fleet. Stage
+  80% of failing drives on validation and passes a small share of the fleet. Stage
   2, trained only on what passes, re-ranks those drives into the action tiers.
   XGBoost, survival models (AFT, Cox), an LSTM, a TCN, rank blends and a
-  stacked Stage 2 were compared on the same drives (report Section 8).
+  stacked Stage 2 were compared on the same drives (report Section 8). On the
+  current model Stage 1 passes 7.2% of validation drives and 9.0% of test
+  drives; about 15% of failing test drives are never passed (silent failures),
+  which caps recall whatever Stage 2 does.
 - **Precision-first, in practice, means tier-by-tier.** At real fleet failure
-  rates (0.30% of drives in the Q3 test) 95% precision is far out of reach; the
-  mild tiers absorb false alarms (warn: 17.3% precision at 60.9% recall on Q3)
-  and the destructive tiers stay strict.
+  rates (0.23% of drives in the current test period) 95% precision is far out of
+  reach, and so is the revised 68%; the mild tiers absorb false alarms (warn:
+  10.8% precision at 65.2% recall on test) and the destructive tiers stay strict
+  (drain: 52.4% at 20.4%).
 - **Tier thresholds are set from lift, not precision.** Lift carries across
-  failure rates, precision does not. Converted at the validation failure rate,
-  the migrate target is met only by the two highest-scored validation drives and
-  the drain target by none, so on the previous model only warn and cordon acted; on the current model, whose validation failure rate is
-  0.19%, all four tiers fire.
+  failure rates, precision does not. On the current model, whose validation
+  failure rate is 0.19%, the lift targets convert to 10.9 / 18.1 / 28.9 / 43.4%
+  precision and all four tiers fire with distinct thresholds. On the previous
+  model (0.59% validation failure rate) migrate and drain needed 88.9% and 133%,
+  shared one cutoff and flagged 6 drives, so only warn and cordon acted. A cost
+  model (`threshold.cost_model`: failure cost, and action cost and save
+  probability per tier) can replace the lift targets, but its inputs have not
+  been supplied (ADR 0005).
 - **The horizon is 30 days.** 7, 14, 44 and 60 days were compared; none ranks
-  drives better once the failure rate is accounted for.
+  drives better once the failure rate is accounted for. The chronological split
+  refuses horizons above 30 days, so the config now builds labels for 30 days
+  only (the 2026-11-10 label table still holds 44 and 60).
 - **Feature confidence needed two fixes found only on real data.** As first
   built it could not clear its own 0.80 floor for any real drive-day; it now
   scores attributes against what each drive model reports and charges staleness
-  only beyond the daily cadence, and 86.1% of drive-days clear it (ADR 0002).
+  only beyond the daily cadence; 86.1% of drive-days cleared it on the build of
+  the time and 92.8% clear it on the 2026-11-10 build (ADR 0002).
 - **Evaluation rules were added** that the design did not foresee: results per
   drive, precision always beside its failure rate, every test-split
   computation logged, and the agent's policy measured at fixed dates
   (point-in-time), after an earlier backtest was found to look ahead (ADR 0003).
+- **The split is chronological with gaps.** Train (2026-01-01 to 04-20),
+  validation (05-21 to 06-16) and test (07-17 to 08-31) are separated by 30-day
+  gaps so no label crosses a boundary, feature statistics come from train rows
+  only, and `make train` checks the separation first. This replaced a drive
+  holdout over the training dates, whose validation failure rate overstated
+  test. Validation now transfers to test (51.5% against 59.9%), but the goal
+  fails on validation itself; strict separation moved neither the ranking (test
+  AUROC 0.923 against 0.926) nor the ceiling.
 
 **Not built or not run.** Cross-dataset (SMART-Z) evaluation; trajectory-morphed
 synthetic telemetry; scheduled trust-score resolution and drift checks; a sweep
 for overdue reviews in the running service; authentication on the API; real
 topology data for the last-healthy-node and quorum guardrails outside the
-simulator; a measurement of loop cycle time.
+simulator; a measurement of loop cycle time; a pinned model for scoring (the
+agent loads the latest 30-day training run, and which frozen stack seed it
+should use is undecided); a frozen record of thresholds and model hashes before
+each test look. No untouched test period remains: Q3 2026 has 147 logged test
+looks (the last a demo replay of the test period on 2026-12-03), and the first clean test is Q4 2026 data.
 
 ---
 
@@ -638,8 +661,8 @@ If confidence is low, the system should downgrade to monitor, warn, or cordon, b
 > **Current state.** Implemented as designed, as `feature_confidence =
 > telemetry_coverage_30d x recency_factor x attribute_coverage_factor` gated at
 > 0.80 for migrate and drain. Two factors were wrong until 2026-10-09 and kept
-> every real drive-day below the floor; after the fixes 86.1% clear it
-> (ADR 0002). The maturity gate reads the dataset's last date, so it is used
+> every real drive-day below the floor; after the fixes 86.1% cleared it on the
+> build of the time and 92.8% clear it on the 2026-11-10 build (ADR 0002). The maturity gate reads the dataset's last date, so it is used
 > for live scoring but not in backtests (ADR 0003).
 
 ---
@@ -1297,12 +1320,14 @@ The project deliverables are:
 
 > **Current state.** Met in tests: guardrail latency (all 2,000 evaluations
 > under 500 ms), hard-guardrail compliance, zero data loss and quorum violations,
-> zero duplicate actions after recovery. Not met: precision (59.0%) and recall
-> (12.5%) at the primary threshold on Q3 2026, and the false-negative action
-> rate (57.6% of failing Q3 drives did not reach cordon). The false-positive
-> action rate depends on a definition the design did not fix (65% of drives
-> cordoned on Q3 did not fail within 30 days; 0.24% of healthy drives were
-> cordoned). Not measured: loop cycle time and soft-guardrail compliance. The
+> zero duplicate actions after recovery. Not met, on the current model (frozen
+> run `6ea7a5bc`, test 2026-07-17 to 08-31): precision (59.9%) and recall
+> (13.3%) at the primary threshold, and the false-negative action rate (43.9% of
+> failing test drives did not reach cordon). The false-positive action rate
+> depends on a definition the design did not fix (82% of drives flagged at
+> cordon or above did not fail within 30 days; 0.60% of healthy drives were
+> cordoned). On the previous model (`c459046e`, Q3) these were 59.0%, 12.5%,
+> 57.6%, 65% and 0.24%. Not measured: loop cycle time and soft-guardrail compliance. The
 > outcome table is in `docs/project_plan.md` Section 0.3.
 
 ---

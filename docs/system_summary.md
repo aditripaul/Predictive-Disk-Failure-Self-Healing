@@ -335,7 +335,8 @@ were still in service when the data ended.
   before the fix, meaning no migrate or drain was ever reachable, fleet-wide,
   regardless of how confident the model was. Both are fixed (one factor now
   scored per drive model, the other charged only beyond the expected telemetry
-  cadence); 86.1% now clear the floor, with nothing newly blocked. Full
+  cadence); 86.1% cleared the floor on that build (92.8% on the 2026-11-10
+  build), with nothing newly blocked. Full
   account: `docs/adr/0002-attribute-selection-and-vendor-aware-confidence.md`.
   No automated test caught this, because every guardrail and chaos fixture
   builds drives with every attribute already populated - the bug was only
@@ -391,14 +392,15 @@ were still in service when the data ended.
 - **Action-tier targets are placeholders.** They are expressed as lift, so
   they at least compare across splits, but the numbers themselves should come
   from the real cost of a false alarm for each action.
-- **Limited test periods.** The frozen run's figures come from one
-  three-week window. The policy measurements use nine weekly snapshots over a
+- **Limited test periods.** The current model's figures come from one
+  46-day test period (2026-07-17 to 08-31, 864 failing drives); the earlier
+  frozen run's came from one three-week window. The policy measurements use nine weekly snapshots over a
   61-day window, which show base-rate drift alone moving precision between
   17.6% and 31.3%. Q3 2026 gave a second period for the LightGBM two-stage model
   (59.0% precision at 12.5% recall, against 57.1% at 12.0%); the survival
   models, TCN, LSTM and blends were not rerun on it, it has since been read
   many times (horizons, cascade, stack, deep dive, cluster policy), and no
-  further untouched period exists (146 test looks are logged; the chronological run is the third use of Q3). Failures
+  further untouched period exists (147 test looks are logged, the last a demo replay of the test period on 2026-12-03; the chronological run is the third use of Q3). Failures
   per month fell about 40% across the test
   window, for a reason not yet identified.
 

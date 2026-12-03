@@ -1,10 +1,12 @@
 version: 1
 
 primary_horizon_days: 30
-# 7 and 14 dropped 2026-11-06; 44 and 60 added for the horizon comparison
-# (docs/q3_horizon_and_cascade_run.md). Above 60 days the test window is too short
-# on this data (a 90-day label needs 90 days of data after the row).
-horizons_days: [30, 44, 60]
+# 7 and 14 dropped 2026-11-06. 44 and 60 were added for the horizon comparison
+# (docs/q3_horizon_and_cascade_run.md) and dropped again: under the chronological split
+# below, make train refuses them (the embargo and feature_stats_end are too short for them).
+# Restore [30, 44, 60] together with the drive-holdout split values listed in `splits`,
+# then rebuild labels. Above 60 days the test window is too short on this data.
+horizons_days: [30]
 
 model:
   type: lightgbm  # lightgbm | xgboost (src/models/training.py, src/models/xgboost_training.py)
@@ -287,7 +289,7 @@ splits:
   # is these values; restore them and rebuild labels and gold features to repeat it:
   #   train_end 2026-05-01, validation_end 2026-05-01, test_embargo_days 0,
   #   holdout_fraction 0.2, purge_label_window false, validation_after_train_only false,
-  #   feature_stats_end null, strict_separation false
+  #   feature_stats_end null, strict_separation false; and horizons_days [30, 44, 60]
   train_start: "2026-01-01"
   train_end: "2026-05-20"
   validation_end: "2026-06-16"
