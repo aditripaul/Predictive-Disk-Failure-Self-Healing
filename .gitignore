@@ -20,6 +20,7 @@ data/silver/*
 data/gold/*
 data/tmp/*
 data/synthetic/*
+data/demo/*
 !data/raw/*/
 !data/**/.gitkeep
 # data/audit/ is the evidence behind the runbook and is tracked in full (no

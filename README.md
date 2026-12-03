@@ -527,6 +527,7 @@ The project uses a `Makefile` for reproducible pipeline execution.
 | `make agent-pit` | Measure the flagging policy at fixed dates: precision and recall per tier with drive-cluster bootstrap intervals, and one look against two. The source of any policy figure you intend to quote. Test-window data, recorded in the access log |
 | `make family-calibration` | Fit per-family recalibration on validation-window snapshots and judge it on the test snapshots (runbook 4.10). Built for the quarter-aligned split (`train_end` 2026-02-14); under the current chronological split it refuses to run, because its validation dates are training rows (`scripts/require_split_design.py`) |
 | `make dashboard` | Launch Streamlit dashboard |
+| `make demo-q3` / `make demo-q3-app` | The Q3 2026 replay demo: the agent run day by day on real failures, played back in a Streamlit app with a live mode and model performance (docs/demo_q3_replay.md) |
 | `make api` | Launch FastAPI approval service |
 | `make sweep` | One pass of the sweep job: expire overdue reviews, retry failed resumes, resolve final trust scores, prune guardrail leases, drift report for a new day. Run it on a timer (`deploy/systemd/`, `deploy/cron/`) |
 Full details on every target: `docs/developer_guide.md` §3.1. For a
