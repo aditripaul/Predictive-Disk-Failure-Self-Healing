@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
+from src.config import GuardrailSettings
 from src.models import access_log
 
 
@@ -23,3 +26,20 @@ def _isolate_test_access_log(tmp_path_factory: pytest.TempPathFactory, monkeypat
     log = tmp_path_factory.mktemp("access_log") / "test_access_log.jsonl"
     monkeypatch.setitem(access_log.record_test_access.__kwdefaults__, "log_path", log)
     monkeypatch.setattr(access_log.count_test_accesses, "__defaults__", (log,))
+
+
+@pytest.fixture(autouse=True)
+def _isolate_guardrail_state(tmp_path_factory: pytest.TempPathFactory, monkeypatch):
+    """Give every test its own guardrail-state file.
+
+    The configured backend is SQLite (`configs/guardrails.yaml`), which the
+    evaluators built with no explicit state open. Without this, drains and
+    hourly counts recorded by one test would carry into the next one through
+    `data/audit/guardrail_state.sqlite`.
+    """
+    path = tmp_path_factory.mktemp("guardrail_state") / "guardrail_state.sqlite"
+    load = GuardrailSettings.load
+
+    monkeypatch.setattr(
+        GuardrailSettings, "load", classmethod(lambda cls: replace(load(), sqlite_path=str(path)))
+    )

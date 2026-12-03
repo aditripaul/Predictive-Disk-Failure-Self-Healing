@@ -270,7 +270,7 @@ project-root/
 |---|---|
 | Agent orchestration | LangGraph |
 | Checkpointing | SQLite / LangGraph saver |
-| Fleet-state cache | In-memory by default; Redis optional (`configs/guardrails.yaml` `operational_state.backend`) |
+| Fleet-state cache | Guardrail counters in SQLite by default (`data/audit/guardrail_state.sqlite`, shared by processes on one host, kept across restarts); Redis optional for several hosts (`configs/guardrails.yaml` `operational_state.backend`) |
 | DataFrame processing | Polars |
 | SQL engine | DuckDB |
 | Columnar I/O | PyArrow |
@@ -446,7 +446,7 @@ synthetic-data walkthrough (§14) - only real-data / production settings.
 | `configs/model.yaml` | `hyperparameter_search.enabled` / `smote_comparison.enabled` | Optional - both default to `false` so `make train` stays fast and deterministic |
 | `configs/model.yaml` | `threshold.cost_model` (`failure_cost`, `action_cost`, `p_save` per tier) | Before judging or adopting cost-based tiers (`threshold.tier_rule: cost`) - all null by default, which keeps the placeholder `action_cost_ratio`; `make chrono-cost-tiers` shows what the current tiers assume (runbook 1.9, ADR 0005) |
 | `configs/agent.yaml` | `action_thresholds`, `human_review.*_sla_hours` | Only to change the default risk-tier cutoffs / SLA clock before a real deployment |
-| `configs/guardrails.yaml` | `operational_state.backend` (`in_memory` \| `redis`) + `redis_url` | Only for a multi-instance deployment where drain/rate-limit counters must be shared - a single process is correct with the `in_memory` default |
+| `configs/guardrails.yaml` | `operational_state.backend` (`sqlite` \| `redis` \| `in_memory`), `sqlite_path`, `redis_url`, `drain_lease_hours` | Where the drain and rate-limit counters live. `sqlite` (default) is shared by every process on the host and survives restarts; `redis` shares them across hosts. Batch runs and the replay demo keep their own in-memory counters |
 | `configs/features.yaml` | `sequences.*` | Only if using the optional LSTM branch (`make build-sequences` / `train-lstm`) |
 | `configs/model.yaml` | `sequence_model.*` | Only for `make train-sequence`: window length, attributes, network size, learning rate, training-row cap |
 
