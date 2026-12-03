@@ -1,0 +1,13 @@
+# Theme for the Streamlit apps (`make demo-q3-app`, `make dashboard`).
+[theme]
+base = "dark"
+primaryColor = "#338ced"
+backgroundColor = "#0e1117"
+secondaryBackgroundColor = "#161b22"
+textColor = "#e6edf3"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true

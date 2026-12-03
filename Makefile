@@ -3,7 +3,8 @@
 	download-backblaze \
 	ingest-backblaze ingest-synthetic-stub build-silver build-features build-labels train experiment-model clean-kept full-experiment full-pipeline \
 	build-sequences train-lstm train-sequence train-merged train-all agent-models merged-tables tune-blend-weights recall-policy pack-merged-scores unpack-merged-scores score-fleet plots \
-	agent-demo agent-fleet agent-pit family-calibration plot-late-hits dashboard api final-report
+	agent-demo agent-fleet agent-pit family-calibration plot-late-hits dashboard api final-report \
+	demo-q3-scores demo-q3-replay demo-q3 demo-q3-app
 
 # --- setup -----------------------------------------------------------------
 
@@ -83,6 +84,37 @@ chrono-freeze:
 
 plot-chrono-split:
 	uv run python scripts/plot_chrono_split.py $(ARGS)
+
+# --- the Q3 replay demo (docs/demo_q3_replay.md) ------------------------------------------------
+# A day-by-day replay of the whole of Q3 2026, 07-01..09-30 (configs/demo.yaml): the frozen seed-0
+# stack scores every reporting drive every day (once; cached per day in DEMO_SCORES, re-runs reuse
+# it), the agent acts on a simulated fleet, real failures land on their dates, and a Streamlit app
+# plays it back or steps it live. demo-q3-scores also makes the point-in-time report behind the
+# app's precision / recall panel, on the days whose 30-day outcome is observable (07-01..08-31).
+# Test-window data: scoring records test looks, each replay run one more. Illustrative, not evidence.
+#   make demo-q3          # scores (a few minutes the first time) + replay bundle
+#   make demo-q3-app      # the Streamlit demo
+DEMO_SCORER := frozen_runs/stack_chrono_h30_seed0
+DEMO_SCORES := data/tmp/demo_q3/daily_scores
+DEMO_PIT := data/tmp/demo_q3/pit_daily
+DEMO_OUT := data/demo/q3_replay
+demo-q3-scores:
+	uv run python pipelines/score_replay_days.py --start-date 2026-07-01 --end-date 2026-09-30 \
+		--model-dir $(DEMO_SCORER) --out-dir $(DEMO_SCORES)
+	uv run python pipelines/run_point_in_time.py --horizon-days 30 --start-date 2026-07-01 --end-date 2026-08-31 \
+		--step-days 1 --bootstrap 200 --label stack_chrono_h30_seed0_demo --model-dir $(DEMO_SCORER) \
+		--thresholds-path $(DEMO_SCORER)/agent_thresholds_stack_chrono_h30_seed0.json \
+		--observations-dir $(DEMO_PIT) --observations-out data/tmp/demo_q3/pit_pooled.parquet --out $(DEMO_OUT)/pit.json $(ARGS)
+
+demo-q3-replay:
+	uv run python pipelines/replay_quarter.py --scores-dir $(DEMO_SCORES) --out $(DEMO_OUT) $(ARGS)
+
+demo-q3:
+	$(MAKE) demo-q3-scores
+	$(MAKE) demo-q3-replay
+
+demo-q3-app:
+	uv run streamlit run src/dashboards/demo/app.py
 
 # --- the agent's validation evidence on the chronological run (runbook 1.1.9) ----------------
 # Point-in-time snapshots on the validation window, 30-day horizon, and the knowledge store, both from the
