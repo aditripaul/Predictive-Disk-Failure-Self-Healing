@@ -87,6 +87,14 @@ def test_layout_gives_every_seated_drive_its_own_pixel():
     assert labels[0]["name"] == "phx1" and labels[0]["drives"] == len(rows)
 
 
+def test_fewer_tiles_per_row_make_the_map_narrower_and_taller():
+    rows = [(f"D{v}", "m", "phx1", f"{1000 + v}", 0, 0) for v in range(8)]
+    placed = place_drives([r[0] for r in rows], _topo(rows))
+    _, wide_h, wide_w, _ = layout_drives(placed, tiles_per_row=8)
+    _, tall_h, tall_w, _ = layout_drives(placed, tiles_per_row=4)
+    assert tall_w == wide_w // 2 and tall_h > wide_h
+
+
 def test_simulator_uses_pods_as_nodes_vaults_as_domains_tomes_as_groups():
     rows = [(f"D{p}", "m", "phx1", "1000", p, 5) for p in range(PODS_PER_VAULT)]
     sim = build_fleet_simulator(place_drives([r[0] for r in rows], _topo(rows)))

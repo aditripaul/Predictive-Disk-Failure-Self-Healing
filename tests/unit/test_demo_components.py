@@ -264,3 +264,130 @@ def test_steps_move_moment_by_moment_even_on_one_day(bundle_dir, monkeypatch):
 def test_footer_names_the_replay_window():
     html = c.footer_html(dt.date(2026, 7, 1), dt.date(2026, 9, 30))
     assert "Jul 01 – Sep 30 2026" in html and "pending" in html
+
+
+MODEL = {
+    "name": "Stacked two-stage scorer",
+    "folder": "stack_test",
+    "horizon_days": 30,
+    "windows": {
+        "train_start": "2026-01-01",
+        "train_end": "2026-04-20",
+        "validation_start": "2026-05-21",
+        "validation_end": "2026-06-16",
+    },
+    "features": 246,
+    "stage1": {"kind": "LightGBM", "trees": 396, "candidate_threshold": 0.13},
+    "stage2": [
+        {"kind": "lightgbm", "weight": 0.6, "trees": 142},
+        {"kind": "cox", "weight": 0.4, "trees": 272},
+    ],
+    "tiers": {"warn": 0.914, "cordon": 0.965, "migrate": 0.984, "drain": 0.995},
+    "top_features": [
+        {"name": "active_defect_total", "share": 0.44},
+        {"name": "reallocated_sector_count_30d_positive_count", "share": 0.02},
+    ],
+}
+
+
+@pytest.mark.parametrize(
+    ("raw", "readable"),
+    [
+        ("active_defect_total", "Active defects"),
+        ("active_defect_velocity_30d", "Active defects · rate of rise, 30 days"),
+        ("reallocated_sector_count_30d_max", "Reallocated sectors · 30-day maximum"),
+        (
+            "reallocated_sector_count_30d_positive_count",
+            "Reallocated sectors · days above zero in 30",
+        ),
+        (
+            "current_pending_sector_count_days_since_last_increase",
+            "Pending sectors · days since it last rose",
+        ),
+        ("active_defect_acceleration_7d_vs_30d", "Active defects · acceleration, 7 vs 30 days"),
+        ("some_unknown_column", "Some unknown column"),
+    ],
+)
+def test_feature_names_read_as_words(raw, readable):
+    assert c.humanize_feature(raw) == readable
+
+
+def test_model_card_and_feature_bars_say_what_the_model_is():
+    card = c.model_card_html(MODEL)
+    assert "within 30 days" in card and "Jan 01 – Apr 20 2026" in card
+    assert "396 trees" in card and "Cox survival (272 trees, 40%)" in card
+    assert "Drain ≥ 0.995" in card
+    bars = c.features_html(MODEL)
+    assert "Active defects" in bars and "44%" in bars and "width:100.0%" in bars
+
+
+def test_risk_counts_per_day_and_level():
+    risk = pl.DataFrame(
+        {
+            "date": [dt.date(2026, 7, 1)] * 3 + [dt.date(2026, 7, 2)],
+            "drive_idx": [1, 2, 3, 1],
+            "bucket": [1, 1, 4, 2],
+        },
+        schema_overrides={"bucket": pl.Int8},
+    )
+    counts = c.risk_counts(risk)
+    assert counts.rows() == [
+        (dt.date(2026, 7, 1), 1, 2),
+        (dt.date(2026, 7, 1), 4, 1),
+        (dt.date(2026, 7, 2), 2, 1),
+    ]
+
+
+def test_replay_page_shows_the_model_panel_when_the_recording_has_one(bundle_dir, monkeypatch):
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    (bundle_dir / "model.json").write_text(json.dumps(MODEL))
+    from src.dashboards.demo import view
+
+    # view reads DEMO_BUNDLE_DIR once, at import, and the page caches the recording it
+    # loaded, so point both at this test's recording
+    monkeypatch.setattr(view, "BUNDLE_DIR", bundle_dir)
+    st.cache_resource.clear()
+    monkeypatch.setenv("DEMO_BUNDLE_DIR", str(bundle_dir))
+    monkeypatch.setenv("DEMO_SCORES_DIR", str(bundle_dir.parent / "scores"))
+    at = AppTest.from_file(str(PAGES / "replay.py"), default_timeout=60).run()
+    assert not at.exception, [e.message for e in at.exception]
+    text = " ".join(m.value for m in at.markdown)
+    assert "Stacked two-stage scorer" in text and "What it looks at most" in text
+    assert "Risk the model sees" in text
+
+
+def test_hover_points_cover_risky_and_eventful_drives_with_their_scores(bundle_dir):
+    b = c.load_bundle(bundle_dir)
+    day = b.dates[0]
+    risk_today = b.risk.filter(pl.col("date") == day).drop("date")
+    events_today = b.events.filter(pl.col("date") == day)
+    pts = c.hover_points(b.drives, risk_today, events_today, b.states[0])
+    risky = set(b.drives.join(risk_today, on="drive_idx")["drive_id"])
+    eventful = set(events_today["drive_id"].drop_nulls())
+    assert set(pts["drive"]) == risky | eventful
+    a = pts.filter(pl.col("drive").is_in(list(risky))).row(0, named=True)
+    assert a["score"] != "not scored today" and a["level"] in c.RISK_LEVELS.values()
+    # positions are the rendered map's pixel centres
+    row = b.drives.filter(pl.col("drive_id") == a["drive"]).row(0, named=True)
+    assert a["x"] == (row["col"] + c.GUTTER) * c.SCALE + c.SCALE / 2
+    assert a["y"] == (row["row"] + c.HEADER) * c.SCALE + c.SCALE / 2
+
+
+def test_fleet_hover_chart_puts_the_map_behind_hover_targets(bundle_dir):
+    b = c.load_bundle(bundle_dir)
+    m = b.meta["map"]
+    layout = c.fleet_layout(b.drives, m["height"], m["width"], m["labels"])
+    image = c.render_fleet(layout, b.states[0])
+    pts = c.hover_points(
+        b.drives,
+        b.risk.filter(pl.col("date") == b.dates[0]).drop("date"),
+        b.events.head(0),
+        b.states[0],
+    )
+    spec = c.fleet_hover_chart(image, pts).to_dict()
+    background, targets = spec["layer"]
+    assert background["mark"]["type"] == "image" and background["mark"]["tooltip"] is None
+    assert background["encoding"]["x"]["scale"]["domain"] == [0, image.size[0]]
+    assert [t["title"] for t in targets["encoding"]["tooltip"]][3] == "risk score"

@@ -40,6 +40,7 @@ GOOD = "#0aac23"
 SERIOUS = "#f18a59"
 CRITICAL = "#dc3c3d"
 MUTED = "#5b6573"
+FEATURE_BAR = "#7d8fb3"  # the model panel's feature bars (one series)
 REACTIVE = "#e76624"  # categorical slot 2 (orange), the "without the agent" series
 
 STATE_COLORS = {
@@ -56,14 +57,15 @@ STATE_COLORS = {
     "declined": MUTED,
 }
 
+# Short labels: the legend sits on one line under the (compact) fleet map.
 LEGEND = (
     ("Healthy", HEALTHY),
     ("On watch", WATCH),
-    ("Awaiting approval", REVIEW),
-    ("Protected by the agent", PROTECTED),
-    ("Failure prevented", GOOD),
-    ("Failed after a warning", SERIOUS),
-    ("Unplanned failure", CRITICAL),
+    ("Needs approval", REVIEW),
+    ("Protected", PROTECTED),
+    ("Prevented", GOOD),
+    ("Failed after warning", SERIOUS),
+    ("Unplanned", CRITICAL),
     ("False alarm", MUTED),
 )
 
@@ -112,6 +114,7 @@ class Bundle:
     states: np.ndarray
     risk: pl.DataFrame
     spotlight: pl.DataFrame
+    model: dict[str, Any] | None = None  # model.json, if the recording has one
 
     @property
     def dates(self) -> list[dt.date]:
@@ -128,6 +131,9 @@ def load_bundle(path: Path) -> Bundle:
         states=np.load(path / "states.npy"),
         risk=pl.read_parquet(path / "risk.parquet"),
         spotlight=pl.read_parquet(path / "spotlight.parquet"),
+        model=json.loads((path / "model.json").read_text())
+        if (path / "model.json").exists()
+        else None,
     )
 
 
@@ -219,6 +225,124 @@ def render_fleet(
         draw.ellipse((x - r, y - r, x + r, y + r), outline=color, width=3)
         draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=color)
     return image
+
+
+STATE_LABELS = {
+    "healthy": "Healthy",
+    "warned": "On watch",
+    "review": "Awaiting approval",
+    "cordon": "Cordoned by the agent",
+    "migrate": "Data migrated by the agent",
+    "drain": "Drained by the agent",
+    "prevented": "Failed: prevented (data was safe)",
+    "warned_failure": "Failed after a warning",
+    "surprise": "Unplanned failure",
+    "false_alarm": "False alarm",
+    "declined": "Action declined by an operator",
+}
+MAP_HEIGHT = 305  # px: the fleet map's fixed on-screen height, image and hover chart alike
+
+
+def hover_points(
+    drives: pl.DataFrame,
+    risk_today: pl.DataFrame,
+    events_today: pl.DataFrame,
+    states: np.ndarray,
+) -> pl.DataFrame:
+    """One row per drive worth hovering today: every drive at or above the watch line
+    (with its risk score) and every drive with an event today. Positions are the
+    rendered map's pixel centres (render_fleet)."""
+    codes = {v: k for k, v in STATE_CODES.items()}
+    event_ids = (
+        events_today.filter(pl.col("drive_id").is_not_null())
+        .group_by("drive_id", maintain_order=True)
+        .agg(pl.col("kind").unique(maintain_order=True))
+    )
+    event_idx = drives.join(event_ids, on="drive_id", how="inner").select("drive_idx", "kind")
+    risk = risk_today.select(
+        "drive_idx", "bucket", *(["p_fail"] if "p_fail" in risk_today.columns else [])
+    )
+    idx = pl.concat(
+        [risk.select("drive_idx"), event_idx.select("drive_idx")], how="vertical"
+    ).unique()
+    if idx.is_empty():
+        return pl.DataFrame()
+    pts = (
+        idx.join(drives, on="drive_idx", how="left")
+        .join(risk, on="drive_idx", how="left")
+        .join(event_idx, on="drive_idx", how="left")
+    )
+    rows = []
+    for r in pts.iter_rows(named=True):
+        state = codes.get(int(states[r["drive_idx"]]), "healthy")
+        score = r.get("p_fail")
+        today = ", ".join(EVENT_STYLE.get(k, ("", k, ""))[1] for k in (r.get("kind") or []))
+        rows.append(
+            {
+                "x": (int(r["col"]) + GUTTER) * SCALE + SCALE / 2,
+                "y": (int(r["row"]) + HEADER) * SCALE + SCALE / 2,
+                "drive": r["drive_id"],
+                "model": _model(r),
+                "where": _where(r) or "position unknown",
+                "score": f"{score:.3f}" if score is not None else "not scored today",
+                "level": RISK_LEVELS.get(r.get("bucket") or 0, "below the watch line"),
+                "status": STATE_LABELS.get(state, state),
+                "today": today or "—",
+                "event": bool(today),
+            }
+        )
+    return pl.DataFrame(rows)
+
+
+def fleet_hover_chart(image: Image.Image, points: pl.DataFrame, height: int = MAP_HEIGHT):
+    """The rendered fleet map as a chart background, with a hover target on each drive
+    in `points` (hover_points) showing its score and status. Image and targets share the
+    image's pixel coordinates, so they stay aligned at any width."""
+    import base64
+    import io
+
+    buf = io.BytesIO()
+    image.save(buf, format="PNG", optimize=False)
+    uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    w, h = image.size
+    x = alt.Scale(domain=[0, w], nice=False, zero=False)
+    y = alt.Scale(domain=[h, 0], nice=False, zero=False)
+    background = (
+        alt.Chart(alt.Data(values=[{"x": 0, "x2": w, "y": 0, "y2": h, "url": uri}]))
+        .mark_image(aspect=False, tooltip=None)  # Streamlit turns tooltips on for every mark
+        .encode(
+            x=alt.X("x:Q", scale=x, axis=None),
+            x2="x2:Q",
+            y=alt.Y("y:Q", scale=y, axis=None),
+            y2="y2:Q",
+            url="url:N",
+        )
+    )
+    layers = [background]
+    if points.height:
+        layers.append(
+            alt.Chart(alt.Data(values=points.to_dicts()))
+            .mark_circle(size=70, opacity=0.01, color=TEXT)
+            .encode(
+                x=alt.X("x:Q", scale=x, axis=None),
+                y=alt.Y("y:Q", scale=y, axis=None),
+                tooltip=[
+                    alt.Tooltip("drive:N", title="drive"),
+                    alt.Tooltip("model:N", title="model"),
+                    alt.Tooltip("where:N", title="where"),
+                    alt.Tooltip("score:N", title="risk score"),
+                    alt.Tooltip("level:N", title="risk level"),
+                    alt.Tooltip("status:N", title="status"),
+                    alt.Tooltip("today:N", title="today"),
+                ],
+            )
+        )
+    return (
+        alt.layer(*layers)
+        .properties(height=height, padding=0)
+        .configure_view(strokeWidth=0)
+        .configure(background="transparent")
+    )
 
 
 def highlight_events(events: pl.DataFrame, limit: int = 160) -> list[tuple[int, str]]:
@@ -472,7 +596,13 @@ def _x(dates: list[dt.date]) -> alt.X:
     )
 
 
-def cost_chart(timeline: pl.DataFrame, dates: list[dt.date], upto: dt.date) -> alt.LayerChart:
+def cost_chart(
+    timeline: pl.DataFrame,
+    dates: list[dt.date],
+    upto: dt.date,
+    height: int = 260,
+    legend: bool = True,
+) -> alt.LayerChart:
     """Cumulative cost with and without the agent; the gap between them is the savings."""
     t = (
         timeline.filter(pl.col("date") <= upto)
@@ -495,7 +625,9 @@ def cost_chart(timeline: pl.DataFrame, dates: list[dt.date], upto: dt.date) -> a
         scale=alt.Scale(
             domain=["Replace on failure", "With the agent"], range=[REACTIVE, PROTECTED]
         ),
-        legend=alt.Legend(orient="top", title=None, labelColor=TEXT, symbolType="stroke"),
+        legend=alt.Legend(orient="top", title=None, labelColor=TEXT, symbolType="stroke")
+        if legend
+        else None,
     )
     y = alt.Y(
         "cost:Q",
@@ -545,7 +677,7 @@ def cost_chart(timeline: pl.DataFrame, dates: list[dt.date], upto: dt.date) -> a
     )
     return (
         (band + lines + end)
-        .properties(height=260)
+        .properties(height=height)
         .configure_view(strokeWidth=0)
         .configure(background="transparent")
     )
@@ -554,7 +686,13 @@ def cost_chart(timeline: pl.DataFrame, dates: list[dt.date], upto: dt.date) -> a
 OUTCOME_ORDER = ["Prevented", "Failed after a warning", "Unplanned"]
 
 
-def outcomes_chart(events: pl.DataFrame, dates: list[dt.date], upto: dt.date) -> alt.Chart:
+def outcomes_chart(
+    events: pl.DataFrame,
+    dates: list[dt.date],
+    upto: dt.date,
+    height: int = 260,
+    legend: bool = True,
+) -> alt.Chart:
     """Failures per day, stacked by what the agent had done before each one."""
     names = {
         "prevented": "Prevented",
@@ -597,7 +735,7 @@ def outcomes_chart(events: pl.DataFrame, dates: list[dt.date], upto: dt.date) ->
             color=alt.Color(
                 "outcome:N",
                 scale=alt.Scale(domain=OUTCOME_ORDER, range=[GOOD, SERIOUS, CRITICAL]),
-                legend=alt.Legend(orient="top", title=None, labelColor=TEXT),
+                legend=alt.Legend(orient="top", title=None, labelColor=TEXT) if legend else None,
             ),
             order=alt.Order("order:Q"),
             tooltip=[
@@ -606,7 +744,7 @@ def outcomes_chart(events: pl.DataFrame, dates: list[dt.date], upto: dt.date) ->
                 alt.Tooltip("len:Q", title="drives"),
             ],
         )
-        .properties(height=260)
+        .properties(height=height)
         .configure_view(strokeWidth=0)
         .configure(background="transparent")
     )
@@ -681,51 +819,85 @@ def spotlight_chart(
 CSS = f"""
 <style>
   #MainMenu, footer, [data-testid="stToolbar"] {{ visibility: hidden; }}
-  .block-container {{ padding-top: 4.2rem; padding-bottom: 3rem; max-width: 1700px; }}
-  .hero-title {{ font-size: 1.9rem; font-weight: 700; color: {TEXT}; margin: 0;
-                 line-height: 1.15; }}
-  .hero-sub {{ color: {TEXT_2}; margin: .25rem 0 0 0; font-size: .98rem; }}
+  /* compact: the whole replay fits one screen (top padding clears the page navigation) */
+  .block-container {{ padding-top: 3.1rem; padding-bottom: 1rem; max-width: 1880px; }}
+  [data-testid="stVerticalBlock"] {{ gap: .45rem; }}
+  [data-testid="stHorizontalBlock"] {{ gap: .8rem; }}
+  .hero-title {{ font-size: 1.3rem; font-weight: 700; color: {TEXT}; margin: 0;
+                 line-height: 1.15; white-space: nowrap; overflow: hidden;
+                 text-overflow: ellipsis; }}
+  .hero-sub {{ color: {TEXT_2}; margin: .1rem 0 0 0; font-size: .8rem; line-height: 1.25; }}
   .clock {{ text-align: right; }}
-  .clock .d {{ font-size: 2.6rem; font-weight: 700; color: {TEXT};
+  .clock .d {{ font-size: 1.75rem; font-weight: 700; color: {TEXT};
               font-variant-numeric: tabular-nums;
-              line-height: 1; letter-spacing: -0.5px; }}
-  .clock .s {{ color: {TEXT_2}; font-size: .9rem; margin-top: .3rem; }}
+              line-height: 1; letter-spacing: -0.5px; white-space: nowrap; }}
+  .clock .s {{ color: {TEXT_2}; font-size: .78rem; margin-top: .2rem; }}
   [data-testid="stMetric"] {{ background: {PANEL}; border: 1px solid {GRID};
-                              border-radius: 12px;
-                              padding: 14px 16px 10px 16px; }}
-  [data-testid="stMetricValue"] {{ font-size: 2.0rem; font-variant-numeric: tabular-nums; }}
-  [data-testid="stMetricLabel"] p {{ color: {TEXT_2}; font-size: .86rem; }}
-  .legend {{ display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0 0; }}
-  .chip {{ display: inline-flex; align-items: center; gap: 6px; color: {TEXT_2};
-           font-size: .82rem; }}
-  .dot {{ width: 11px; height: 11px; border-radius: 3px; display: inline-block; }}
-  .feed {{ display: flex; flex-direction: column; gap: 8px; }}
+                              border-radius: 10px; padding: 8px 12px 6px 12px;
+                              min-height: 80px; box-sizing: border-box; }}
+  [data-testid="stMetricValue"] {{ font-size: 1.45rem; font-variant-numeric: tabular-nums; }}
+  [data-testid="stMetricLabel"] p {{ color: {TEXT_2}; font-size: .8rem; }}
+  [data-testid="stMetricDelta"] {{ font-size: .78rem; }}
+  .legend {{ display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 2px 0 0 0; }}
+  .chip {{ display: inline-flex; align-items: center; gap: 4px; color: {TEXT_2};
+           font-size: .74rem; white-space: nowrap; }}
+  .dot {{ width: 10px; height: 10px; border-radius: 3px; display: inline-block; }}
+  .feed {{ display: flex; flex-direction: column; gap: 6px; }}
   .card {{ background: {PANEL}; border: 1px solid {GRID}; border-left: 4px solid {GRID};
-           border-radius: 10px; padding: 8px 12px; }}
+           border-radius: 9px; padding: 6px 10px; }}
   .card .hd {{ display: flex; justify-content: space-between; gap: 8px; color: {TEXT};
-               font-size: .9rem; }}
-  .card .when {{ color: {TEXT_2}; font-size: .78rem; white-space: nowrap; }}
-  .card code {{ font-size: .78rem; color: {TEXT_2}; background: transparent; }}
-  .card .meta {{ color: {TEXT_2}; font-size: .8rem; margin-top: 2px; }}
-  .card .detail {{ color: {TEXT}; font-size: .8rem; margin-top: 2px; opacity: .85; }}
+               font-size: .84rem; }}
+  .card .when {{ color: {TEXT_2}; font-size: .74rem; white-space: nowrap; }}
+  .card code {{ font-size: .74rem; color: {TEXT_2}; background: transparent; }}
+  .card .meta {{ color: {TEXT_2}; font-size: .76rem; margin-top: 1px; }}
+  .card .detail {{ color: {TEXT}; font-size: .76rem; margin-top: 1px; opacity: .85; }}
   .tour {{ background: linear-gradient(90deg, rgba(51,140,237,.18), rgba(51,140,237,.04));
-           border: 1px solid rgba(51,140,237,.45); border-radius: 12px; padding: 12px 16px; }}
-  .tour .t {{ font-weight: 700; color: {TEXT}; font-size: 1.05rem; }}
-  .tour .x {{ color: {TEXT}; opacity: .9; margin-top: 4px; }}
-  .story-slot {{ height: 96px; overflow: hidden; margin-bottom: .4rem; }}
+           border: 1px solid rgba(51,140,237,.45); border-radius: 10px; padding: 7px 14px; }}
+  .tour .t {{ font-weight: 700; color: {TEXT}; font-size: .95rem; }}
+  .tour .x {{ color: {TEXT}; opacity: .9; margin-top: 2px; font-size: .86rem;
+              line-height: 1.3; }}
+  .story-slot {{ height: 62px; overflow: hidden; }}
   .story-slot .tour {{ height: 100%; box-sizing: border-box; }}
   .story-slot .tour.next {{ background: transparent; border-style: dashed;
                             border-color: {GRID}; }}
-  .story-slot .tour.next .t {{ color: {TEXT_2}; font-weight: 600; font-size: .95rem; }}
+  .story-slot .tour.next .t {{ color: {TEXT_2}; font-weight: 600; font-size: .9rem; }}
   .story-slot .tour.next .x {{ color: {TEXT_2}; }}
+  /* the model card */
+  .mcard {{ background: {PANEL}; border: 1px solid {GRID}; border-radius: 10px;
+            padding: 8px 12px; }}
+  .mcard .mt {{ color: {TEXT}; font-weight: 700; font-size: .92rem; display: flex;
+                justify-content: space-between; gap: 8px; }}
+  .mcard .mid {{ color: {TEXT_2}; font-weight: 400; font-size: .72rem; font-family: monospace; }}
+  .mcard .mgrid {{ display: grid; grid-template-columns: auto 1fr; gap: 3px 10px;
+                   margin-top: 5px; }}
+  .mcard .mk {{ color: {TEXT_2}; font-size: .76rem; white-space: nowrap; }}
+  .mcard .mv {{ color: {TEXT}; font-size: .78rem; line-height: 1.3; }}
+  .mcard .mchips {{ display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px;
+                    padding-top: 5px; border-top: 1px solid {GRID}; }}
+  .mchip {{ display: inline-flex; align-items: center; gap: 5px; color: {TEXT_2};
+            font-size: .74rem; font-variant-numeric: tabular-nums; }}
+  /* the fleet map: one fixed height for the playback image and the hover chart */
+  .st-key-fleetmap [data-testid="stImage"] img {{ height: {MAP_HEIGHT}px !important;
+                                                  width: 100% !important; object-fit: fill; }}
+  .fbars {{ display: flex; flex-direction: column; gap: 3px; }}
+  .frow {{ display: grid; grid-template-columns: minmax(0, 55%) 1fr 30px; gap: 6px;
+           align-items: center; }}
+  .frow .fl {{ color: {TEXT}; font-size: .75rem; white-space: nowrap; overflow: hidden;
+               text-overflow: ellipsis; text-align: right; }}
+  .frow .fb {{ background: {GRID}; border-radius: 3px; height: 9px; overflow: hidden; }}
+  .frow .fb span {{ display: block; height: 100%; background: {FEATURE_BAR};
+                    border-radius: 3px; }}
+  .frow .fp {{ color: {TEXT_2}; font-size: .72rem; font-variant-numeric: tabular-nums; }}
+  .section .chip {{ margin-left: 8px; }}
   /* smooth playback: no grey-out of the page while Streamlit reruns, no running badge */
   .stale-element, [data-stale="true"] {{ opacity: 1 !important; transition: none !important; }}
   [data-testid="stStatusWidget"] {{ visibility: hidden; }}
-  [data-testid="stMetric"] {{ min-height: 122px; box-sizing: border-box; }}
-
-  .note {{ color: {TEXT_2}; font-size: .8rem; border-top: 1px solid {GRID}; margin-top: 1.5rem;
-           padding-top: .6rem; }}
-  .section {{ color: {TEXT}; font-weight: 600; font-size: 1.02rem; margin: .2rem 0 .3rem 0; }}
+  .note {{ color: {TEXT_2}; font-size: .72rem; border-top: 1px solid {GRID}; margin-top: .4rem;
+           padding-top: .35rem; line-height: 1.35; }}
+  .section {{ color: {TEXT}; font-weight: 600; font-size: .9rem; line-height: 1.45;
+              margin: 0 0 .3rem 0; padding-top: .1rem; white-space: nowrap; overflow: hidden;
+              text-overflow: ellipsis; }}
+  .section .sub {{ color: {TEXT_2}; font-weight: 400; font-size: .76rem; }}
 </style>
 """
 
@@ -780,6 +952,210 @@ def story_slot_html(
     return (
         f'<div class="story-slot"><div class="tour next"><div class="t">{html.escape(title)}'
         f'</div><div class="x">{html.escape(text)}</div></div></div>'
+    )
+
+
+# --- the model panel ----------------------------------------------------------------------
+
+# Risk levels on the model's score (src/simulator/replay.py risk_bucket): a sequential ramp in
+# the watch hue, dim to bright as the level rises, so the panel reads as one magnitude.
+RISK_LEVELS = {1: "Watch", 2: "Cordon", 3: "Migrate", 4: "Drain"}
+RISK_RAMP = {1: "#6b5320", 2: "#a87a17", 3: "#de9a1f", 4: "#ffc94d"}
+
+_SMART_BASE = {
+    "active_defect": "Active defects",
+    "current_pending_sector_count": "Pending sectors",
+    "reallocated_sector_count": "Reallocated sectors",
+    "reported_uncorrectable_errors": "Reported uncorrectable",
+    "offline_uncorrectable": "Offline uncorrectable",
+    "power_on_hours": "Power-on hours",
+    "capacity_bytes": "Capacity",
+    "temperature_celsius": "Temperature",
+    "feature_confidence": "Data confidence",
+    "drive_age_days": "Drive age",
+    "seek_error_rate": "Seek error rate",
+    "raw_read_error_rate": "Read error rate",
+    "spin_retry_count": "Spin retries",
+    "command_timeout": "Command timeouts",
+    "udma_crc_error_count": "Cable (CRC) errors",
+    "load_cycle_count": "Load cycles",
+    "power_cycle_count": "Power cycles",
+}
+_SUFFIXES = (
+    ("_days_since_last_increase", "days since it last rose"),
+    ("_positive_count", "days above zero"),
+    ("_mean", "average"),
+    ("_max", "maximum"),
+    ("_min", "minimum"),
+    ("_std", "variability"),
+    ("_slope", "trend"),
+    ("_delta", "change"),
+    ("_total", ""),
+)
+
+
+def humanize_feature(name: str) -> str:
+    """'reallocated_sector_count_30d_max' -> 'Reallocated sectors · 30-day maximum'."""
+    import re
+
+    base = next((b for b in sorted(_SMART_BASE, key=len, reverse=True) if name.startswith(b)), None)
+    if base is None:
+        return name.replace("_", " ").capitalize()
+    rest = name[len(base) :]
+    parts = []
+    accel = re.match(r"_acceleration_(\d+)d_vs_(\d+)d", rest)
+    if accel:
+        parts.append(f"acceleration, {accel[1]} vs {accel[2]} days")
+        rest = rest[accel.end() :]
+    velocity = re.match(r"_(velocity|acceleration)_(\d+)d", rest)
+    if velocity:
+        parts.append(
+            f"{'rate of rise' if velocity[1] == 'velocity' else 'acceleration'}, {velocity[2]} days"
+        )
+        rest = rest[velocity.end() :]
+    window = re.match(r"_(\d+)d", rest)
+    if window:
+        rest = rest[window.end() :]
+    for suffix, words in _SUFFIXES:
+        if rest == suffix:
+            if suffix == "_positive_count" and window:
+                parts.append(f"days above zero in {window[1]}")
+            elif words:
+                parts.append(f"{window[1]}-day {words}" if window else words)
+            rest = ""
+            break
+    if rest:
+        parts.append(rest.strip("_").replace("_", " "))
+    return " · ".join([_SMART_BASE[base], *parts]) if parts else _SMART_BASE[base]
+
+
+def model_card_html(model: dict[str, Any]) -> str:
+    """The model in a few lines: what it predicts, what it learned from, how it decides."""
+    w = model["windows"]
+    d = {k: dt.date.fromisoformat(v) for k, v in w.items()}
+    members = " + ".join(
+        f"{'LightGBM' if m['kind'] == 'lightgbm' else 'Cox survival'} "
+        f"({m['trees']} trees, {m['weight']:.0%})"
+        for m in model["stage2"]
+    )
+    tiers = model["tiers"]
+    chips = "".join(
+        f'<span class="mchip"><span class="dot" style="background:{RISK_RAMP[k]}"></span>'
+        f"{RISK_LEVELS[k]} ≥ {tiers[name]:.3f}</span>"
+        for k, name in zip(RISK_LEVELS, ("warn", "cordon", "migrate", "drain"), strict=True)
+        if name in tiers
+    )
+    rows = [
+        ("Predicts", f"will a drive fail within {model['horizon_days']} days?"),
+        (
+            "Learned from",
+            f"{d['train_start']:%b %d} – {d['train_end']:%b %d %Y}; tuned on "
+            f"{d['validation_start']:%b %d} – {d['validation_end']:%b %d}. Frozen before July: "
+            "it never saw the quarter it is replaying.",
+        ),
+        (
+            "Stage 1",
+            f"{model['stage1']['kind']}, {model['stage1']['trees']} trees: screens every drive "
+            f"on {model['features']} SMART-derived features",
+        ),
+        ("Stage 2", f"re-ranks the risky few: {members}"),
+    ]
+    body = "".join(
+        f'<div class="mk">{html.escape(k)}</div><div class="mv">{html.escape(v)}</div>'
+        for k, v in rows
+    )
+    return (
+        f'<div class="mcard"><div class="mt">{html.escape(model["name"])}'
+        f'<span class="mid">{html.escape(model["folder"])}</span></div>'
+        f'<div class="mgrid">{body}</div><div class="mchips">{chips}</div></div>'
+    )
+
+
+def features_html(model: dict[str, Any], n: int = 6) -> str:
+    """Stage 1's most used features, by share of its total gain, as compact bars."""
+    top = model["top_features"][:n]
+    peak = max((f["share"] for f in top), default=1.0) or 1.0
+    rows = "".join(
+        f'<div class="frow" title="{html.escape(f["name"])}: {f["share"]:.1%} of Stage 1\'s gain">'
+        f'<span class="fl">{html.escape(humanize_feature(f["name"]))}</span>'
+        f'<span class="fb"><span style="width:{100 * f["share"] / peak:.1f}%"></span></span>'
+        f'<span class="fp">{f["share"]:.0%}</span></div>'
+        for f in top
+    )
+    return f'<div class="fbars">{rows}</div>'
+
+
+def chips_html(items: list[tuple[str, str]]) -> str:
+    """An inline legend: (name, colour) chips, for a section title."""
+    return "".join(
+        f'<span class="chip"><span class="dot" style="background:{color}"></span>'
+        f"{html.escape(name)}</span>"
+        for name, color in items
+    )
+
+
+def risk_counts(risk: pl.DataFrame) -> pl.DataFrame:
+    """Drives at each risk level, per day: (date, bucket, n)."""
+    return risk.group_by("date", "bucket").len("n").sort("date", "bucket")
+
+
+def risk_trend_chart(
+    counts: pl.DataFrame,
+    dates: list[dt.date],
+    upto: dt.date,
+    height: int = 165,
+    legend: bool = True,
+) -> alt.Chart:
+    """How many drives the model puts at each risk level, day by day, up to today."""
+    df = (
+        counts.filter(pl.col("date") <= upto)
+        .with_columns(
+            pl.col("date").cast(pl.String),
+            pl.col("bucket").replace_strict(RISK_LEVELS, return_dtype=pl.String).alias("level"),
+        )
+        .to_pandas()
+    )
+    levels = list(RISK_LEVELS.values())
+    color = alt.Color(
+        "level:N",
+        scale=alt.Scale(domain=levels, range=[RISK_RAMP[k] for k in RISK_LEVELS]),
+        sort=levels,
+        legend=alt.Legend(orient="top", title=None, labelColor=TEXT, symbolType="square")
+        if legend
+        else None,
+    )
+    area = (
+        alt.Chart(df)
+        .mark_area(opacity=0.9, stroke=SURFACE, strokeWidth=0.5)
+        .encode(
+            x=_x(dates),
+            y=alt.Y(
+                "n:Q",
+                stack="zero",
+                title=None,
+                axis=alt.Axis(
+                    labelColor=TEXT_2,
+                    gridColor=GRID,
+                    gridOpacity=0.5,
+                    domain=False,
+                    ticks=False,
+                    tickCount=4,
+                    format=",.0f",
+                ),
+            ),
+            color=color,
+            order=alt.Order("bucket:Q", sort="ascending"),
+            tooltip=[
+                alt.Tooltip("date:T", format="%b %d"),
+                alt.Tooltip("level:N", title="risk level"),
+                alt.Tooltip("n:Q", title="drives", format=","),
+            ],
+        )
+    )
+    return (
+        area.properties(height=height)
+        .configure_view(strokeWidth=0)
+        .configure(background="transparent")
     )
 
 

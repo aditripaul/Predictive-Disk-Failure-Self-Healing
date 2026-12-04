@@ -32,7 +32,7 @@ PODS_PER_VAULT = 20
 SLOTS_PER_POD = 60
 TOME_MIN_HEALTHY = 17
 #: vault tiles per row of the fleet map, and the pixel gaps between tiles / datacenters
-TILES_PER_ROW = 24
+TILES_PER_ROW = 18  # vault tiles across: fewer makes the map narrower and taller
 TILE_GAP = 2
 DC_GAP = 14
 
@@ -134,19 +134,22 @@ def place_drives(drive_ids: Iterable[str], topology: pl.DataFrame) -> pl.DataFra
     )
 
 
-def layout_drives(placed: pl.DataFrame) -> tuple[pl.DataFrame, int, int, list[dict]]:
-    """Adds `row, col` (pixels) to `place_drives` output. Returns the frame, the map's
-    height and width, and one label per datacenter block (`name, row, drives`)."""
+def layout_drives(
+    placed: pl.DataFrame, tiles_per_row: int = TILES_PER_ROW
+) -> tuple[pl.DataFrame, int, int, list[dict]]:
+    """Adds `row, col` (pixels) to `place_drives` output, `tiles_per_row` vault tiles across.
+    Returns the frame, the map's height and width, and one label per datacenter block
+    (`name, row, drives`)."""
     rows = []
     labels: list[dict] = []
     top = 0
-    width = TILES_PER_ROW * (SLOTS_PER_POD + TILE_GAP)
+    width = tiles_per_row * (SLOTS_PER_POD + TILE_GAP)
     for dc_frame in placed.partition_by("datacenter", maintain_order=True):
         dc = dc_frame["datacenter"][0]
         vaults = dc_frame["vault"].unique(maintain_order=True).to_list()
         index = {v: i for i, v in enumerate(vaults)}
         labels.append({"name": dc, "row": top, "drives": dc_frame.height})
-        tile_rows = (len(vaults) + TILES_PER_ROW - 1) // TILES_PER_ROW
+        tile_rows = (len(vaults) + tiles_per_row - 1) // tiles_per_row
         rows.append(
             dc_frame.with_columns(
                 pl.col("vault").replace_strict(index, return_dtype=pl.Int32).alias("_v")
@@ -154,12 +157,12 @@ def layout_drives(placed: pl.DataFrame) -> tuple[pl.DataFrame, int, int, list[di
             .with_columns(
                 (
                     top
-                    + (pl.col("_v") // TILES_PER_ROW) * (PODS_PER_VAULT + TILE_GAP)
+                    + (pl.col("_v") // tiles_per_row) * (PODS_PER_VAULT + TILE_GAP)
                     + pl.col("pod")
                 )
                 .cast(pl.Int32)
                 .alias("row"),
-                ((pl.col("_v") % TILES_PER_ROW) * (SLOTS_PER_POD + TILE_GAP) + pl.col("slot"))
+                ((pl.col("_v") % tiles_per_row) * (SLOTS_PER_POD + TILE_GAP) + pl.col("slot"))
                 .cast(pl.Int32)
                 .alias("col"),
             )
