@@ -402,7 +402,7 @@ class ReplayEngine:
                 .alias("drive_idx")
             )
             .filter(pl.col("drive_idx") >= 0)
-            .select("drive_idx", "bucket")
+            .select("drive_idx", "bucket", pl.col("p_fail").cast(pl.Float32))
         )
 
         decided, deferred = self._run_agent(day, above)

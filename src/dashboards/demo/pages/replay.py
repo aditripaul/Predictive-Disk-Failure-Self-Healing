@@ -30,6 +30,11 @@ def get_layout(_bundle: c.Bundle) -> c.FleetLayout:
 
 
 @st.cache_resource
+def risk_levels(_bundle: c.Bundle) -> pl.DataFrame:
+    return c.risk_counts(_bundle.risk)
+
+
+@st.cache_resource
 def risk_by_day(_bundle: c.Bundle) -> dict:
     return {key[0]: frame for key, frame in _bundle.risk.partition_by("date", as_dict=True).items()}
 
@@ -243,17 +248,16 @@ def stage() -> None:
         for icon, text in c.toast_lines(day_events):
             st.toast(text, icon=icon)
 
-    view.header(
+    slot = view.header(
         "Self-healing storage: Q3 2026 replay",
-        "A predictive model and a guarded agent, running on a "
-        f"{bundle.meta['summary']['drives'] / 1000:.0f},000-"
-        "drive fleet. Every failure is real; every action is the agent's own decision.",
+        f"{bundle.meta['summary']['drives'] / 1000:.0f},000 drives · every failure real · "
+        "every action the agent's own decision",
         day,
         i + 1,
         n_days,
     )
     ss.scrub = i
-    st.select_slider(
+    slot.select_slider(
         "Day",
         options=list(range(n_days)),
         key="scrub",
@@ -274,23 +278,32 @@ def stage() -> None:
     prev_savings = float(timeline["savings"][i - 1]) if i else 0.0
     view.kpi_row(kpis, prev, savings, prev_savings, costs)
 
+    risk_today = risk.get(day, pl.DataFrame(schema={"drive_idx": pl.Int32, "bucket": pl.Int8}))
     view.fleet_and_feed(
         layout,
         bundle.states[i],
-        risk.get(day, pl.DataFrame(schema={"drive_idx": pl.Int32, "bucket": pl.Int8})),
+        risk_today,
         day_events,
         kpis,
+        model=bundle.model,
+        feed_height=c.MAP_HEIGHT + 30,
+        # paused: the map becomes hoverable (each risky or eventful drive shows its score)
+        hover=None
+        if ss.playing
+        else c.hover_points(bundle.drives, risk_today, day_events, bundle.states[i]),
     )
-    view.charts(bundle.events, timeline, dates, day)
-    view.savings_explainer(bundle.events, day, costs)
+    view.charts(bundle.events, timeline, dates, day, risk_counts=risk_levels(bundle))
+    savings_col, more_col = st.columns(2)
+    with savings_col:
+        view.savings_explainer(bundle.events, day, costs)
+    with more_col:
+        if i == n_days - 1:
+            if st.button("📊 The quarter in review", type="primary", width="stretch"):
+                quarter_summary()
+        elif not ss.playing:
+            explorer(i)
     if show_performance:
         view.performance_panel(bundle.events, kpis, day, dates)
-
-    if i == n_days - 1:
-        if st.button("📊 The quarter in review", type="primary"):
-            quarter_summary()
-    elif not ss.playing:
-        explorer(i)
 
 
 def explorer(i: int) -> None:

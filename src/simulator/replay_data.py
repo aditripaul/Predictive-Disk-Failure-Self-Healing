@@ -24,7 +24,7 @@ import yaml
 
 from src.agent.point_in_time import partition_path
 from src.simulator.replay import ReplayData, ReplaySettings
-from src.simulator.topology import layout_drives, place_drives, read_topology
+from src.simulator.topology import TILES_PER_ROW, layout_drives, place_drives, read_topology
 
 DEMO_CONFIG_PATH = Path("configs/demo.yaml")
 DATA_CONFIG_PATH = Path("configs/data.yaml")
@@ -179,7 +179,10 @@ def build_replay_data(
     else:
         topology = read_topology([raw_dir / f"{d.isoformat()}.csv" for d in topo_days])
         topology.write_parquet(topo_cache)
-    placed, height, width, labels = layout_drives(place_drives(drive_ids, topology))
+    placed, height, width, labels = layout_drives(
+        place_drives(drive_ids, topology),
+        tiles_per_row=int(replay.get("tiles_per_row", TILES_PER_ROW)),
+    )
 
     drives = (
         placed.join(scored, on="drive_id", how="left")

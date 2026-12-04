@@ -9,7 +9,7 @@ ends on 30 September, so an action taken in September has no complete 30-day out
 
 | Page | What it shows | Use it for |
 |---|---|---|
-| **Q3 replay** | The recorded replay played back: a simulated-date clock, KPIs, a fleet map of every drive, the agent's decisions as they happen, cost and failure charts, story captions, drive spotlights, a closing summary, and (behind a flag) the model's daily precision and recall | The presentation |
+| **Q3 replay** | The recorded replay played back on one screen: a simulated-date clock, KPIs, a fleet map of every drive (hover a drive for its score when paused), the model panel, the agent's decisions as they happen, cost, failure and model-risk charts, story captions, drive spotlights, a closing summary, and (behind a flag) the model's daily precision and recall | The presentation |
 | **Live agent** | The same engine stepped one day per click, with you as the operator approving or declining what the guardrails stop | Showing it really runs |
 | **Under the hood** | The replay in numbers, model quality (behind the flag), the guardrail rules, the caveats | Questions afterwards |
 
@@ -30,7 +30,8 @@ make demo-q3-app    # opens the app, by default on http://localhost:8501
 | Step | Command | Writes |
 |---|---|---|
 | Daily scores | `make demo-q3-scores` | `data/tmp/demo_q3/daily_scores/` (`pipelines/score_replay_days.py`: one parquet per day, 1 July – 30 September, every reporting drive's score, SMART counters and 30-day label where known), `data/demo/q3_replay/pit.json` (`pipelines/run_point_in_time.py`: the model's daily precision and recall, 1 July – 31 August, the days whose 30-day outcome is observable) |
-| Replay | `make demo-q3-replay` (`ARGS="--overwrite"` to redo it) | `data/demo/q3_replay/` (`meta.json`, `days.parquet`, `events.parquet`, `drives.parquet`, `states.npy`, `risk.parquet`, `spotlight.parquet`) |
+| Replay | `make demo-q3-replay` (`ARGS="--overwrite"` to redo it) | `data/demo/q3_replay/` (`meta.json`, `days.parquet`, `events.parquet`, `drives.parquet`, `states.npy`, `risk.parquet` (each drive-day above the watch line, its risk level and score), `spotlight.parquet`, `model.json` (the scorer's description for the model panel)) |
+| Model card only | `uv run python pipelines/replay_quarter.py --model-card-only` | `data/demo/q3_replay/model.json` alone: no replay run, no data scored, no test-access line |
 | App | `make demo-q3-app` | nothing |
 
 The scorer is the frozen seed-0 stack (`frozen_runs/stack_chrono_h30_seed0`), trained and
@@ -217,8 +218,47 @@ false alarms and pending outcomes, at the costs set in the sidebar. On the last 
 quarter in review" button opens it again.
 
 Playback reruns only the stage (a Streamlit fragment), not the page. The page's CSS turns off
-Streamlit's grey-out of elements during a rerun, and the KPI cards and caption area keep a
-fixed height, so nothing below them jumps from day to day.
+Streamlit's grey-out of elements during a rerun, and the KPI cards, caption area and fleet map
+keep a fixed height, so nothing below them jumps from day to day.
+
+## The page at a glance
+
+The replay page is laid out to fit one 1080p screen at 100% zoom, with no scrolling:
+
+| Row | What it holds |
+|---|---|
+| Controls | Play / pause, previous and next step, restart, speed, spotlight |
+| Header | Title, the date slider, the simulated-date clock |
+| Story | The current story moment's caption (fixed height) |
+| KPIs | Failures prevented, unplanned failures, net savings, failures caught early, average warning, human approvals |
+| Main | **The fleet** map, **the model** panel, **what the agent did today** (the decision feed) |
+| Charts | Cumulative cost, failures each day, **risk the model sees** |
+| Details | "How the savings are calculated" and the table of every decision, side by side; the footer |
+
+**The fleet map.** One pixel per drive: a band per data center (the DATA CENTER column), a tile
+per vault (18 tiles to a row, `configs/demo.yaml` `replay.tiles_per_row`; fewer makes the map
+narrower and taller), a row per pod. Rings mark the day's events. **When the replay is paused,
+hover over a drive** to see its id, model, data center / vault / pod, its risk score that day,
+its risk level, its status (watched, cordoned, failed and prevented, …) and what happened to it
+that day. Every drive above the watch line and every drive with an event that day can be
+hovered. During playback the map is a plain image, which keeps playback smooth.
+
+**The model panel** describes the frozen scorer (`model.json`, written by
+`pipelines/replay_quarter.py` from `src/simulator/scorer_card.py`):
+
+- what it predicts (failure within 30 days), the dates it learned from (1 January – 20 April
+  2026, tuned on 21 May – 16 June) and that it was frozen before the quarter it replays;
+- how it decides: Stage 1, a LightGBM model of 396 trees, screens every drive on 246
+  SMART-derived features; Stage 2, LightGBM (142 trees, 60%) and a Cox survival model (272
+  trees, 40%), re-ranks the risky few;
+- the action lines on its score: watch 0.914, cordon 0.965, migrate 0.984, drain 0.995;
+- **what it looks at most**: the six features with the largest share of Stage 1's gain, in
+  words (active defects alone are 44%; their 30-day rate of rise 10%; days since pending
+  sectors last rose 4%; …). Hover a bar for the column name.
+
+**Risk the model sees** charts, day by day, how many drives the model puts at each risk level
+(watch, cordon, migrate, drain), from the recorded risk layer. It shows the model's view of the
+fleet as the quarter unfolds, independent of what the agent then does.
 
 ## How to give the replay demo
 
@@ -260,7 +300,8 @@ there.
 
 | # | Click | On screen | Say |
 |---|---|---|---|
-| 1 | Nothing: the page opens here | **1 July**, "Day one: the agent meets the fleet" | "Every drive in a 374,000-drive fleet, laid out the way Backblaze racks them: a band per data center (the DATA CENTER column), a tile per vault, a row per pod, a pixel per drive. Today 2,028 look risky. The team can absorb 120 actions a day, so the agent starts with the riskiest." Point at Net savings, −$19k: day one pays for actions and has prevented nothing yet. Hover its ⓘ: the formula and the unit costs behind the figure. |
+| 1 | Nothing: the page opens here | **1 July**, "Day one: the agent meets the fleet" | "Every drive in a 374,000-drive fleet, laid out the way Backblaze racks them: a band per data center (the DATA CENTER column), a tile per vault, a row per pod, a pixel per drive. Today 2,028 look risky. The team can absorb 120 actions a day, so the agent starts with the riskiest." Hover a ringed drive on the map: its risk score and what the agent did. Point at Net savings, −$19k: day one pays for actions and has prevented nothing yet. Hover its ⓘ: the formula and the unit costs behind the figure. |
+| 1a | Nothing | The model panel, beside the map | "The model never saw this quarter: it learned from January to April and was frozen in June. It screens every drive, then re-ranks the risky few. What it leans on most is active defects (reallocated, pending and uncorrectable sectors) and how fast they are rising." Below, "Risk the model sees": how many drives it puts at each level each day. |
 | 2 | **Next step** | Same day, "Guardrails keep a human in the loop" | "It wanted to drain a second drive at once. A guardrail allows one drain at a time, so it asked a person instead of acting alone." Point at Human approvals. |
 | 3 | **Next step** | **2 July**, "The first failure that didn't hurt" | A drive fails, but its data had already been moved off: a green ring on the map, a green card in the feed, Failures prevented ticks up. |
 | 4 | **Next step** | **9 July**, "Backlog cleared" | "From here it handles every high-risk drive on the day it appears." Net savings turned positive on 8 July; in the cost chart the gap between the two lines starts to open. |
@@ -309,6 +350,7 @@ line to the test-access log.
 | `src/simulator/replay.py` | The day-by-day engine, event log, `cost_timeline` |
 | `src/simulator/replay_data.py` | Loads scores, topology, failures, gold context (cached in `data/tmp/demo_q3/`) |
 | `src/simulator/topology.py` | Backblaze datacenter / vault / pod layout, fleet-map positions, simulator |
-| `pipelines/replay_quarter.py` | Records the bundle the replay page plays |
+| `src/simulator/scorer_card.py` | Describes the frozen scorer for the model panel (`model.json`) |
+| `pipelines/replay_quarter.py` | Records the bundle the replay page plays, and `model.json` |
 | `src/dashboards/demo/` | The Streamlit app: `app.py`, `pages/`, `view.py` (layout), `components.py` (pure functions) |
 | `.streamlit/config.toml` | Dark theme |

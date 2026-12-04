@@ -86,8 +86,10 @@ def show_model_performance() -> bool:
         )
 
 
-def header(title: str, subtitle: str, day: dt.date, day_no: int, total: int) -> None:
-    left, right = st.columns([3, 1])
+def header(title: str, subtitle: str, day: dt.date, day_no: int, total: int) -> Any:
+    """Title, an empty middle slot (the replay puts its date slider there) and the clock,
+    on one compact row. Returns the middle column."""
+    left, middle, right = st.columns([2.3, 3.0, 0.9], vertical_alignment="center")
     left.markdown(
         f'<div class="hero-title">{title}</div><div class="hero-sub">{subtitle}</div>',
         unsafe_allow_html=True,
@@ -97,6 +99,7 @@ def header(title: str, subtitle: str, day: dt.date, day_no: int, total: int) -> 
         f'<div class="s">day {day_no} of {total} · 2026</div></div>',
         unsafe_allow_html=True,
     )
+    return middle
 
 
 def kpi_row(
@@ -124,14 +127,30 @@ def fleet_and_feed(
     risk: pl.DataFrame,
     events_today: pl.DataFrame,
     kpis: dict[str, Any],
+    model: dict[str, Any] | None = None,
+    feed_height: int = 340,
+    hover: pl.DataFrame | None = None,
 ) -> None:
-    left, right = st.columns([2.35, 1])
+    """The fleet map and the decision feed; with `model`, the model panel between them.
+    With `hover` (components.hover_points), the map is a chart whose drives show their
+    score on mouse-over; without, a plain image (cheaper, for playback)."""
+    if model:
+        left, middle, right = st.columns([1.38, 1.17, 1.02])
+        with middle:
+            model_panel(model)
+    else:
+        left, right = st.columns([2.35, 1])
     with left:
         st.markdown(
-            f'<div class="section">The fleet: {kpis["fleet"]:,} drives reporting · '
-            f"{kpis['above']:,} above the watch line"
-            + (f" · {kpis['deferred']:,} queued for tomorrow" if kpis.get("deferred") else "")
-            + "</div>",
+            f'<div class="section">The fleet <span class="sub">· {kpis["fleet"]:,} drives '
+            f"reporting · {kpis['above']:,} above the watch line"
+            + (f" · {kpis['deferred']:,} queued" if kpis.get("deferred") else "")
+            + (
+                " · pause, then hover a drive for its score"
+                if hover is None
+                else " · hover a drive for its score"
+            )
+            + "</span></div>",
             unsafe_allow_html=True,
         )
         image = c.render_fleet(
@@ -141,35 +160,87 @@ def fleet_and_feed(
             risk_bucket=risk["bucket"].to_numpy() if risk.height else None,
             highlights=c.highlight_events(events_today),
         )
-        st.image(image, width="stretch", output_format="PNG")
+        with st.container(key="fleetmap"):
+            if hover is not None:
+                st.altair_chart(c.fleet_hover_chart(image, hover), width="stretch")
+            else:
+                st.image(image, width="stretch", output_format="PNG")
         st.markdown(c.legend_html(), unsafe_allow_html=True)
-        st.caption(
-            "Each pixel is one drive, grouped by data center (band), vault (tile) and pod (row). "
-            "Rings mark today's events."
-        )
     with right:
         st.markdown('<div class="section">What the agent did today</div>', unsafe_allow_html=True)
         items, warns = c.feed_items(events_today)
-        with st.container(height=560, border=False):
+        with st.container(height=feed_height, border=False):
             st.markdown(c.feed_html(items, warns), unsafe_allow_html=True)
 
 
+def model_panel(model: dict[str, Any]) -> None:
+    """The frozen scorer: what it predicts, what it learned from, how it decides, and the
+    features it leans on most (model.json, pipelines/replay_quarter.py)."""
+    st.markdown('<div class="section">The model</div>', unsafe_allow_html=True)
+    st.markdown(c.model_card_html(model), unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section">What it looks at most <span class="sub">· share of Stage 1\'s '
+        "decisions (gain)</span></div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(c.features_html(model, n=6), unsafe_allow_html=True)
+
+
 def charts(
-    events: pl.DataFrame, timeline: pl.DataFrame, dates: list[dt.date], upto: dt.date
+    events: pl.DataFrame,
+    timeline: pl.DataFrame,
+    dates: list[dt.date],
+    upto: dt.date,
+    risk_counts: pl.DataFrame | None = None,
+    height: int = 150,
 ) -> None:
-    left, right = st.columns(2)
-    with left:
+    """Cost and outcomes; with `risk_counts`, the risk the model sees beside them."""
+    cols = st.columns(3 if risk_counts is not None else 2)
+    with cols[0]:
         st.markdown(
-            '<div class="section">Cumulative cost: replace on failure vs. with the agent</div>',
+            '<div class="section">Cumulative cost'
+            + c.chips_html(
+                [
+                    ("Replace on failure", c.REACTIVE),
+                    ("With the agent", c.PROTECTED),
+                    ("savings", c.GOOD),
+                ]
+            )
+            + "</div>",
             unsafe_allow_html=True,
         )
-        st.altair_chart(c.cost_chart(timeline, dates, upto), width="stretch")
-    with right:
+        st.altair_chart(
+            c.cost_chart(timeline, dates, upto, height=height, legend=False), width="stretch"
+        )
+    with cols[1]:
         st.markdown(
-            '<div class="section">Failures each day, by what the agent had done first</div>',
+            '<div class="section">Failures each day'
+            + c.chips_html(
+                [
+                    ("Prevented", c.GOOD),
+                    ("Failed after a warning", c.SERIOUS),
+                    ("Unplanned", c.CRITICAL),
+                ]
+            )
+            + "</div>",
             unsafe_allow_html=True,
         )
-        st.altair_chart(c.outcomes_chart(events, dates, upto), width="stretch")
+        st.altair_chart(
+            c.outcomes_chart(events, dates, upto, height=height, legend=False), width="stretch"
+        )
+    if risk_counts is not None:
+        with cols[2]:
+            st.markdown(
+                '<div class="section">Risk the model sees <span class="sub">· drives per level'
+                "</span>"
+                + c.chips_html([(c.RISK_LEVELS[k], c.RISK_RAMP[k]) for k in c.RISK_LEVELS])
+                + "</div>",
+                unsafe_allow_html=True,
+            )
+            st.altair_chart(
+                c.risk_trend_chart(risk_counts, dates, upto, height=height, legend=False),
+                width="stretch",
+            )
 
 
 @st.cache_data(show_spinner=False)

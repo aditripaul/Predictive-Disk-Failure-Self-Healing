@@ -10,12 +10,15 @@ daily score cache of `make demo-q3-scores`, and writes the bundle the Streamlit 
     events.parquet      every decision and outcome (src/simulator/replay.py EVENT_KINDS)
     drives.parquet      one row per drive: map position, datacenter / vault / pod, model
     states.npy          (days x drives) int8 display state after each day (STATE_CODES)
-    risk.parquet        drive-days at or above the warn tier with their tier bucket
+    risk.parquet        drive-days at or above the warn tier: tier bucket and risk score
     spotlight.parquet   the spotlight drives' daily score and SMART counters
+    model.json          the scorer's description for the app's model panel
+                        (src/simulator/scorer_card.py; no data scored)
 
     uv run python pipelines/replay_quarter.py --scores-dir data/tmp/demo_q3/daily_scores \\
         --out data/demo/q3_replay
     uv run python pipelines/replay_quarter.py ... --end-date 2026-07-19   # a 3-day smoke run
+    uv run python pipelines/replay_quarter.py ... --model-card-only       # just model.json
 
 Test-window data: one line is added to data/audit/test_access_log.jsonl per run. The
 replay is an illustration of the agent on a quarter that has been looked at before
@@ -34,6 +37,7 @@ from typing import Any
 
 import numpy as np
 import polars as pl
+import yaml
 
 from src.logging_config import configure_logging, get_logger
 from src.models.access_log import record_test_access
@@ -70,9 +74,14 @@ SPOTLIGHT_COLUMNS = (
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--config", type=Path, default=Path("configs/demo.yaml"))
-    parser.add_argument("--scores-dir", type=Path, required=True)
+    parser.add_argument("--scores-dir", type=Path, default=Path("data/tmp/demo_q3/daily_scores"))
     parser.add_argument("--out", type=Path, default=Path("data/demo/q3_replay"))
     parser.add_argument("--end-date", default=None, metavar="YYYY-MM-DD")
+    parser.add_argument(
+        "--model-card-only",
+        action="store_true",
+        help="write only model.json (the scorer's description); no replay, no test access",
+    )
     parser.add_argument("--actions-per-day", type=int, default=None)
     parser.add_argument("--review-policy", choices=("approve", "reject"), default=None)
     parser.add_argument("--overwrite", action="store_true")
@@ -231,6 +240,30 @@ def spotlight_series(scores_dir: Path, drive_ids: list[str], dates: list[dt.date
     )
 
 
+def write_model_card(config: dict[str, Any], out: Path) -> dict[str, Any]:
+    """model.json: the frozen scorer described for the app (src/simulator/scorer_card.py).
+    The feature order is read from the first rows of the gold feature table (training
+    dates), the same selection the scorer is fed; nothing is scored."""
+    from src.agent.fleet import select_feature_columns
+    from src.simulator.scorer_card import describe_scorer
+
+    replay = config["replay"]
+    data_config = yaml.safe_load(Path("configs/data.yaml").read_text())
+    model_config = yaml.safe_load(Path("configs/model.yaml").read_text())
+    head = pl.scan_parquet(Path(data_config["gold_dir"]) / "features" / "part.parquet").head(5)
+    card = describe_scorer(
+        Path(replay["model_dir"]),
+        Path(replay["thresholds_path"]),
+        select_feature_columns(head.collect()),
+        model_config["splits"],
+        tier_key=replay.get("tier_key", "action_tiers"),
+        horizon_days=int(replay.get("outcome_days", 30)),
+    )
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "model.json").write_text(json.dumps(card, indent=2))
+    return card
+
+
 def record(
     data: Any, settings: Any, config: dict[str, Any], scores_dir: Path, out: Path
 ) -> dict[str, Any]:
@@ -277,7 +310,9 @@ def record(
     events.write_parquet(out / "events.parquet")
     days.write_parquet(out / "days.parquet")
     data.drives.write_parquet(out / "drives.parquet")
-    pl.concat(risk_frames).select("date", "drive_idx", "bucket").write_parquet(out / "risk.parquet")
+    pl.concat(risk_frames).select("date", "drive_idx", "bucket", "p_fail").write_parquet(
+        out / "risk.parquet"
+    )
     series.write_parquet(out / "spotlight.parquet")
     np.save(out / "states.npy", states)
     final = days.row(-1, named=True)
@@ -323,6 +358,10 @@ def main(argv: list[str] | None = None) -> None:
     apply_memory_limit_from_config()
     args = parse_args(argv)
     config = load_demo_config(args.config)
+    if args.model_card_only:
+        card = write_model_card(config, args.out)
+        print(f"model card for {card['folder']} written to {args.out / 'model.json'}")
+        return
     settings = settings_from_config(
         config,
         end_date=dt.date.fromisoformat(args.end_date) if args.end_date else None,
@@ -345,6 +384,7 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     meta = record(data, settings, config, args.scores_dir, args.out)
+    write_model_card(config, args.out)
     final = meta["summary"]
     print(
         f"replay {dates[0]}..{dates[-1]}: {final['failures']} failures, "

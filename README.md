@@ -851,7 +851,7 @@ unplanned. The execution is simulated and the costs are assumptions you can chan
 
 | Page | What it shows |
 |---|---|
-| **Q3 replay** | The presentation: a playing clock, KPIs, a fleet map with one pixel per drive, the agent's decisions as they happen, cost and failure charts, story steps, drive spotlights, and a closing "quarter in review" |
+| **Q3 replay** | The presentation, on one screen: a playing clock, KPIs, a fleet map with one pixel per drive (pause and hover a drive for its risk score), a model panel (what the frozen scorer predicts, what it learned from, how it decides, the features it leans on), the agent's decisions as they happen, cost, failure and model-risk charts, story steps, drive spotlights, and a closing "quarter in review" |
 | **Live agent** | The same engine stepped one day per click, with you approving or declining what the guardrails stop |
 | **Under the hood** | The replay in numbers, the guardrail rules, the caveats |
 
