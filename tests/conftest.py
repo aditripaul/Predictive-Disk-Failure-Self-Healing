@@ -2,12 +2,26 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import replace
 
 import pytest
 
 from src.config import GuardrailSettings
 from src.models import access_log
+
+
+@pytest.fixture(autouse=True)
+def _restore_main_module():
+    """Put `sys.modules["__main__"]` back after each test.
+
+    Streamlit's AppTest replaces it with the page it runs and leaves it there.
+    A later test that starts a "spawn" process would then have every child
+    re-run that page, and fail wherever the page's data is absent (as in CI).
+    """
+    main = sys.modules["__main__"]
+    yield
+    sys.modules["__main__"] = main
 
 
 @pytest.fixture(autouse=True)
