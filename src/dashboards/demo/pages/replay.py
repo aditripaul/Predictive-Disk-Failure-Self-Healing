@@ -45,13 +45,17 @@ n_days = len(dates)
 layout = get_layout(bundle)
 risk = risk_by_day(bundle)
 thresholds = bundle.meta["action_thresholds"]
-tour = bundle.meta["tour"]
-tour_idx = sorted({dates.index(dt.date.fromisoformat(m["date"])) for m in tour})
+# Story moments in date order; several can share a day (day one and the first guardrail stop),
+# so the step buttons move moment by moment, not day by day.
+tour = sorted(bundle.meta["tour"], key=lambda m: m["date"])
+tour_day = [dates.index(dt.date.fromisoformat(m["date"])) for m in tour]
 
 ss = st.session_state
 ss.setdefault("day", 0)
 ss.setdefault("playing", False)
 ss.setdefault("stop_at", None)
+ss.setdefault("moment", 0 if tour else None)  # the story moment the presenter stepped to
+ss.setdefault("target_moment", None)  # the moment Next step is playing on to
 ss.setdefault("speed", "2×")
 ss.setdefault("show_summary", False)
 ss.setdefault("frames", [])  # (day index, monotonic time) of the frames drawn lately
@@ -132,27 +136,44 @@ def _toggle_play() -> None:
     ss.stop_at = None
 
 
+def _current_moment() -> int | None:
+    """The moment on screen, if the presenter stepped to one and is still on its day."""
+    k = ss.moment
+    return k if k is not None and k < len(tour) and tour_day[k] == ss.day else None
+
+
 def _previous_stop() -> None:
-    earlier = [i for i in tour_idx if i < ss.day]
-    ss.day = earlier[-1] if earlier else 0
-    ss.playing = False
-    ss.stop_at = None
+    cur = _current_moment()
+    earlier = [
+        k
+        for k in range(len(tour))
+        if tour_day[k] < ss.day or (tour_day[k] == ss.day and cur is not None and k < cur)
+    ]
+    k = earlier[-1] if earlier else (0 if tour else None)
+    ss.day = tour_day[k] if k is not None else 0
+    ss.moment, ss.playing, ss.stop_at, ss.target_moment = k, False, None, None
 
 
 def _next_stop() -> None:
-    later = [i for i in tour_idx if i > ss.day]
-    if not later:
-        ss.day = 0
-        later = tour_idx[:1] or [0]
-        if later[0] == 0:
-            ss.playing = False
-            return
-    ss.stop_at = later[0]
-    ss.playing = True
+    cur = _current_moment()
+    later = [
+        k
+        for k in range(len(tour))
+        if tour_day[k] > ss.day or (tour_day[k] == ss.day and cur is not None and k > cur)
+    ]
+    if not later:  # past the last moment: back to the start
+        _restart()
+        return
+    k = later[0]
+    if tour_day[k] == ss.day:  # another moment on the same day: just show it
+        ss.moment, ss.playing, ss.stop_at = k, False, None
+        return
+    ss.stop_at, ss.target_moment, ss.playing = tour_day[k], k, True
 
 
 def _restart() -> None:
     ss.day, ss.playing, ss.stop_at = 0, False, None
+    ss.moment, ss.target_moment = (0 if tour else None), None
 
 
 def _scrubbed() -> None:
@@ -175,7 +196,7 @@ b2.button(
     on_click=_previous_stop,
     width="stretch",
     help="Back to the previous story moment",
-    disabled=ss.day == 0,
+    disabled=ss.day == 0 and not ss.moment,
 )
 b3.button(
     "Next step ⏭",
@@ -207,8 +228,11 @@ def stage() -> None:
             ss.day += 1
             advanced = True
         if ss.day >= n_days - 1 or (ss.stop_at is not None and ss.day >= ss.stop_at):
+            if ss.stop_at is not None and ss.day >= ss.stop_at:
+                ss.moment = ss.target_moment
             ss.playing = False
             ss.stop_at = None
+            ss.target_moment = None
             ss.show_summary = ss.day >= n_days - 1
             st.rerun()  # the whole page, so the timer stops and the buttons update
     i = ss.day
@@ -240,7 +264,9 @@ def stage() -> None:
 
     if captions:
         # One fixed-height slot, so the page below never jumps when a caption comes or goes.
-        st.markdown(c.story_slot_html(tour, day), unsafe_allow_html=True)
+        shown = _current_moment()
+        selected = tour[shown] if shown is not None else None
+        st.markdown(c.story_slot_html(tour, day, selected=selected), unsafe_allow_html=True)
 
     kpis = bundle.days.row(i, named=True)
     prev = bundle.days.row(i - 1, named=True) if i else None

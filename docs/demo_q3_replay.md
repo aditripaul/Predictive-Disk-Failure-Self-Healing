@@ -18,6 +18,8 @@ Every action is the agent's own decision, made by the real MAPE-K graph and guar
 (`src/agent/graph.py`, `src/guardrails/`) on that day's model scores. What is simulated is
 the execution: no real drive was cordoned.
 
+To present it, see [How to give the replay demo](#how-to-give-the-replay-demo).
+
 ## Running it
 
 ```bash
@@ -197,7 +199,7 @@ capacity, guardrails and one action per drive. The two are close but not the sam
 | Control | What it does |
 |---|---|
 | **▶ Play / ⏸ Pause** | Plays the quarter one day per tick at the chosen speed (1×, 2×, 4×, 8× days a second) |
-| **Next step ⏭** | Plays on, animated, to the next story moment and stops there |
+| **Next step ⏭** | Moves to the next story moment: plays on to it, animated, if it is on a later day, and stops there |
 | **⏮ Previous step** | Jumps straight back to the previous story moment, paused |
 | **⟲ Restart** | Back to 1 July, paused |
 | Date slider | Jumps to any day |
@@ -218,31 +220,85 @@ Playback reruns only the stage (a Streamlit fragment), not the page. The page's 
 Streamlit's grey-out of elements during a rerun, and the KPI cards and caption area keep a
 fixed height, so nothing below them jumps from day to day.
 
-## A presentation
+## How to give the replay demo
 
-1. **Open on day one** (Q3 replay, story captions on). "This is every drive in a 374,000-drive
-   fleet, laid out the way Backblaze racks them. Today 2,028 look risky. The team can act on
-   120 a day, so the agent starts with the riskiest." Point at the KPI row: −$19k, nothing
-   prevented yet.
-2. **Next step ×2.** The guardrail stop: the agent wanted a second drain, and the
-   one-at-a-time rule sent it to a person. Then the first prevented failure.
-3. **Play at 4×.** Let the map fill with blue (protected) and green (prevented). Toasts call
-   out each day's prevented and unplanned failures. The savings curve dips while the backlog
-   is worked through, turns positive on 8 July, and the gap keeps widening.
-4. **Next step ×2: "An honest false alarm", then "Spotted 30 days early".** On the second,
-   open the spotlight for that drive: its risk score crossing the lines, the action, the
-   failure a month later, its SMART counters.
-5. **Previous step, back to the false alarm.** Be straight about it: most actions are on drives that do not
-   fail within 30 days. Open "How the savings are calculated" and show they are paid for.
-   Move the failure-cost slider down to about $925 to find break-even, then back.
-6. **Model performance panel** (only if asked: switch on "Show precision / recall" in the
-   sidebar). Switch between tiers: higher tiers are more precise and catch less. The agent's
-   30-day-cohort figure matches the model's.
-7. **Next step to the end: "The quarter in review"** opens as a dialog. The summary: 421 of 1,003 failures (42%) never
-   became incidents, with an average of 13 days' warning; 817 September actions still await
-   their outcome.
-8. **Live agent** (if time). Start a run, step a day, approve one of the drains a guardrail
-   stopped, and watch it execute.
+This is the presenter's guide for the **Q3 replay** page: what to prepare, what to click, what
+to say, and what to answer. It runs about ten minutes and needs nothing but the browser once
+the app is up. The audience it was written for is product people: lead with outcomes (failures
+that never became incidents, money, people's time) and keep model metrics for questions.
+
+**The one sentence to land:** every failure on screen is real and every decision is the
+agent's own; only the hands on the hardware are simulated, and the money is an assumption
+anyone can change.
+
+### Before the meeting
+
+1. **Build it once** (the day before; a few minutes): `make demo-q3`. It needs the gold
+   features and labels and the raw Backblaze daily CSVs. It ends with
+   `replay 2026-07-01..2026-09-30: 1003 failures, 421 prevented, …` and writes
+   `data/demo/q3_replay/`.
+2. **Start the app** a few minutes early: `make demo-q3-app` (http://localhost:8501), or
+   `uv run streamlit run src/dashboards/demo/app.py --server.port 8599` for another port.
+   Open the page once so the recorded replay is loaded and cached; the first load takes a few
+   seconds, later ones are instant.
+3. **Check the starting state.** The page opens on 1 July, paused, at 2× with the sidebar
+   closed. Open the sidebar (› at the top left) and check: costs at their defaults ($4,000,
+   0.90, and in "Cost of each action" watch $5, cordon $60, migrate $180, drain $250), "Show
+   story captions" on, "Show precision / recall" off. Close it again so the map gets the
+   width. If anything was changed, reload the page: that resets everything to the start.
+4. **Set up the screen.** Share the browser tab, not the desktop, and turn notifications off.
+   Full screen (F11). On a 1080p display, zoom to 90% so the controls, KPI row, map and feed
+   fit without scrolling.
+5. **Rehearse once** with Next step through all seven moments, then press Restart.
+
+### The walkthrough
+
+Next step moves one story moment at a time. When the next moment is on a later day it plays
+on to it, animated, at the chosen speed, and stops; Previous step jumps straight back. You
+never need the date slider, but you can drag it to any day and Next step carries on from
+there.
+
+| # | Click | On screen | Say |
+|---|---|---|---|
+| 1 | Nothing: the page opens here | **1 July**, "Day one: the agent meets the fleet" | "Every drive in a 374,000-drive fleet, laid out the way Backblaze racks them: a band per data center (the DATA CENTER column), a tile per vault, a row per pod, a pixel per drive. Today 2,028 look risky. The team can absorb 120 actions a day, so the agent starts with the riskiest." Point at Net savings, −$19k: day one pays for actions and has prevented nothing yet. Hover its ⓘ: the formula and the unit costs behind the figure. |
+| 2 | **Next step** | Same day, "Guardrails keep a human in the loop" | "It wanted to drain a second drive at once. A guardrail allows one drain at a time, so it asked a person instead of acting alone." Point at Human approvals. |
+| 3 | **Next step** | **2 July**, "The first failure that didn't hurt" | A drive fails, but its data had already been moved off: a green ring on the map, a green card in the feed, Failures prevented ticks up. |
+| 4 | **Next step** | **9 July**, "Backlog cleared" | "From here it handles every high-risk drive on the day it appears." Net savings turned positive on 8 July; in the cost chart the gap between the two lines starts to open. |
+| 5 | Optional: **4×**, **▶ Play** for ten seconds, **⏸ Pause** | Late July | Let the map fill with blue (protected) and green (prevented); the pop-ups name each day's prevented and unplanned failures. |
+| 6 | **Next step** | **31 July**, "An honest false alarm" | Be straight about it: most actions are on drives that do not fail within 30 days, 2,747 over the quarter. Open "How the savings are calculated" under the charts: every one of them is paid for. In the sidebar, slide "Cost of an unplanned failure" down to $1,000: the savings almost vanish (+$28k; break-even is about $925). At $750 the agent costs more than it saves. Put it back to $4,000. |
+| 7 | **Next step**, then **🔎 Open spotlight** | **1 August**, "Spotted 30 days early" | The spotlight opens on this drive (first in the sidebar's featured list): its risk score crossing the action lines, the agent's migrate on 2 July, the failure a month later, its SMART counters. |
+| 8 | **8×**, then **Next step** | Plays to **30 September** (about 8 s); "The quarter in review" opens as a dialog | "421 of 1,003 real failures, 42%, never became an incident, with 13 days' warning on average. Net, at these costs, $1.17M less than replacing drives after they fail." The 817 September actions are still waiting for their 30-day outcome, so they count as neither hits nor false alarms. Close with ✕ or Esc; the "The quarter in review" button reopens it. |
+
+At 2× the plays in steps 6 and 8 take about 11 s and 30 s; raise the speed first if you would
+rather not wait.
+
+Afterwards, for questions: **Under the hood** has the replay in numbers, the guardrail rules
+and the caveats. **Live agent** shows that it really runs: Start a live run, Run next day,
+then approve one of the actions a guardrail stopped and watch it execute. Each live run adds a
+line to the test-access log.
+
+### Questions you will get
+
+| Question | Answer |
+|---|---|
+| Is this real data? | Yes: Backblaze's public drive telemetry. Every failure lands on the day Backblaze recorded it. The agent's decisions are real (the production graph and guardrails); executing them on hardware is simulated. |
+| Was the model trained on this quarter? | No. It was frozen on data before 1 July; 1–16 July is the embargo gap and 17 July – 31 August the test split. But this quarter has been looked at during development, so the replay demonstrates the system rather than proving it; the clean test is Q4 2026. |
+| Where do the dollar figures come from? | Assumptions, not measurements: the sidebar's failure cost, share saved and cost per action. The ⓘ on Net savings and "How the savings are calculated" show every term. The agent comes out ahead whenever an unplanned failure costs more than about $925. |
+| Why so many false alarms? | Drive failures are rare, so even a good model flags many drives that survive the next 30 days. A false alarm costs a planned action ($5–$250); a prevented failure saves $3,600. Every one is in the cost. |
+| Why only 42%? | Capacity (120 actions a day), failures that give little or no warning in their SMART data (361 had none at all), and warnings that never reached an action tier (221). |
+| What does a person still do? | Approve what a guardrail stops: a second drain at once, a risk to data redundancy, low confidence in the data. 90 approvals in the quarter; in the replay a simulated operator approves them the next morning. On Live agent you are the operator. |
+| What is "outcome pending"? | The data ends on 30 September, so an action taken in September has not had its 30 days yet. Counting those as false alarms would understate the agent; counting them as hits would overstate it. |
+| How accurate is the model? | Switch on "Show precision / recall" in the sidebar: the model's daily precision and recall per tier (to 31 August, the last day with a known outcome) and the agent's hit rate. Higher tiers are more precise and catch less. |
+
+### If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| "No recorded replay found" | Run `make demo-q3` (or `make demo-q3-replay` if the daily scores exist). |
+| Lost on the timeline | **⟲ Restart**, or drag the date slider; Next step continues from wherever you are. |
+| Playback stutters | Lower the speed, close other tabs, or reload the page (back to 1 July). |
+| A sidebar value was changed by accident | Reload the page: everything returns to the defaults in `configs/demo.yaml`. |
+| An error after the code was changed | Restart the app (Ctrl+C, then `make demo-q3-app`): a running Streamlit server reloads the pages but not always the modules they import. |
 
 ## Files
 
