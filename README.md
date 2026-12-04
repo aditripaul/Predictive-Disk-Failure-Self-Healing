@@ -75,6 +75,8 @@ Because autonomous remediation can be operationally expensive or unsafe, the sys
 - Fleet simulator with chaos injection and compensating actions.
 - Reliability Checker with trust scoring and veto semantics.
 - Dashboards for fleet health, trust trends, approvals, and audit trails.
+- A Q3 2026 replay demo: the agent run day by day over the whole quarter on real failures,
+  played back in a Streamlit app (section 19, `docs/demo_q3_replay.md`).
 - Replayable, checkpointed, crash-safe autonomous execution.
 
 ---
@@ -168,6 +170,7 @@ Because autonomous remediation can be operationally expensive or unsafe, the sys
 | `docs/project_plan.md` | Phase-wise execution plan, milestones, deliverables, tools, and exit criteria |
 | `docs/developer_guide.md` | How the implemented codebase is organized, how the pieces fit together, and how to extend it |
 | `docs/user_guide.md` | How to run, operate, and approve/reject decisions from the system - no code-reading required |
+| `docs/demo_q3_replay.md` | The Q3 2026 replay demo: how to build and run it, how the replay and the savings are calculated, and how to present it (walkthrough, talking points, questions) |
 | `docs/adr/0001-training-memory-isolation.md` | Why `make train` runs as four processes, and the debugging history behind it |
 | `docs/adr/0002-attribute-selection-and-vendor-aware-confidence.md` | The attribute screen, and a safety-floor bug it found and fixed |
 | `docs/adr/0003-point-in-time-evaluation-and-the-limits-of-the-loop.md` | Why the first agent backtest was withdrawn, how the policy is measured now, and the mechanisms shown not to raise precision |
@@ -220,10 +223,10 @@ project-root/
 │   ├── agent/
 │   ├── guardrails/
 │   ├── reliability/
-│   ├── simulator/
+│   ├── simulator/                 # fleet simulator, chaos; replay.py = the Q3 replay engine
 │   ├── reporting/
 │   ├── api/
-│   └── dashboards/
+│   └── dashboards/                # ops dashboard; demo/ = the Q3 replay app
 │
 ├── pipelines/                     # one script per stage; each is a make target
 │   ├── download_backblaze.py
@@ -239,6 +242,7 @@ project-root/
 │   ├── train_sequence_model.py    # LSTM evaluated like the tree model (make train-sequence)
 │   ├── generate_performance_plots.py / generate_final_report.py
 │   ├── run_api.py
+│   ├── score_replay_days.py / replay_quarter.py   # the Q3 replay demo (make demo-q3)
 │   └── spike_duckdb_extract.py    # measurement spike, not a pipeline
 │
 ├── tests/
@@ -836,6 +840,49 @@ Or manually:
 ```bash
 streamlit run src/dashboards/app.py
 ```
+
+### Q3 2026 replay demo
+
+A separate Streamlit app replays the whole of Q3 2026 (1 July – 30 September) one day at a
+time. The frozen model scores every reporting drive each day; the real agent and guardrails
+act on a simulated fleet laid out the way Backblaze racks it (data center, vault, pod); and
+every real failure lands on its recorded date as prevented, failed after a warning, or
+unplanned. The execution is simulated and the costs are assumptions you can change in the app.
+
+| Page | What it shows |
+|---|---|
+| **Q3 replay** | The presentation: a playing clock, KPIs, a fleet map with one pixel per drive, the agent's decisions as they happen, cost and failure charts, story steps, drive spotlights, and a closing "quarter in review" |
+| **Live agent** | The same engine stepped one day per click, with you approving or declining what the guardrails stop |
+| **Under the hood** | The replay in numbers, the guardrail rules, the caveats |
+
+Over the quarter, at the default cost assumptions: 421 of 1,003 real failures (42%) prevented,
+with about 13 days' warning on average; 2,747 false alarms, all paid for; net savings of
+\$1,165,165 against replacing drives after they fail. The agent comes out ahead whenever an
+unplanned failure costs more than about \$925. Actions in September whose 30-day outcome is
+not known yet (817) count as neither hits nor false alarms. This quarter was examined during
+development, so the replay demonstrates the system rather than adding evidence; the clean
+test is Q4 2026.
+
+```bash
+make demo-q3        # once: score every day of the quarter, then record the replay
+make demo-q3-app    # the app, on http://localhost:8501
+```
+
+**Giving the demo** (about ten minutes, details in `docs/demo_q3_replay.md`, "How to give the
+replay demo"):
+
+1. The day before, run `make demo-q3`. Start the app a few minutes early and open the page
+   once so the replay is loaded. Share the browser tab, full screen.
+2. Open on 1 July: the fleet map, 2,028 risky drives, capacity for 120 actions a day.
+3. Press **Next step** to move through the story moments: the first guardrail stop, the
+   first prevented failure, the backlog cleared, an honest false alarm (open "How the savings
+   are calculated" and move the failure-cost slider to show break-even), a failure spotted 30
+   days early (**Open spotlight**).
+4. Switch to 8× and press **Next step** once more: playback runs to 30 September and the
+   quarter in review opens.
+5. Take questions on **Under the hood**. Turn on "Show precision / recall" in the sidebar
+   only if model accuracy comes up (it is off by default, `configs/demo.yaml`
+   `ui.show_model_performance`).
 
 ---
 

@@ -749,10 +749,18 @@ def tour_html(title: str, text: str) -> str:
     )
 
 
-def story_slot_html(tour: list[dict[str, Any]], day: dt.date, linger_days: int = 4) -> str:
-    """The story caption for `day`: a moment stays up for `linger_days` after its date;
-    between moments the slot names the next one, so it always holds the same space."""
+def story_slot_html(
+    tour: list[dict[str, Any]],
+    day: dt.date,
+    linger_days: int = 4,
+    selected: dict[str, Any] | None = None,
+) -> str:
+    """The story caption for `day`: the moment the presenter stepped to (`selected`), else
+    the latest moment, which stays up for `linger_days` after its date; between moments the
+    slot names the next one, so it always holds the same space."""
     iso = day.isoformat()
+    if selected is not None and selected.get("text"):
+        return f'<div class="story-slot">{tour_html(selected["title"], selected["text"])}</div>'
     dated = [m for m in tour if m.get("text")]
     current = [
         m

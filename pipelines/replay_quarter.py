@@ -205,7 +205,12 @@ def tour_moments(events: pl.DataFrame, days: pl.DataFrame) -> list[dict[str, Any
             }
         )
     n = len(dates)
-    title = "The quarter in review" if n >= 80 else f"{n // 7} weeks later"
+    if n >= 80:
+        title = "The quarter in review"
+    elif n >= 14:
+        title = f"{n // 7} weeks later"
+    else:
+        title = f"{n} days later"
     moments.append({"date": str(dates[-1]), "title": title, "text": ""})
     return sorted(moments, key=lambda m: m["date"])
 

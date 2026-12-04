@@ -233,6 +233,34 @@ def test_precision_recall_is_hidden_unless_the_flag_is_on(bundle_dir, flag, monk
     assert not shown or flag is not None
 
 
+def test_steps_move_moment_by_moment_even_on_one_day(bundle_dir, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("DEMO_BUNDLE_DIR", str(bundle_dir))
+    monkeypatch.setenv("DEMO_SCORES_DIR", str(bundle_dir.parent / "scores"))
+    at = AppTest.from_file(str(PAGES / "replay.py"), default_timeout=60).run()
+
+    def click(label):
+        next(b for b in at.button if b.label == label).click().run()
+        assert not at.exception, [e.message for e in at.exception]
+
+    def caption():
+        return " ".join(m.value for m in at.markdown if "story-slot" in m.value)
+
+    # the fixture has three moments on its first day: each is its own step
+    assert at.session_state.moment == 0 and "Day one" in caption()
+    click("Next step ⏭")
+    assert (at.session_state.day, at.session_state.moment) == (0, 1)
+    assert "Guardrails keep a human in the loop" in caption()
+    click("Next step ⏭")
+    assert (at.session_state.day, at.session_state.moment) == (0, 2)
+    click("⏮ Previous step")
+    assert at.session_state.moment == 1 and not at.session_state.playing
+    click("Next step ⏭")
+    click("Next step ⏭")  # the next moment is on a later day: play on to it
+    assert at.session_state.playing and at.session_state.target_moment == 3
+
+
 def test_footer_names_the_replay_window():
     html = c.footer_html(dt.date(2026, 7, 1), dt.date(2026, 9, 30))
     assert "Jul 01 – Sep 30 2026" in html and "pending" in html
