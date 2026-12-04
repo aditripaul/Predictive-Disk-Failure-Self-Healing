@@ -144,6 +144,9 @@ commits, and for `556458f`, it differs from the old commit's subject.
 | `5f85c000db173bb20481146ab653bfe4c3bde45a` | `832fcee115649ed601ecbce145a9a16b54e9d1a7` | Format seven modules with ruff (layout only; syntax trees unchanged) |
 | `351f79ad941d4cd267841997962503a6fb999629` | `e09a760a8abaa12b2171e7d443f1a40fab2dd47c` | README: end the make-targets table before its footnote; group the audit endpoints |
 | `34ff3ebff2e38803ad32d9ca48f299644e77bf57` | `c0dac3d0d309aa1259d250c0558b943c2f89d569` | Fix mypy error in resolve_cost_ratios: check failure_cost for None before float() |
+| `1e60848f4283658a1f4d76e91b8eb2af1c8c014a` | `4c2bb5a749329fc0bd2363f8caddc15de514b038` | Replay demo: presenter's guide, README section, story steps one moment at a time |
+| `52c3a607a51bf4102ad81316d1ce8dc939b86a5e` | `42a6b541fc09dd690e3a70f4c7ce9c10cc0bc522` | Tests: restore __main__ after each test so spawned processes don't re-run demo pages |
+| `ee973ef03f3cdee5ea02021cc381f46346f7a4c8` | `29644146b3c58e6c05ecafad413aa05185d4dc59` | Replay demo: model panel, one-screen layout, hover scores on the fleet map |
 
 ## Twins on `main`
 
@@ -197,3 +200,9 @@ commits, and for `556458f`, it differs from the old commit's subject.
 | `1b8220c76e68c019dd2a256574c113589fe90d99` | `5090689e8a1ebf3fb7beddc66187957ac79a9311` | Docs: current results, trust-score separation, pinning and the fresh test |
 | `5f85c000db173bb20481146ab653bfe4c3bde45a` | `9f50c2d215e5f44d07e243b72fb2cb93634fb6f7` | Format seven modules with ruff (layout only; syntax trees unchanged) |
 | `351f79ad941d4cd267841997962503a6fb999629` | `e5b391ceea30e3807576a98ced40e81c9c2507ce` | README: end the make-targets table before its footnote; group the audit endpoints |
+| `1e60848f4283658a1f4d76e91b8eb2af1c8c014a` | `36a1a7eca361a0c230433a33bf38925159bd55d3` | Replay demo: presenter's guide, README section, story steps one moment at a time |
+| `52c3a607a51bf4102ad81316d1ce8dc939b86a5e` | `5b4abebcaaad63b9d69350f33c20faedfb191650` | Tests: restore __main__ after each test so spawned processes don't re-run demo pages |
+| `ee973ef03f3cdee5ea02021cc381f46346f7a4c8` | `3a38f1156402f99abac16df47e4b7915bf16793a` | Replay demo: model panel, one-screen layout, hover scores on the fleet map |
+
+The `muj` merge `411ea3db68f2f5d930f94ac7448c80514c3afabb` has the same files as `ee973ef`
+and was not copied.
